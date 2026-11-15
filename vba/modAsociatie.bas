@@ -428,14 +428,14 @@ Public Sub Do_btnSalv_Click()
     If lockOp Then
         If isNew Then
             If ToD(Gt("txtRest")) <> 0 Or ToD(Gt("txtPenR")) <> 0 Or ToD(Gt("txtFr")) <> 0 Or ToD(Gt("txtFrep")) <> 0 Or ToD(Gt("txtAlt")) <> 0 Then
-                Msg "Deschiderea este validata: un apartament nou nu poate avea restante sau fonduri preluate."
+                Msg TextC("Do_btnSalv_Click_001")
                 Exit Sub
             End If
         Else
             If Abs(ToD(Gt("txtRest")) - CellD(ws, curAp, 19)) > 0.005 Or Abs(ToD(Gt("txtPenR")) - CellD(ws, curAp, 20)) > 0.005 Or _
                Abs(ToD(Gt("txtFr")) - CellD(ws, curAp, 21)) > 0.005 Or Abs(ToD(Gt("txtFrep")) - CellD(ws, curAp, 22)) > 0.005 Or _
                Abs(ToD(Gt("txtAlt")) - CellD(ws, curAp, 23)) > 0.005 Then
-                Msg "Deschiderea este validata: restantele si fondurile preluate nu mai pot fi modificate."
+                Msg TextC("Do_btnSalv_Click_002")
                 Exit Sub
             End If
         End If
@@ -715,7 +715,7 @@ Public Sub Do_btnAsCui_Click()
     End If
     If Not CuiOk(cui) Then
         Ctl("lblAsMsg").ForeColor = RGB(160, 0, 0)
-        Ctl("lblAsMsg").Caption = "ATENTIE: codul unic de inregistrare este invalid (cifra de control nu corespunde). Verifica numarul; nu am interogat Agentia Nationala de Administrare Fiscala."
+        Ctl("lblAsMsg").Caption = TextC("Do_btnAsCui_Click_001")
         Exit Sub
     End If
     Set ws = WsA()
@@ -732,13 +732,13 @@ Public Sub Do_btnAsCui_Click()
     DoEvents
     If Not AnafGet(cui, resp) Then
         Ctl("lblAsMsg").ForeColor = RGB(160, 0, 0)
-        Ctl("lblAsMsg").Caption = "Nu am putut contacta Agentia Nationala de Administrare Fiscala (internet sau serviciu indisponibil). Completeaza manual."
+        Ctl("lblAsMsg").Caption = TextC("Do_btnAsCui_Click_002")
         Exit Sub
     End If
     p = InStr(resp, """date_generale""")
     If p = 0 Then
         Ctl("lblAsMsg").ForeColor = RGB(160, 0, 0)
-        Ctl("lblAsMsg").Caption = "Codul unic de inregistrare nu a fost gasit la Agentia Nationala de Administrare Fiscala. Verifica numarul (poate fi gresit) sau completeaza manual."
+        Ctl("lblAsMsg").Caption = TextC("Do_btnAsCui_Click_003")
         Exit Sub
     End If
     den = JsonStr(resp, "denumire", p)
@@ -760,7 +760,7 @@ Public Sub Do_btnAsCui_Click()
     End If
     If den = "" Then
         Ctl("lblAsMsg").ForeColor = RGB(160, 0, 0)
-        Ctl("lblAsMsg").Caption = "Agentia Nationala de Administrare Fiscala nu a returnat date pentru acest cod unic de inregistrare."
+        Ctl("lblAsMsg").Caption = TextC("Do_btnAsCui_Click_004")
         Exit Sub
     End If
     nz = Norm(stz)
@@ -798,7 +798,7 @@ Public Sub Do_btnAsCui_Click()
     anafDate = Date
     If cls = "ACTIVA" Then
         Ctl("lblAsMsg").ForeColor = RGB(0, 120, 0)
-        Ctl("lblAsMsg").Caption = "Datele au fost completate de la Agentia Nationala de Administrare Fiscala. Stare: ACTIVA. Verifica si apasa Salveaza."
+        Ctl("lblAsMsg").Caption = TextC("Do_btnAsCui_Click_005")
     Else
         Ctl("lblAsMsg").ForeColor = RGB(160, 0, 0)
         Ctl("lblAsMsg").Caption = "ATENTIE - starea la Agentia Nationala de Administrare Fiscala: " & cls & ". " & det

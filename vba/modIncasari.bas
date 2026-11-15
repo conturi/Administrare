@@ -293,7 +293,7 @@ Public Sub RefreshIn()
     Ctl("lblInAs").Caption = "Asociatia: " & CellS(WsA(), ar, 2)
     If Gt("txtInData") = "" Then SetT "txtInData", Format$(Date, "dd.mm.yyyy")
     FmtLoad
-    Ctl("lblInNote").Caption = "Penalizare: " & CellS(WsA(), ar, 17) & " % / zi, perioada de gratie " & CellS(WsA(), ar, 16) & " zile, scadenta " & CellS(WsA(), ar, 15) & " zile (se modifica in Contabilitate > Setari contabile). Incasarile se aloca automat pe cea mai veche datorie. Restantele se calculeaza din listele repartizate lunar (pasul 4)."
+    Ctl("lblInNote").Caption = "Penalizare: " & CellS(WsA(), ar, 17) & " % / zi, perioada de gratie " & CellS(WsA(), ar, 16) & " zile, scadenta " & CellS(WsA(), ar, 15) & TextC("RefreshIn_001")
     m = SortedApts(aid, pv, rws)
     If m = 0 Then
         busy = old
@@ -1079,7 +1079,7 @@ Public Sub ChLoad()
     SetT "txtChSuma", ""
     SetT "txtChPrim", ""
     Ctl("lblChTitle").Caption = "Incasare - " & Ctl("lblInAp").Caption
-    Ctl("lblChInfo").Caption = "Data chitantei: " & IIf(Gt("txtInData") = "", Format$(Date, "dd.mm.yyyy"), Gt("txtInData")) & "   |   Modalitate: " & Ctl("cboInMod").Text & "   (se schimba pe ecranul Incasari).   Bifeaza datoriile achitate; suma de pe rand se poate modifica. Lunile se achita in ordine, de la cea mai veche."
+    Ctl("lblChInfo").Caption = "Data chitantei: " & IIf(Gt("txtInData") = "", Format$(Date, "dd.mm.yyyy"), Gt("txtInData")) & "   |   Modalitate: " & Ctl("cboInMod").Text & TextC("ChLoad_001")
     ChMsg "", True
     ChSyncPrev
     ChSummary
@@ -1607,7 +1607,7 @@ Public Sub Do_cboDpTip_Change()
             SetT "txtDpExp", "Depunere numerar in contul asociatiei (art. 67 alin. 2 Legea 196/2018)"
         Else
             SetT "txtDpBen", "Cont curent asociatie (banca)"
-            SetT "txtDpExp", "Ridicare numerar din cont pentru cheltuieli neprevazute (max. 1.000 lei/luna, cu aprobarea AG)"
+            SetT "txtDpExp", TextC("Do_cboDpTip_Change_001")
         End If
         busy = False
     End If
@@ -1734,7 +1734,7 @@ Public Sub Do_btnDpAdd_Click()
     End If
     If fd = "Fond penalizari" Then
         If Ctl("cboDpDest").ListIndex <= 0 Then
-            DpMsg "Fondul de penalizari se poate folosi doar pentru: penalitati impuse de terti, reparatii la proprietatea comuna, reabilitare termica sau consolidare. Alege destinatia.", False
+            DpMsg TextC("Do_btnDpAdd_Click_001"), False
             Exit Sub
         End If
         ni = LoadBlk(DbWb.Worksheets(SH_IN), iv, 9)
@@ -2291,7 +2291,7 @@ Public Sub SsSheet(ByVal aid As Long)
     ws.Cells(1, 1).Value = "REGISTRUL SUMELOR SPECIALE (14-6-25/c) - " & CellS(WsA(), AsRowOf(aid), 2)
     ws.Cells(1, 1).Font.Bold = True
     ws.Cells(1, 1).Font.Size = 14
-    ws.Cells(2, 1).Value = "Venituri din folosirea partilor comune (chirii, antene, panouri publicitare, taxe operatori) si cheltuielile din ele - situatie la " & Format$(AsOfD(), "dd.mm.yyyy")
+    ws.Cells(2, 1).Value = TextC("SsSheet_001") & Format$(AsOfD(), "dd.mm.yyyy")
     nd = LoadBlk(DbWb.Worksheets(SH_DP), dv, 24)
     For ii = 2 To nd
         If VS(dv, ii, 2) = CStr(aid) And VS(dv, ii, 19) = "" And VS(dv, ii, 15) = "Sume speciale" And InAsOf(dv, ii, 7) Then
@@ -2355,7 +2355,7 @@ Public Sub SsSheet(ByVal aid As Long)
     ws.Columns(3).ColumnWidth = 14
     ws.Columns(4).ColumnWidth = 60
     ws.Range(ws.Columns(5), ws.Columns(7)).ColumnWidth = 18
-    ws.Cells(rw + 2, 1).Value = "Cum se inregistreaza: Contabilitate > Dispozitii > tip Incasare, 'Din fond' = Sume speciale (venit de la un tert); pentru cheltuieli: tip Plata, 'Din fond' = Sume speciale."
+    ws.Cells(rw + 2, 1).Value = TextC("SsSheet_002")
     gSs = Round(bal, 2)
     On Error Resume Next
     With ws.PageSetup

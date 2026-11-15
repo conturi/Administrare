@@ -288,7 +288,7 @@ Public Function DefFn(ByVal i As Long, ByVal f As Long) As String
                 Case 3: s = "Presedintele asociatiei de proprietari si comitetul executiv"
                 Case 4: s = "Asigura administrarea curenta a condominiului, executarea hotararilor adunarii generale si ale comitetului executiv si gestiunea corecta a evidentelor asociatiei."
                 Case 5
-                    s = "Asigura executarea hotararilor adunarii generale si ale comitetului executiv|Intocmeste lunar lista de plata si repartizeaza cheltuielile pe proprietari|Tine evidenta incasarilor si platilor si pregateste registrele asociatiei|Urmareste incasarea cotelor de intretinere si transmite notificarile de restanta|Relationeaza cu furnizorii de utilitati si cu prestatorii de servicii, verifica facturile|Pregateste documentele pentru adunarile generale si raportul anual de activitate|Pastreaza arhiva asociatiei si respecta regulile privind protectia datelor personale"
+                    s = TextC("DefFn_001")
                 Case 6: s = "Studii medii sau superioare; cunostinte de contabilitate primara si de legislatia asociatiilor de proprietari; abilitati de comunicare; operare PC."
                 Case 7: s = "Program de birou, deplasari in teren la blocurile asociatiei."
             End Select
@@ -299,7 +299,7 @@ Public Function DefFn(ByVal i As Long, ByVal f As Long) As String
                 Case 3: s = "Presedintele asociatiei de proprietari"
                 Case 4: s = "Tine contabilitatea asociatiei si asigura corectitudinea si legalitatea evidentelor financiar-contabile."
                 Case 5
-                    s = "Tine evidenta contabila in conformitate cu legislatia in vigoare|Inregistreaza documentele justificative (facturi, chitante, extrase de cont)|Intocmeste situatiile financiare si balanta de verificare|Calculeaza salariile si obligatiile catre bugetul de stat, intocmeste si depune declaratiile aferente|Pastreaza si arhiveaza documentele contabile|Colaboreaza cu administratorul si cu cenzorul asociatiei"
+                    s = TextC("DefFn_002")
                 Case 6: s = "Studii economice medii sau superioare; experienta in contabilitate; cunoasterea legislatiei fiscale."
                 Case 7: s = "Program de birou."
             End Select
@@ -310,7 +310,7 @@ Public Function DefFn(ByVal i As Long, ByVal f As Long) As String
                 Case 3: s = "Administratorul si presedintele asociatiei de proprietari"
                 Case 4: s = "Incaseaza si plateste in numerar, tine registrul de casa si raspunde de numerarul asociatiei."
                 Case 5
-                    s = "Incaseaza cotele de intretinere si elibereaza chitante|Efectueaza plati in numerar pe baza de dispozitii de plata|Tine registrul de casa si il reconciliaza cu documentele justificative|Depune si ridica numerarul de la banca, in limitele legale|Raspunde de gestionarea numerarului incredintat"
+                    s = TextC("DefFn_003")
                 Case 6: s = "Studii medii; probitate; atentie la detalii."
                 Case 7: s = "Program de lucru la sediu, gestionare de valori."
             End Select
@@ -321,7 +321,7 @@ Public Function DefFn(ByVal i As Long, ByVal f As Long) As String
                 Case 3: s = "Administratorul si presedintele asociatiei de proprietari"
                 Case 4: s = "Mentine curatenia si ordinea in spatiile comune ale blocului."
                 Case 5
-                    s = "Curata si dezinfecteaza scarile, holurile, lifturile si celelalte spatii comune, conform programului stabilit|Colecteaza gunoiul menajer din spatiile comune si respecta regulile de colectare selectiva|Sesizeaza administratorul asupra defectiunilor constatate|Respecta normele de securitate si sanatate in munca si foloseste echipamentul de protectie|Pastreaza materialele si utilajele de curatenie incredintate"
+                    s = TextC("DefFn_004")
                 Case 6: s = "Studii generale; fara cerinte de experienta; stare de sanatate corespunzatoare."
                 Case 7: s = "Munca fizica; program stabilit de administrator; contact cu substante de curatare."
             End Select
@@ -332,7 +332,7 @@ Public Function DefFn(ByVal i As Long, ByVal f As Long) As String
                 Case 3: s = "Administratorul asociatiei de proprietari"
                 Case 4: s = "Executa lucrari curente de intretinere si reparatii la instalatiile si partile comune ale blocului."
                 Case 5
-                    s = "Executa reparatii curente la instalatiile sanitare, termice si electrice din spatiile comune|Verifica periodic starea instalatiilor si a echipamentelor comune|Intervine la sesizari si avarii, in limita competentelor si a autorizarilor detinute|Respecta normele de securitate si sanatate in munca si de PSI|Raporteaza administratorului lucrarile efectuate si materialele folosite"
+                    s = TextC("DefFn_005")
                 Case 6: s = "Calificare in domeniu, atestate/autorizari necesare lucrarilor executate; experienta."
                 Case 7: s = "Munca fizica, lucru la inaltime si in spatii tehnice, risc de accidentare."
             End Select
@@ -343,7 +343,7 @@ Public Function DefFn(ByVal i As Long, ByVal f As Long) As String
                 Case 3: s = "Administratorul si presedintele asociatiei de proprietari"
                 Case 4: s = "Asigura paza si controlul accesului in imobil."
                 Case 5
-                    s = "Supravegheaza accesul persoanelor si al vehiculelor in imobil|Tine evidenta vizitatorilor, coletelor si evenimentelor deosebite|Anunta de urgenta administratorul si serviciile de urgenta in caz de incident|Verifica inchiderea usilor si a accesului in spatiile comune la sfarsitul programului|Respecta regulamentul de ordine interioara"
+                    s = TextC("DefFn_006")
                 Case 6: s = "Studii medii; atestat de paznic unde este cazul; stare de sanatate corespunzatoare."
                 Case 7: s = "Program in ture sau de noapte, conform contractului."
             End Select
@@ -627,7 +627,7 @@ Public Sub Do_btnPeDel_Click()
     End If
     eid = CellS(DbWb.Worksheets(SH_AN), curPe, 1)
     If PeUsed(eid) Then
-        PMsg "Pe", "Angajatul are pontaj, stat sau contract inregistrat si nu poate fi sters. Marcheaza-l ca Incetat.", False
+        PMsg "Pe", TextC("Do_btnPeDel_Click_001"), False
         Exit Sub
     End If
     If MsgBox("Stergi angajatul selectat?", vbYesNo + vbQuestion, "Stergere angajat") = vbNo Then Exit Sub
@@ -1036,7 +1036,7 @@ Public Sub Do_btnPoGen_Click()
     If nadd + nex = 0 Then
         PMsg "Po", "Nu exista angajati activi in luna aleasa (adauga-i in sectiunea Angajati).", False
     Else
-        PMsg "Po", "Pontaj generat pentru " & CStr(nadd) & " angajati (" & CStr(nex) & " existau deja). Zilele de weekend si sarbatorile legale sunt completate automat.", True
+        PMsg "Po", "Pontaj generat pentru " & CStr(nadd) & " angajati (" & CStr(nex) & TextC("Do_btnPoGen_Click_001"), True
     End If
 End Sub
 
@@ -1712,7 +1712,7 @@ Public Sub DocPontaj(ByVal aid As Long, ByVal d As Date)
         dd = DateSerial(Year(d), Month(d), k)
         If Not IsWorkD(hol, dd) Then wt.Range(wt.Cells(r0 + 2, 2 + k), wt.Cells(rr, 2 + k)).Interior.Color = RGB(217, 217, 217)
     Next k
-    wt.Cells(rr + 2, 1).Value = "P = prezent, CO = concediu de odihna, CM = concediu medical, N = absent nemotivat, CFS = concediu fara salariu, S = sarbatoare legala, L = sambata / duminica, - = neangajat."
+    wt.Cells(rr + 2, 1).Value = TextC("DocPontaj_001")
     wt.Cells(rr + 2, 1).Font.Size = 8
     wt.Cells(rr + 4, 1).Value = "Administrator: " & RolName(aid, "adm") & "                    Presedinte: " & RolName(aid, "pres")
     wt.Cells(rr + 4, 1).Font.Size = 10
@@ -1796,7 +1796,7 @@ Public Sub DocStat(ByVal aid As Long, ByVal d As Date)
     due = DateSerial(Year(d), Month(d) + 1, 25)
     wt.Cells(rr + 2, 1).Value = "De virat la bugetul de stat pentru luna " & Format$(d, "mm.yyyy") & ": CAS " & Format$(t(8), "0") & " lei, CASS " & Format$(t(9), "0") & " lei, impozit pe venit " & Format$(t(11), "0") & " lei, CAM " & Format$(t(13), "0") & " lei (total " & Format$(t(8) + t(9) + t(11) + t(13), "0") & " lei)."
     wt.Cells(rr + 3, 1).Value = "Declaratia 112 si plata se fac pana la " & FmtDt(due) & " (daca este zi nelucratoare, in prima zi lucratoare urmatoare)."
-    wt.Cells(rr + 4, 1).Value = "Salariul net = brut - CAS - CASS - impozit. Scutirea (OUG 89/2025) diminueaza baza de calcul a contributiilor si a impozitului; CAM se calculeaza la baza diminuata."
+    wt.Cells(rr + 4, 1).Value = TextC("DocStat_001")
     wt.Range(wt.Cells(rr + 2, 1), wt.Cells(rr + 4, 1)).Font.Size = 8
     wt.Cells(rr + 6, 1).Value = "Intocmit (administrator): " & RolName(aid, "adm") & "                    Aprobat (presedinte): " & RolName(aid, "pres")
     wt.Cells(rr + 6, 1).Font.Size = 10
@@ -1928,7 +1928,7 @@ Public Sub DocFisaPost(ByVal aid As Long, ByVal fr As Long, ByVal er As Long, By
     PLine wt, r, cond, False, 10
     r = r + 1
     PLine wt, r, "5. EVALUARE SI RASPUNDERE", True, 10
-    PLine wt, r, "Performantele profesionale se apreciaza dupa indeplinirea corecta si la termen a atributiilor, respectarea regulamentului intern si a instructiunilor primite. Salariatul raspunde disciplinar si material pentru nerespectarea atributiilor, in conditiile Codului muncii.", False, 10
+    PLine wt, r, TextC("DocFisaPost_001"), False, 10
     r = r + 2
     PSign wt, r, "APROBAT," & vbLf & "Presedinte: " & RolName(aid, "pres") & vbLf & "Semnatura si stampila: ____________", "LUAT LA CUNOSTINTA," & vbLf & "Salariat: " & titular & vbLf & "Data: ___________  Semnatura: ____________"
     r = r + 1
@@ -1995,7 +1995,7 @@ Public Sub DocCim(ByVal aid As Long, ByVal cr As Long)
     r = 1
     PLine wt, r, "CONTRACT INDIVIDUAL DE MUNCA", True, 15
     PLine wt, r, "Nr. " & nr & " din " & FmtDt(dt), True, 11
-    PLine wt, r, "Incheiat in baza Legii nr. 53/2003 - Codul muncii, republicata, cu modificarile si completarile ulterioare.", False, 10
+    PLine wt, r, TextC("DocCim_001"), False, 10
     r = r + 1
     PLine wt, r, "I. PARTILE CONTRACTULUI", True, 10
     s = "Angajator: " & PAsNm(aid) & ", cu sediul in " & PAsAdr(aid)
@@ -2007,18 +2007,18 @@ Public Sub DocCim(ByVal aid As Long, ByVal cr As Long)
     If CellS(we, er, 7) <> "" Then s = s & ", " & CellS(we, er, 7)
     s = s & ", CNP " & CellS(we, er, 5) & ", denumit(a) in continuare salariat,"
     PLine wt, r, s, False, 10
-    PLine wt, r, "au convenit incheierea prezentului contract individual de munca, in urmatoarele conditii:", False, 10
+    PLine wt, r, TextC("DocCim_002"), False, 10
     r = r + 1
     PLine wt, r, "II. OBIECTUL CONTRACTULUI", True, 10
     s = "Salariatul se obliga sa presteze munca de " & fn
     If cor <> "" Then s = s & " (cod COR " & cor & ")"
-    s = s & " in cadrul asociatiei, sub autoritatea angajatorului, iar angajatorul se obliga sa plateasca salariul si sa asigure conditiile de munca prevazute de lege si de prezentul contract."
+    s = s & TextC("DocCim_003")
     PArt wt, r, ar, s
-    PArt wt, r, ar, "Atributiile postului sunt cele din fisa postului, care constituie Anexa nr. 1 si face parte integranta din contract. Salariatul declara ca a primit fisa postului."
+    PArt wt, r, ar, TextC("DocCim_004")
     r = r + 1
     PLine wt, r, "III. DURATA CONTRACTULUI", True, 10
     If det Then
-        PArt wt, r, ar, "Contractul se incheie pe durata determinata, de la " & FmtDt(di) & " pana la " & FmtDt(df) & " (durata maxima a unui contract pe durata determinata este de 36 de luni - art. 12 din Codul muncii)."
+        PArt wt, r, ar, "Contractul se incheie pe durata determinata, de la " & FmtDt(di) & " pana la " & FmtDt(df) & TextC("DocCim_005")
     Else
         PArt wt, r, ar, "Contractul se incheie pe durata nedeterminata."
     End If
@@ -2034,44 +2034,44 @@ Public Sub DocCim(ByVal aid As Long, ByVal cr As Long)
     r = r + 1
     PLine wt, r, "V. DURATA MUNCII SI PROGRAMUL DE LUCRU", True, 10
     If nrm >= 8 Then
-        PArt wt, r, ar, "Durata normala a timpului de lucru este de 8 ore pe zi si 40 de ore pe saptamana (art. 112 din Codul muncii), repartizate pe 5 zile lucratoare."
+        PArt wt, r, ar, TextC("DocCim_006")
     Else
         PArt wt, r, ar, "Contract cu timp partial (art. 104 din Codul muncii): norma de " & NrmTxt(nrm) & " ore pe zi si " & NrmTxt(nrm * 5) & " ore pe saptamana, repartizate pe 5 zile lucratoare."
     End If
-    PArt wt, r, ar, "Programul de lucru este stabilit de angajator si comunicat salariatului. Repausul saptamanal se acorda, de regula, sambata si duminica."
+    PArt wt, r, ar, TextC("DocCim_007")
     r = r + 1
     PLine wt, r, "VI. CONCEDIUL", True, 10
-    PArt wt, r, ar, "Salariatul are dreptul la concediu de odihna anual de " & co & " zile lucratoare (durata minima legala este de 20 de zile lucratoare - art. 145 din Codul muncii), acordat proportional cu timpul lucrat in anul calendaristic respectiv, precum si la celelalte concedii prevazute de lege."
+    PArt wt, r, ar, "Salariatul are dreptul la concediu de odihna anual de " & co & TextC("DocCim_008")
     r = r + 1
     PLine wt, r, "VII. SALARIZARE", True, 10
     PArt wt, r, ar, "Salariul de baza lunar brut este de " & Format$(sal, "0.00") & " lei (" & SumaLitere(sal) & ")."
-    PArt wt, r, ar, "Salariul se plateste lunar, in data de " & zi & " a lunii urmatoare celei pentru care se datoreaza, in numerar sau prin virament bancar. Impozitul pe venit si contributiile sociale obligatorii se retin si se vireaza de catre angajator, potrivit legii."
-    PArt wt, r, ar, "Alte drepturi salariale se acorda numai daca sunt prevazute de lege, de regulamentul intern sau de un act aditional la prezentul contract."
+    PArt wt, r, ar, "Salariul se plateste lunar, in data de " & zi & TextC("DocCim_009")
+    PArt wt, r, ar, TextC("DocCim_010")
     r = r + 1
     PLine wt, r, "VIII. CONDITII DE MUNCA", True, 10
-    PArt wt, r, ar, "Conditiile de munca sunt cele normale pentru functia respectiva. Angajatorul asigura instruirea salariatului privind securitatea si sanatatea in munca, potrivit Legii nr. 319/2006."
+    PArt wt, r, ar, TextC("DocCim_011")
     r = r + 1
     PLine wt, r, "IX. DREPTURI SI OBLIGATII", True, 10
-    PArt wt, r, ar, "Drepturile si obligatiile partilor sunt cele prevazute de Codul muncii (inclusiv art. 39 si 40), de regulamentul intern, daca exista, si de prezentul contract."
-    PArt wt, r, ar, "Salariatul se obliga sa respecte disciplina muncii, sa pastreze confidentialitatea informatiilor si a datelor cu caracter personal la care are acces (inclusiv datele proprietarilor din asociatie) si sa foloseasca bunurile asociatiei conform destinatiei lor."
+    PArt wt, r, ar, TextC("DocCim_012")
+    PArt wt, r, ar, TextC("DocCim_013")
     r = r + 1
     PLine wt, r, "X. MODIFICAREA SI INCETAREA CONTRACTULUI", True, 10
-    PArt wt, r, ar, "Contractul poate fi modificat numai prin act aditional, cu acordul partilor (art. 41 din Codul muncii), si inceteaza in cazurile si in conditiile prevazute de lege."
-    PArt wt, r, ar, "In caz de demisie, preavizul este de cel mult 20 de zile lucratoare pentru functiile de executie (art. 81 din Codul muncii); in caz de concediere pentru motive neimputabile salariatului, preavizul este de cel putin 20 de zile lucratoare (art. 75 din Codul muncii)."
+    PArt wt, r, ar, TextC("DocCim_014")
+    PArt wt, r, ar, TextC("DocCim_015")
     r = r + 1
     PLine wt, r, "XI. PROTECTIA DATELOR", True, 10
-    PArt wt, r, ar, "Datele cu caracter personal ale salariatului sunt prelucrate de angajator pentru executarea contractului si respectarea obligatiilor legale, in conformitate cu Regulamentul (UE) 2016/679."
+    PArt wt, r, ar, TextC("DocCim_016")
     r = r + 1
     PLine wt, r, "XII. DISPOZITII FINALE", True, 10
-    s = "Contractul se inregistreaza in registrul general de evidenta a salariatilor (REGES) inainte de inceperea activitatii (HG nr. 905/2017)."
+    s = TextC("DocCim_017")
     If CellDt(wc, cr, 15, rg) Then s = s & " Transmis in REGES la data de " & FmtDt(rg) & "."
     PArt wt, r, ar, s
-    PArt wt, r, ar, "Salariatul declara ca a fost informat, inainte de semnare, cu privire la clauzele esentiale ale contractului (art. 17 din Codul muncii). Litigiile privind contractul se solutioneaza de instanta competenta, potrivit legii."
-    PArt wt, r, ar, "Prezentul contract s-a incheiat in 2 exemplare, cate unul pentru fiecare parte, si produce efecte de la data inceperii activitatii."
+    PArt wt, r, ar, TextC("DocCim_018")
+    PArt wt, r, ar, TextC("DocCim_019")
     r = r + 2
     PSign wt, r, "ANGAJATOR," & vbLf & PAsNm(aid) & vbLf & "Presedinte: " & RolName(aid, "pres") & vbLf & "Semnatura si stampila: ____________", "SALARIAT," & vbLf & nm & vbLf & "Am primit un exemplar si fisa postului." & vbLf & "Semnatura: ____________"
     r = r + 1
-    PLine wt, r, "Anexa nr. 1 - Fisa postului. Document completat automat din evidenta; verifica-l inainte de semnare.", False, 8
+    PLine wt, r, TextC("DocCim_020"), False, 8
     PSetup wt, False, True
     PShow wt
     FastOff
@@ -2237,14 +2237,14 @@ Public Sub Do_btnPcEmit_Click()
     End If
     proba = CLng(Gt("txtPcProba"))
     If proba > 90 Then
-        If MsgBox("Perioada de proba depaseste 90 de zile calendaristice (maximul pentru functiile de executie, art. 31 Codul muncii). Continui?", vbYesNo + vbExclamation, "Perioada de proba") = vbNo Then Exit Sub
+        If MsgBox(TextC("Do_btnPcEmit_Click_001"), vbYesNo + vbExclamation, "Perioada de proba") = vbNo Then Exit Sub
     End If
     If Not IsInt(Gt("txtPcCo")) Or Not IsInt(Gt("txtPcZi")) Then
         PMsg "Pc", "Zilele de concediu si ziua de plata trebuie sa fie numere.", False
         Exit Sub
     End If
     If CLng(Gt("txtPcCo")) < 20 Then
-        If MsgBox("Concediul de odihna minim legal este de 20 de zile lucratoare (art. 145). Continui?", vbYesNo + vbExclamation, "Concediu") = vbNo Then Exit Sub
+        If MsgBox(TextC("Do_btnPcEmit_Click_002"), vbYesNo + vbExclamation, "Concediu") = vbNo Then Exit Sub
     End If
     Set we = DbWb.Worksheets(SH_AN)
     Set ws = DbWb.Worksheets(SH_CO)
@@ -2288,7 +2288,7 @@ Public Sub Do_btnPcEmit_Click()
     RefreshPc
     DocFisaPost aid, fr, er, nrs, FmtDt(CDate(ws.Cells(r, 7).Value))
     DocCim aid, r
-    PMsg "Pc", "Contractul " & nrs & " a fost inregistrat. Contractul este in foaia TIPAR_CIM, iar fisa postului in TIPAR_FISAPOST.", True
+    PMsg "Pc", "Contractul " & nrs & TextC("Do_btnPcEmit_Click_003"), True
 End Sub
 
 Public Sub Do_btnPcMd_Click()
@@ -2301,7 +2301,7 @@ Public Sub Do_btnPcMd_Click()
     End If
     er = PCboEmp("cboPcAng")
     If er = 0 Then
-        PMsg "Pc", "Alege persoana (adaug-o mai intai in sectiunea Angajati, cu functia ei: Presedinte, Membru comitet executiv sau Cenzor; la functie de baza alege Nu).", False
+        PMsg "Pc", TextC("Do_btnPcMd_Click_001"), False
         Exit Sub
     End If
     If Not ParseDt(Gt("txtPcData"), dt) Then
@@ -2313,7 +2313,7 @@ Public Sub Do_btnPcMd_Click()
         Exit Sub
     End If
     If Gt("txtPcAgNr") = "" Or Not ParseDt(Gt("txtPcAgDt"), ag) Then
-        PMsg "Pc", "Completeaza hotararea adunarii generale care aproba mandatul si remuneratia (nr. si data).", False
+        PMsg "Pc", TextC("Do_btnPcMd_Click_002"), False
         Exit Sub
     End If
     det = (Ctl("cboPcDur").Text = "Determinata")
@@ -2408,7 +2408,7 @@ Public Sub DocMandat(ByVal aid As Long, ByVal cr As Long)
     r = 1
     PLine wt, r, "CONTRACT DE MANDAT", True, 15
     PLine wt, r, "Nr. " & nr & " din " & FmtDt(dt), True, 11
-    PLine wt, r, "Incheiat in baza art. 58 din Legea nr. 196/2018 privind infiintarea, organizarea si functionarea asociatiilor de proprietari si administrarea condominiilor, a dispozitiilor Codului civil privind mandatul (art. 2009 si urmatoarele) si a Hotararii adunarii generale a proprietarilor nr. " & agn & " din " & FmtDt(ag) & ".", False, 10
+    PLine wt, r, TextC("DocMandat_001") & agn & " din " & FmtDt(ag) & ".", False, 10
     r = r + 1
     PLine wt, r, "I. PARTILE CONTRACTULUI", True, 10
     s = "Mandant: " & PAsNm(aid) & ", cu sediul in " & PAsAdr(aid)
@@ -2423,40 +2423,40 @@ Public Sub DocMandat(ByVal aid As Long, ByVal cr As Long)
     PLine wt, r, "au convenit incheierea prezentului contract de mandat, in urmatoarele conditii:", False, 10
     r = r + 1
     PLine wt, r, "II. OBIECTUL CONTRACTULUI", True, 10
-    PArt wt, r, ar, "Mandantul il imputerniceste pe mandatar sa exercite functia de " & fn & " in cadrul asociatiei si sa indeplineasca atributiile prevazute pentru aceasta functie de Legea nr. 196/2018, de statutul asociatiei si de hotararile adunarii generale a proprietarilor."
-    PArt wt, r, ar, "Mandatarul actioneaza in numele si pe seama asociatiei, in limitele mandatului primit. Prezentul contract nu creeaza un raport de munca intre parti, iar mandatarul nu are calitatea de salariat al asociatiei."
+    PArt wt, r, ar, "Mandantul il imputerniceste pe mandatar sa exercite functia de " & fn & TextC("DocMandat_002")
+    PArt wt, r, ar, TextC("DocMandat_003")
     r = r + 1
     PLine wt, r, "III. DURATA MANDATULUI", True, 10
     If det Then
         PArt wt, r, ar, "Mandatul se acorda pentru perioada " & FmtDt(di) & " - " & FmtDt(df) & "."
     Else
-        PArt wt, r, ar, "Mandatul se acorda de la data de " & FmtDt(di) & " si dureaza cat timp mandatarul este ales in functie de adunarea generala a proprietarilor, pana la expirarea mandatului functiei sau pana la incetarea contractului in conditiile prezentului contract."
+        PArt wt, r, ar, "Mandatul se acorda de la data de " & FmtDt(di) & TextC("DocMandat_004")
     End If
     r = r + 1
     PLine wt, r, "IV. REMUNERATIA", True, 10
-    PArt wt, r, ar, "Pentru exercitarea mandatului, mandatarul primeste o remuneratie lunara bruta de " & Format$(sal, "0.00") & " lei (" & SumaLitere(sal) & "), aprobata prin Hotararea adunarii generale a proprietarilor nr. " & agn & " din " & FmtDt(ag) & "."
-    PArt wt, r, ar, "Remuneratia se plateste lunar, pana in data de " & zi & " a lunii urmatoare celei pentru care se datoreaza, in numerar sau prin virament bancar, din fondurile asociatiei."
-    PArt wt, r, ar, "Remuneratia reprezinta venit asimilat salariilor (art. 76 alin. (2) din Codul fiscal). Mandantul retine si vireaza impozitul pe venit si contributiile sociale datorate, potrivit legii, si depune declaratia aferenta (D112)."
+    PArt wt, r, ar, TextC("DocMandat_005") & Format$(sal, "0.00") & " lei (" & SumaLitere(sal) & "), aprobata prin Hotararea adunarii generale a proprietarilor nr. " & agn & " din " & FmtDt(ag) & "."
+    PArt wt, r, ar, "Remuneratia se plateste lunar, pana in data de " & zi & TextC("DocMandat_006")
+    PArt wt, r, ar, TextC("DocMandat_007")
     r = r + 1
     PLine wt, r, "V. DREPTURILE SI OBLIGATIILE PARTILOR", True, 10
-    PArt wt, r, ar, "Mandatarul se obliga sa exercite mandatul cu diligenta si buna-credinta, sa informeze comitetul executiv si adunarea generala despre actele indeplinite, sa prezinte rapoartele cerute de lege si sa nu depaseasca limitele mandatului primit."
-    PArt wt, r, ar, "Mandatarul raspunde, potrivit legii, pentru prejudiciile cauzate asociatiei prin incalcarea obligatiilor sale. Mandatarul pastreaza confidentialitatea informatiilor si a datelor cu caracter personal ale proprietarilor, la care are acces."
-    PArt wt, r, ar, "Mandantul se obliga sa puna la dispozitia mandatarului documentele si informatiile necesare, sa ramburseze cheltuielile justificate efectuate in interesul asociatiei, aprobate potrivit legii, si sa plateasca remuneratia."
+    PArt wt, r, ar, TextC("DocMandat_008")
+    PArt wt, r, ar, TextC("DocMandat_009")
+    PArt wt, r, ar, TextC("DocMandat_010")
     r = r + 1
     PLine wt, r, "VI. INCETAREA CONTRACTULUI", True, 10
-    PArt wt, r, ar, "Contractul inceteaza: la expirarea duratei mandatului; prin revocarea mandatarului de catre adunarea generala a proprietarilor; prin renuntarea mandatarului, cu notificare scrisa transmisa cu 15 zile inainte; la pierderea calitatii in baza careia a fost ales; precum si in alte cazuri prevazute de lege."
-    PArt wt, r, ar, "La incetare, mandatarul preda mandantului documentele si bunurile asociatiei aflate in posesia sa si prezinta o dare de seama a activitatii desfasurate."
+    PArt wt, r, ar, TextC("DocMandat_011")
+    PArt wt, r, ar, TextC("DocMandat_012")
     r = r + 1
     PLine wt, r, "VII. PROTECTIA DATELOR", True, 10
-    PArt wt, r, ar, "Datele cu caracter personal ale mandatarului sunt prelucrate de mandant pentru executarea contractului si respectarea obligatiilor legale, in conformitate cu Regulamentul (UE) 2016/679."
+    PArt wt, r, ar, TextC("DocMandat_013")
     r = r + 1
     PLine wt, r, "VIII. DISPOZITII FINALE", True, 10
-    PArt wt, r, ar, "Modificarea contractului se face prin act aditional, cu acordul partilor si cu respectarea hotararii adunarii generale. Litigiile se solutioneaza pe cale amiabila, iar in caz contrar de instanta competenta."
-    PArt wt, r, ar, "Prezentul contract s-a incheiat in 2 exemplare, cate unul pentru fiecare parte, si produce efecte de la data de " & FmtDt(di) & "."
+    PArt wt, r, ar, TextC("DocMandat_014")
+    PArt wt, r, ar, TextC("DocMandat_015") & FmtDt(di) & "."
     r = r + 2
     PSign wt, r, "MANDANT," & vbLf & PAsNm(aid) & vbLf & "Reprezentant: ____________" & vbLf & "Semnatura si stampila: ____________", "MANDATAR," & vbLf & nm & vbLf & "Functia: " & fn & vbLf & "Semnatura: ____________"
     r = r + 1
-    PLine wt, r, "Model completat automat din evidenta; verifica-l impreuna cu hotararea adunarii generale inainte de semnare.", False, 8
+    PLine wt, r, TextC("DocMandat_016"), False, 8
     PSetup wt, False, True
     PShow wt
     FastOff
@@ -2549,7 +2549,7 @@ Public Sub Do_btnPcInc_Click()
         PMsg "Pc", "Data nu este valida.", False
         Exit Sub
     End If
-    mt = InputBox("Motivul incetarii (ex.: demisie art. 81; acordul partilor art. 55 lit. b; expirarea termenului art. 56; concediere):", "Incetare contract", "Demisie (art. 81)")
+    mt = InputBox(TextC("Do_btnPcInc_Click_001"), "Incetare contract", "Demisie (art. 81)")
     wc.Cells(curPc, 16).Value = "Incetat"
     wc.Cells(curPc, 17).Value = d
     wc.Cells(curPc, 17).NumberFormat = "dd.mm.yyyy"

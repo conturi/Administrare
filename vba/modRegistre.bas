@@ -171,7 +171,7 @@ Public Sub RgLoadMd()
         End If
     Next r
     If i = 0 Then
-        RgMsg "lblMdSum", "Nu este introdusa nicio persoana. Completeaza campurile de sus si apasa Salveaza.", False
+        RgMsg "lblMdSum", TextC("RgLoadMd_001"), False
     ElseIf bad > 0 Then
         RgMsg "lblMdSum", "ATENTIE: " & bad & " persoane au documente lipsa sau expirate (vezi coloana Stare documente).", False
     Else
@@ -640,8 +640,8 @@ Public Sub NtShow()
             t = t & "  =>  " & MdStare(ws, r) & vbCrLf
         End If
     Next r
-    If Not any1 Then t = t & " - Nicio persoana introdusa pentru aceasta functie (pagina 1, Conducere si mandate)." & vbCrLf
-    t = t & vbCrLf & "Notele rezuma Legea 196/2018 si trebuie verificate cu textul in vigoare; nu inlocuiesc consultanta juridica."
+    If Not any1 Then t = t & TextC("NtShow_001") & vbCrLf
+    t = t & vbCrLf & TextC("NtShow_002")
     Ctl("txtNtText").Text = t
 End Sub
 
@@ -649,57 +649,13 @@ Public Function NtText(ByVal fn As String) As String
     Dim t As String
     Select Case fn
         Case "Presedinte"
-            t = "PRESEDINTELE ASOCIATIEI - ce trebuie sa aiba, sa completeze si sa afiseze" & vbCrLf & vbCrLf
-            t = t & "A. La alegere (art. 46 si 56):" & vbCrLf
-            t = t & " - Cazier judiciar din care sa reiasa ca nu are condamnari definitive pentru infractiuni economico-financiare. Se prezinta la adunarea generala sau comitetului executiv in 5 zile de la adunare, altfel alegerea se anuleaza (art. 46 alin. 8-9)." & vbCrLf
-            t = t & " - Capacitate deplina de exercitiu (art. 27); nu este ruda pana la gradul III cu o persoana deja aleasa in conducere (art. 46 alin. 6); nu poate fi si cenzor (art. 46 alin. 5)." & vbCrLf
-            t = t & " - Mandat de cel mult 4 ani, reinnoibil (art. 46 alin. 1); alegere cu majoritatea proprietarilor prezenti plus unu (art. 56 alin. 1). Procesul-verbal de alegere se trece in registrul unic de procese-verbale." & vbCrLf & vbCrLf
-            t = t & "B. Pe durata mandatului:" & vbCrLf
-            t = t & " - Adunarea generala ordinara se tine cel putin o data pe an, in primul trimestru (art. 47 alin. 1); convocarea se afiseaza cu cel putin 10 zile inainte, cu ordinea de zi (art. 47 alin. 4)." & vbCrLf
-            t = t & " - Hotararile adunarii generale si ale comitetului se afiseaza in 7 zile (art. 49 alin. 7, art. 57)." & vbCrLf
-            t = t & " - Raspunde in 10 zile la contestatiile privind lista de plata (art. 28 alin. 4)." & vbCrLf
-            t = t & " - Tine si actualizeaza cartea tehnica si documentele imobilului (art. 57). Poate delega atributii cel mult 90 de zile pe an (art. 56 alin. 1)." & vbCrLf & vbCrLf
-            t = t & "C. La incetarea mandatului:" & vbCrLf
-            t = t & " - Proces-verbal de predare-primire a documentelor catre succesor (art. 55 alin. 6-7, art. 56 alin. 3)." & vbCrLf
+            t = TextC("NtText_001")
         Case "Comitet executiv (membri)"
-            t = "COMITETUL EXECUTIV - ce trebuie sa aiba, sa completeze si sa afiseze" & vbCrLf & vbCrLf
-            t = t & "A. Componenta si alegere (art. 46 si 54):" & vbCrLf
-            t = t & " - Presedintele plus un numar par de membri, cel mult 4 (art. 54 alin. 2)." & vbCrLf
-            t = t & " - Fiecare membru: cazier judiciar fara condamnari definitive economico-financiare, depus in 5 zile de la adunare; capacitate deplina de exercitiu; mandat de cel mult 4 ani; nu este ruda pana la gradul III cu alt ales (art. 46)." & vbCrLf
-            t = t & " - Incompatibilitati: administratorul, reprezentantii si rudele lui apropiate si cenzorul nu pot fi membri ai comitetului (art. 54 alin. 5)." & vbCrLf & vbCrLf
-            t = t & "B. Pe durata mandatului:" & vbCrLf
-            t = t & " - Se intruneste cel putin o data pe luna, cu convocare cu 5 zile inainte (art. 55 alin. 3)." & vbCrLf
-            t = t & " - Hotararile se trec in registrul unic de procese-verbale si se afiseaza in 7 zile (art. 55 alin. 4)." & vbCrLf
-            t = t & " - Pastreaza arhiva documentelor financiar-contabile si raspunde de ea (art. 55 alin. 1 lit. s)." & vbCrLf
-            t = t & " - Primeste de la administrator atestatul si cazierul la angajare (art. 64 alin. 5)." & vbCrLf & vbCrLf
-            t = t & "C. La schimbare:" & vbCrLf
-            t = t & " - Predare-primire a documentelor cu proces-verbal semnat (art. 55 alin. 6-7)." & vbCrLf
+            t = TextC("NtText_002")
         Case "Cenzor"
-            t = "CENZORUL - ce trebuie sa aiba, sa completeze si sa afiseze" & vbCrLf & vbCrLf
-            t = t & "A. Conditii si alegere (art. 46, 59, 60):" & vbCrLf
-            t = t & " - Cazier judiciar fara condamnari definitive economico-financiare, depus in 5 zile de la adunare (art. 46)." & vbCrLf
-            t = t & " - Persoana fizica: studii medii economice sau juridice, cel putin (art. 60 alin. 1). Societate: lucreaza in contabilitate, audit sau consultanta fiscala (art. 60 alin. 2)." & vbCrLf
-            t = t & " - Numar impar de cenzori, cel mult 5 (art. 59 alin. 2). Incompatibil cu functia de presedinte sau membru al comitetului (art. 46 alin. 5, art. 54 alin. 5)." & vbCrLf
-            t = t & " - Daca nu exista un membru potrivit, comitetul poate angaja un cenzor din afara, pe baza de contract (art. 46 alin. 2)." & vbCrLf
-            t = t & " - Garantie de cel putin media lunara a cheltuielilor totale, daca adunarea generala hotaraste asa; se elibereaza dupa descarcare si incetarea contractului (art. 60 alin. 3-4)." & vbCrLf & vbCrLf
-            t = t & "B. Pe durata mandatului:" & vbCrLf
-            t = t & " - Raport trimestrial catre comitet si anual catre adunarea generala (art. 60 alin. 6, art. 61 lit. d)." & vbCrLf
-            t = t & " - Rezultatul controalelor se trece in registrul unic de procese-verbale (art. 61 lit. e)." & vbCrLf
+            t = TextC("NtText_003")
         Case Else
-            t = "ADMINISTRATORUL - ce trebuie sa aiba, sa completeze si sa afiseze" & vbCrLf & vbCrLf
-            t = t & "A. Acte de angajare (art. 10, 64, 68):" & vbCrLf
-            t = t & " - Atestat de administrator, eliberat prin primar (art. 10), valabil 4 ani si reinnoibil (art. 64 alin. 10). Daca expira, este suspendat sau retras, nu mai poate administra (art. 64 alin. 11)." & vbCrLf
-            t = t & " - Dosar catre comitet: atestatul si cazierul judiciar fara condamnari definitive economico-financiare (art. 64 alin. 5); la atestare se cere si cazier fiscal (art. 10 alin. 6)." & vbCrLf
-            t = t & " - Contract de administrare in scris, cu plata (art. 2 lit. i, art. 64 alin. 4). Atestatul se afiseaza pe panou la data cand contractul produce efecte (art. 64 alin. 8)." & vbCrLf
-            t = t & " - Asigurare de raspundere civila profesionala, pe cheltuiala lui, la cererea asociatiei (art. 68). Din garantie se pot retine paguburile cauzate (art. 67 alin. 4)." & vbCrLf & vbCrLf
-            t = t & "B. Pe durata contractului:" & vbCrLf
-            t = t & " - Contabilitate in partida simpla, separat pentru fiecare asociatie (art. 66). Nu foloseste fonduri fara hotarare scrisa a adunarii generale sau a comitetului (art. 66 alin. 2)." & vbCrLf
-            t = t & " - Sumele incasate se depun in contul asociatiei in 24 de ore (art. 67 alin. 2). Chitante si evidente separate pentru fondul de reparatii, fondul de rulment si fondurile speciale (art. 71-73)." & vbCrLf
-            t = t & " - Lista lunara de cheltuieli se afiseaza in 5 zile de la ultima factura (art. 66 alin. 1 lit. m); raport semestral catre structura de specialitate (lit. n)." & vbCrLf
-            t = t & " - Excedentul sau deficitul se regleaza in 30 de zile de la constatare (art. 74)." & vbCrLf
-            t = t & " - La cererea oricarui proprietar da datele si documentele privind contractul si platile (art. 66 alin. 1 lit. k)." & vbCrLf & vbCrLf
-            t = t & "C. La incetarea contractului:" & vbCrLf
-            t = t & " - In 5 zile preda documentele, bunurile, fondurile si situatia financiara prin proces-verbal vizat de presedinte si cenzor (art. 69); prezinta in 5 zile conturile fondurilor de reparatii si rulment (art. 71 alin. 5)." & vbCrLf
+            t = TextC("NtText_004")
     End Select
     NtText = t
 End Function

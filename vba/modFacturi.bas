@@ -479,7 +479,7 @@ Public Sub RefreshFa()
     Ctl("lblFaTot").Caption = "Facturi nerepartizate: " & m & "   |   Total: " & Format$(tot, "0.00") & " lei   |   Achitat: " & _
         Format$(pd, "0.00") & "   |   Sold: " & Format$(tot - pd, "0.00")
     If nh > 0 Then Ctl("lblFaTot").Caption = Ctl("lblFaTot").Caption & "   |   " & nh & " repartizate in lista (ascunse)"
-    Ctl("lblFaNote").Caption = "Selecteaza o factura din lista ca sa o modifici (platile se inregistreaza in Contabilitate > Facturi / Bon fiscal). 'Repartizeaza luna' creeaza foaia CH_" & aid & " cu cheltuielile pe fiecare apartament."
+    Ctl("lblFaNote").Caption = TextC("RefreshFa_001") & aid & " cu cheltuielile pe fiecare apartament."
     busy = old
     ShowFaMode
 End Sub
@@ -673,7 +673,7 @@ Public Function AnafLookup(ByVal cui As String, ByRef den As String, ByRef adr A
     Dim resp As String, p As Long, p2 As Long, pin As Long, stz As String, nz As String
     Dim dIna As String, dRea As String, dRad As String, dPub As String, inactiv As Boolean
     If Not AnafGet(cui, resp) Then
-        er = "Nu am putut contacta ANAF (internet / serviciu indisponibil). Completeaza manual."
+        er = TextC("AnafLookup_001")
         Exit Function
     End If
     p = InStr(resp, """date_generale""")
@@ -770,11 +770,11 @@ Public Function FaCheck(ByVal exceptRow As Long) As Boolean
     If fm <> "" Then
         cn = Norm(Trim$(Ctl("cboFaCat").Text))
         If cn = "fond rulment" Or cn = "fond reparatii" Then
-            FaMsg "Pentru categoriile 'Fond rulment' / 'Fond reparatii' (constituirea fondului) nu se poate alege 'Din fond'. Foloseste Majorari de fonduri sau repartizare normala.", False
+            FaMsg TextC("FaCheck_001"), False
             Exit Function
         End If
         If fm = "Fond reparatii" And cn <> "reparatii" Then
-            FaMsg "Fondul de reparatii se foloseste numai pentru consolidare, reabilitare si repararea proprietatii comune (art. 71 din Legea 196/2018). Alege categoria 'Reparatii' sau alt mod de repartizare.", False
+            FaMsg TextC("FaCheck_002"), False
             Exit Function
         End If
     End If
@@ -893,7 +893,7 @@ Public Sub Do_btnFaUpd_Click()
         DbWb.Worksheets(SH_FA).Cells(curFa, 12).ClearContents
         RefreshFa
         FaClearForm
-        FaMsg "Factura modificata si readusa in centralizator: regenereaza lista cu '4. Repartizeaza luna'.", True
+        FaMsg TextC("Do_btnFaUpd_Click_001"), True
         Exit Sub
     End If
     RefreshFa
@@ -1848,7 +1848,7 @@ Public Sub FpSel()
         End If
     Next i
     If n = 0 Then
-        Ctl("lblFpSel").Caption = "Bifeaza (click) facturile pe care le platesti, apoi alege data, sursa si apasa 'Pune plata'."
+        Ctl("lblFpSel").Caption = TextC("FpSel_001")
         Ctl("lblFpSel").ForeColor = RGB(89, 89, 89)
     Else
         Ctl("lblFpSel").Caption = "Selectate: " & CStr(n) & " facturi   |   sold de achitat: " & Format$(s, "0.00") & " lei"
@@ -2020,7 +2020,7 @@ Public Sub Do_btnFpPay_Click()
         End If
         If Abs(amt - tot) > 0.005 Then
             If multi Then
-                FpMsg "O plata partiala se poate imparti doar facturilor aceluiasi furnizor. Selecteaza facturile unui singur furnizor sau lasa suma goala.", False
+                FpMsg TextC("Do_btnFpPay_Click_001"), False
                 Exit Sub
             End If
             full = False
@@ -2218,7 +2218,7 @@ Public Sub Do_btnFpDelPl_Click()
         FpMsg "Randul ales este o factura. Selecteaza un rand de plata ca sa-l poti sterge.", False
         Exit Sub
     End If
-    If MsgBox("Stergi plata selectata? Soldul facturii creste cu suma ei, iar registrul de casa/banca se reface.", vbYesNo + vbQuestion, "Stergere plata") = vbNo Then Exit Sub
+    If MsgBox(TextC("Do_btnFpDelPl_Click_001"), vbYesNo + vbQuestion, "Stergere plata") = vbNo Then Exit Sub
     DbWb.Worksheets(SH_PL).Rows(fpLr(i)).Delete
     AutoReg
     FpLedger
@@ -2488,7 +2488,7 @@ Public Sub Do_btnRpOrar_Click()
     If Trim$(Gt("txtRpOrar")) = "" Then
         Ctl("lblRpMsg").Caption = "Program de incasare sters; nu se mai tipareste."
     Else
-        Ctl("lblRpMsg").Caption = "Program de incasare salvat; apare la urmatoarea repartizare a lunii (lista de plata si centralizator)."
+        Ctl("lblRpMsg").Caption = TextC("Do_btnRpOrar_Click_001")
     End If
 End Sub
 
@@ -3194,16 +3194,16 @@ Public Sub Do_btnFaCt_Click()
     ws.Range("E5:E9").Interior.Color = RGB(255, 242, 204)
     With ws.Range("E5:E6").Validation
         .Delete
-        .Add 3, 1, 1, "Pe persoana,Pe apartament (egal),Proportional cu consumul,Cota parte indiviza,Suprafata utila,SET (energo-termica),Nr. camere"
+        .Add 3, 1, 1, TextC("Do_btnFaCt_Click_001")
     End With
     With ws.Range("E7:E9").Validation
         .Delete
         .Add 3, 1, 1, "Da,Nu"
     End With
-    ws.Cells(11, 1).Value = "CONTOARE GENERALE (indexul de la furnizor): consum = index nou - index anterior; diferenta = consum contor general - suma apometrelor din zona deservita"
+    ws.Cells(11, 1).Value = TextC("Do_btnFaCt_Click_002")
     ws.Cells(11, 1).Font.Bold = True
     If ng = 0 Then
-        ws.Cells(12, 1).Value = "Nu exista contoare generale de apa rece / calda in Structura - diferentele nu se calculeaza."
+        ws.Cells(12, 1).Value = TextC("Do_btnFaCt_Click_003")
     End If
     For g = 1 To ng
         r = 11 + g
@@ -3406,13 +3406,13 @@ Public Sub Do_btnFaIm_Click()
     If hr = 0 Then
         wb.Close False
         FastOff
-        FaMsg "Nu am gasit antetul: fisierul trebuie sa aiba coloanele 'Ap.' (si optional 'Bloc', 'Scara') plus 'Apa rece' si/sau 'Apa calda' (consum mc).", False
+        FaMsg TextC("Do_btnFaIm_Click_001"), False
         Exit Sub
     End If
     If (cAR > 0 And sRa < 0) Or (cAC > 0 And sCa < 0) Then
         wb.Close False
         FastOff
-        FaMsg "Coloanele de apa par a contine indexuri, nu consum (mc). Cere consumul pe apartament sau pune in fisier coloane 'Consum apa rece / calda (mc)'.", False
+        FaMsg TextC("Do_btnFaIm_Click_002"), False
         Exit Sub
     End If
     Set mF = New Collection

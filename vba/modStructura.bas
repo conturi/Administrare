@@ -141,7 +141,7 @@ Public Sub RefreshSt()
     Ctl("cboStBloc").Clear
     aid = SelAsId()
     If aid = 0 Then
-        Ctl("lblStAs").Caption = "Nicio asociatie selectata. Salveaza sau alege o asociatie in tabul 1 (Asociatie)."
+        Ctl("lblStAs").Caption = TextC("RefreshSt_001")
         Ctl("lblStHint").Caption = ""
         Ctl("lblStTot").Caption = ""
         RefreshIban
@@ -235,9 +235,9 @@ Public Sub RefreshSt()
     If nb = 0 Then
         hint = "Pasul 1: scrie blocurile asociatiei (ex. A1, A2, A3) si apasa Adauga bloc."
     ElseIf ns = 0 Then
-        hint = "Pasul 2: pentru fiecare scara scrie cate apartamente, spatii comerciale si garaje / boxe are, apoi apasa Adauga scara."
+        hint = TextC("RefreshSt_002")
     Else
-        hint = "Structura completa. Conducerea se completeaza la pasul 3. Urmeaza tabul 3 Proprietari: lista de plata se creeaza singura, tu completezi proprietarii."
+        hint = TextC("RefreshSt_003")
     End If
     Ctl("lblStHint").Caption = hint
     SetPrimaDef
@@ -747,7 +747,7 @@ Public Sub Do_btnSet_Click()
         Exit Sub
     End If
     If Not IsNum(Gt("txtStCap")) Then
-        StMsg "Plafonul penalizarii: introdu un procent intre 1 si 100 (100 = suma datoriei, regula legala).", False
+        StMsg TextC("Do_btnSet_Click_001"), False
         Exit Sub
     End If
     If ToD(Gt("txtStCap")) < 1 Or ToD(Gt("txtStCap")) > 100 Then
@@ -763,7 +763,7 @@ Public Sub Do_btnSet_Click()
         Exit Sub
     End If
     If Not IsInt(Gt("txtStVr")) Or Not IsInt(Gt("txtStVc")) Or Not IsInt(Gt("txtStAv")) Then
-        StMsg "Verificari apometre: introdu numere intregi (ani pentru apa rece / apa calda, zile pentru avertizare).", False
+        StMsg TextC("Do_btnSet_Click_002"), False
         Exit Sub
     End If
     If CLng(Gt("txtStVr")) < 1 Or CLng(Gt("txtStVr")) > 20 Or CLng(Gt("txtStVc")) < 1 Or CLng(Gt("txtStVc")) > 20 Then
@@ -771,7 +771,7 @@ Public Sub Do_btnSet_Click()
         Exit Sub
     End If
     If Not IsInt(Gt("txtStAf")) Or Not IsInt(Gt("txtStCo")) Then
-        StMsg "Termenele legale: introdu numere intregi de zile (conform legii: afisare 5, contestare 10).", False
+        StMsg TextC("Do_btnSet_Click_003"), False
         Exit Sub
     End If
     If CLng(Gt("txtStAf")) < 1 Or CLng(Gt("txtStAf")) > 60 Or CLng(Gt("txtStCo")) < 1 Or CLng(Gt("txtStCo")) > 60 Then
@@ -1507,7 +1507,7 @@ Public Function McCheck(ByVal exceptRow As Long) As Boolean
         Exit Function
     End If
     If Trim$(Ctl("cboMcTip").Text) = "" Or ZonaGet() = "" Or Trim$(Ctl("cboMcUm").Text) = "" Then
-        McMsg "Completeaza tipul contorului, zona deservita (bifeaza cel putin o scara) si unitatea de masura.", False
+        McMsg TextC("McCheck_001"), False
         Exit Function
     End If
     If Gt("txtMcIdx") <> "" Then
@@ -1994,7 +1994,7 @@ Public Sub Do_btnAoCreate_Click()
         Exit Sub
     End If
     If nr + nc = 0 Then
-        AoMsg "Scrie cate apometre de apa rece si cate de apa calda are apartamentul (de exemplu 2 si 2).", False
+        AoMsg TextC("Do_btnAoCreate_Click_001"), False
         Exit Sub
     End If
     If Ctl("lstAo").ListCount > 0 Then
@@ -2011,7 +2011,7 @@ Public Sub Do_btnAoCreate_Click()
     RefreshAo
     SetT "txtAoNR", ""
     SetT "txtAoNC", ""
-    AoMsg (nr + nc) & " apometre create. Selecteaza-le pe rand ca sa completezi seria, data verificarii si indexul initial.", True
+    AoMsg (nr + nc) & TextC("Do_btnAoCreate_Click_002"), True
 End Sub
 
 Public Sub Do_btnAoCopy_Click()
@@ -2030,7 +2030,7 @@ Public Sub Do_btnAoCopy_Click()
         nm(i) = CellS(wo, aoRw(i), 5)
         tp(i) = CellS(wo, aoRw(i), 6)
     Next i
-    If MsgBox("Copiez cele " & n & " apometre (denumire si tip) la toate celelalte apartamente care nu au apometre? Seria, data verificarii si indexul raman necompletate.", vbYesNo + vbQuestion, "Copiaza apometre") = vbNo Then Exit Sub
+    If MsgBox("Copiez cele " & n & TextC("Do_btnAoCopy_Click_001"), vbYesNo + vbQuestion, "Copiaza apometre") = vbNo Then Exit Sub
     Set has = New Collection
     mo = LastRow(wo)
     On Error Resume Next

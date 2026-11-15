@@ -358,7 +358,7 @@ Private Sub BuildUi()
     Set pg = mp.Pages(2)
     Set txtAsF = MkTxt(pg, "txtAsF", 6, 17, 10, 10)
     txtAsF.Visible = False
-    Set c = MkLbl(pg, "lbPrHint", "Pasul 2: pentru fiecare apartament completeaza numele proprietarului si suprafata utila, apoi apasa Salveaza.", 6, 3, 440, 24)
+    Set c = MkLbl(pg, "lbPrHint", TextC("BuildUi_001"), 6, 3, 440, 24)
     c.ForeColor = RGB(0, 0, 160)
     Set c = MkLbl(Me, "lbAsTop", "ASOCIATIA IN LUCRU", 668, 2, 180, 11)
     c.Font.Bold = True
@@ -742,7 +742,7 @@ Private Sub btnAsMod_Click()
     If curAs = 0 Then Exit Sub
     SetAsMode 2
     Ctl("lblAsMsg").ForeColor = RGB(0, 120, 0)
-    Ctl("lblAsMsg").Caption = "Datele pot fi modificate acum. Apasa Salveaza ca sa le actualizezi sau Sterge ca sa elimini asociatia."
+    Ctl("lblAsMsg").Caption = TextC("btnAsMod_Click_001")
 End Sub
 
 Private Sub NewAsociatie()
@@ -870,9 +870,9 @@ Private Sub btnAsSterge_Click()
     den = Gt("txtAsDen")
     wholeFile = (asN <= 1)
     If wholeFile Then
-        t = "Se vor sterge definitiv asociatia " & den & ", TOATE datele ei (apartamente, proprietari, facturi, incasari, documente) si fisierul Excel " & DbWb.Name & "." & vbCr & vbCr & "Stergerea nu se poate anula. Continui?"
+        t = "Se vor sterge definitiv asociatia " & den & TextC("btnAsSterge_Click_001") & DbWb.Name & "." & vbCr & vbCr & "Stergerea nu se poate anula. Continui?"
     Else
-        t = "Se vor sterge definitiv asociatia " & den & " si TOATE datele ei din acest fisier (apartamente, proprietari, facturi, incasari)." & vbCr & vbCr & "Stergerea nu se poate anula. Continui?"
+        t = "Se vor sterge definitiv asociatia " & den & TextC("btnAsSterge_Click_002") & vbCr & vbCr & "Stergerea nu se poate anula. Continui?"
     End If
     If MsgBox(t, vbYesNo + vbCritical + vbDefaultButton2, "Stergere asociatie (1 din 2)") = vbNo Then Exit Sub
     t = InputBox("Confirmare finala. Scrie exact denumirea asociatiei ca sa o stergi:" & vbCr & vbCr & den, "Stergere asociatie (2 din 2)")
@@ -927,7 +927,7 @@ Private Sub BuildPageSt(ByVal pg As Object)
 
     Set c = MkLbl(pg, "lbSt2", "1. Blocurile", 6, 44, 264, 14)
     c.Font.Bold = True
-    Set c = MkLbl(pg, "lbSt2h", "Scrie numele blocurilor ca pe adresa (A1, A2, A3). Poti scrie mai multe deodata, separate prin virgula.", 6, 60, 264, 26)
+    Set c = MkLbl(pg, "lbSt2h", TextC("BuildPageSt_001"), 6, 60, 264, 26)
     c.Font.Size = 7
     c.ForeColor = RGB(89, 89, 89)
     c.WordWrap = True
@@ -946,7 +946,7 @@ Private Sub BuildPageSt(ByVal pg As Object)
 
     Set c = MkLbl(pg, "lbSt3", "2. Scarile si proprietatile", 282, 44, 340, 14)
     c.Font.Bold = True
-    Set c = MkLbl(pg, "lbSt3h", "Adauga cate o scara pe rand: blocul, numele scarii, cate apartamente, spatii comerciale si garaje / boxe are si de la ce numar incep apartamentele (ex. scara 2 incepe la 41).", 282, 60, 340, 26)
+    Set c = MkLbl(pg, "lbSt3h", TextC("BuildPageSt_002"), 282, 60, 340, 26)
     c.Font.Size = 7
     c.ForeColor = RGB(89, 89, 89)
     c.WordWrap = True
@@ -1061,7 +1061,7 @@ Private Sub BuildPageSt(ByVal pg As Object)
     Set btnOpLock = MkBtn(frCs, "btnOpLock", "Valideaza si blocheaza", 636, 160, 150, 22)
     Set c = MkLbl(frCs, "lblOpMsg", "", 560, 188, 262, 60)
     c.WordWrap = True
-    Set c = MkLbl(frCs, "lbOp1", "Activ = casa + banca + restante preluate. Pasiv = fond rulment + fond reparatii + alte fonduri preluate. Dupa validare, deschiderea nu mai poate fi modificata.", 560, 250, 262, 52)
+    Set c = MkLbl(frCs, "lbOp1", TextC("BuildPageSt_003"), 560, 250, 262, 52)
     c.WordWrap = True
     c.Font.Size = 7
     c.ForeColor = RGB(89, 89, 89)
@@ -1086,7 +1086,7 @@ Private Sub BuildPageSt(ByVal pg As Object)
     MkChk frCs, "chkPenFr", "Fondul de rulment din cota lunara intra in baza de calcul a penalizarilor", 240, 168, 294, 28
     Ctl("chkPenFr").WordWrap = True
     Set btnSet = MkBtn(frCs, "btnSet", "Salveaza setarile", 240, 200, 150, 22)
-    Set c = MkLbl(frCs, "lbT4", "Scadenta = zile de la emiterea listei; penalitatea se aplica dupa scadenta + gratie, maximum plafonul, maximum zilele de oprire. Plafon 100 si oprire 0 = regula legala.", 396, 196, 138, 44)
+    Set c = MkLbl(frCs, "lbT4", TextC("BuildPageSt_004"), 396, 196, 138, 44)
     c.Font.Size = 7
     c.WordWrap = True
     c.ForeColor = RGB(89, 89, 89)
@@ -1098,7 +1098,7 @@ Private Sub BuildPageSt(ByVal pg As Object)
     Set c = MkLbl(frCs, "lbT10", "Contestare dupa afisare", 340, 258, 100, 24)
     c.WordWrap = True
     MkTxt frCs, "txtStCo", 340, 284, 80, 18
-    Set c = MkLbl(frCs, "lbT11", "Legea 196/2018: afisare in 5 zile de la ultima factura (art. 66 alin. 1 lit. m), contestare in 10 zile de la afisare (art. 28 alin. 3). Se tiparesc pe centralizator.", 240, 306, 294, 30)
+    Set c = MkLbl(frCs, "lbT11", TextC("BuildPageSt_005"), 240, 306, 294, 30)
     c.WordWrap = True
     c.Font.Size = 7
     c.ForeColor = RGB(89, 89, 89)
@@ -1371,7 +1371,7 @@ Private Sub BuildMeters(ByVal pg As Object)
     lstMc.ColumnCount = 5
     lstMc.ColumnWidths = "60;112;78;30;50"
     reg.Add lstMc, "lstMc"
-    Set c = MkLbl(frMc, "lbMc6", "Contorul general este cel al furnizorului si inregistreaza consumul total al asociatiei sau al scarilor bifate. Aici introduci doar indexul initial; indexul nou se scrie lunar in Avizier > Citire index lunar si devine index anterior luna urmatoare.", 262, 312, 356, 34)
+    Set c = MkLbl(frMc, "lbMc6", TextC("BuildMeters_001"), 262, 312, 356, 34)
     c.Font.Size = 7
     c.ForeColor = RGB(89, 89, 89)
     c.WordWrap = True
@@ -1461,7 +1461,7 @@ Private Sub BuildApo(ByVal pg As Object)
     MkLbl frAo, "lbAo6b", "Apometre de apa calda", 160, 258, 150, 12
     MkTxt frAo, "txtAoNC", 160, 271, 60, 18
     Set btnAoCreate = MkBtn(frAo, "btnAoCreate", "Creeaza", 226, 270, 84, 20)
-    Set c = MkLbl(frAo, "lbAo7", "Se creeaza cu numele Baie, Bucatarie, Apometru 3 ... Seria si indexul le completezi apoi.", 10, 292, 300, 24)
+    Set c = MkLbl(frAo, "lbAo7", TextC("BuildApo_001"), 10, 292, 300, 24)
     c.ForeColor = RGB(89, 89, 89)
     c.WordWrap = True
     Set btnAoCopy = MkBtn(frAo, "btnAoCopy", "Copiaza apometrele la toate apartamentele", 10, 320, 300, 22)
@@ -1482,7 +1482,7 @@ Private Sub BuildApo(ByVal pg As Object)
     lstAo.ColumnCount = 7
     lstAo.ColumnWidths = "86;50;86;70;70;50;62"
     reg.Add lstAo, "lstAo"
-    Set c = MkLbl(frAo, "lbAo8", "Aici introduci doar datele fixe ale fiecarui apometru: denumirea, tipul, seria, data ultimei verificari si indexul initial. Indexul de la fiecare luna il introduci in Avizier > Citire index lunar; indexul initial de aici devine primul index anterior. Seria si data verificarii se pot completa si mai tarziu.", 330, 352, 496, 44)
+    Set c = MkLbl(frAo, "lbAo8", TextC("BuildApo_002"), 330, 352, 496, 44)
     c.ForeColor = RGB(89, 89, 89)
     c.WordWrap = True
     frAo.Visible = False
@@ -1642,7 +1642,7 @@ Private Sub BuildFz(ByVal pg As Object)
     lstFz.ColumnCount = 5
     lstFz.ColumnWidths = "154;80;144;44;64"
     reg.Add lstFz, "lstFz"
-    Set c = MkLbl(frFz, "lblFzNote", "Facturi si sold = pentru asociatia selectata. Furnizorii se pot adauga si direct din Facturi, dupa CUI.", 330, 366, 496, 14)
+    Set c = MkLbl(frFz, "lblFzNote", TextC("BuildFz_001"), 330, 366, 496, 14)
     c.ForeColor = RGB(89, 89, 89)
     c.Font.Size = 8
     frFz.Visible = False
@@ -1720,7 +1720,7 @@ Private Sub BuildRp(ByVal pg As Object)
     Set btnRpReset = MkBtn(frRp, "btnRpReset", "Revino la modul implicit", 10, 142, 300, 24)
     Set c = MkLbl(frRp, "lblRpMsg", "", 10, 172, 300, 28)
     c.ForeColor = RGB(160, 0, 0)
-    Set c = MkLbl(frRp, "lblRpNote", "Modul de repartizare se stabileste prin statutul asociatiei si hotararea adunarii generale, in cadrul Legii 196/2018. Valorile implicite sunt orientative: verifica-le cu statutul. Pe o factura se poate alege alt mod din fisa facturii. Repartizarea pe consum (apometre / contoare) va veni cu citirile lunare.", 10, 210, 300, 110)
+    Set c = MkLbl(frRp, "lblRpNote", TextC("BuildRp_001"), 10, 210, 300, 110)
     c.ForeColor = RGB(89, 89, 89)
     MkLbl frRp, "lbRpOr", "Program de incasare (tiparit pe lista de plata si centralizator)", 10, 322, 300, 12
     MkTxt frRp, "txtRpOrar", 10, 335, 300, 18
@@ -2041,7 +2041,7 @@ Private Sub btnFaCh_Click()
     Next r
     If m = 0 Then
         FastOff
-        FaMsg "Asociatia nu are apartamente. Genereaza mai intai lista de plata (tabul 2 Structura).", False
+        FaMsg TextC("btnFaCh_Click_001"), False
         Exit Sub
     End If
     For i = 1 To m - 1
@@ -2361,11 +2361,11 @@ nxtInv:
         wl.Rows(rw).RowHeight = 13 * (UBound(Split(wl.Cells(rw, 1).Value, vbLf)) + 1) + 2
     End If
     If cHeatGap > 0.005 Then
-        wl.Cells(rw, 1).Value = "Nota: din costul incalzirii " & Format$(cHeatGap, "0.00") & " lei nu s-au repartizat (reducerea apartamentelor debransate / procent coloane)."
+        wl.Cells(rw, 1).Value = "Nota: din costul incalzirii " & Format$(cHeatGap, "0.00") & TextC("btnFaCh_Click_002")
         rw = rw + 1
     End If
     If nShown > 0 Then
-        wl.Cells(rw, 1).Value = "Majorarile de fonduri (rata lunii + restante) se platesc separat, pe chitanta, la Fond rulment / Fond reparatii; nu intra in Total cheltuieli luna, dar sunt incluse in TOTAL DE PLATA."
+        wl.Cells(rw, 1).Value = TextC("btnFaCh_Click_003")
         wl.Cells(rw, 1).Font.Italic = True
         rw = rw + 1
     End If
@@ -2443,7 +2443,7 @@ nxtInv:
         apTxt = " Activ-Pasiv nu s-a generat: valideaza deschiderea (Setari contabile)."
     End If
     If warn <> "" Then
-        FaMsg "Foaia " & nm & " actualizata, dar unele cheltuieli nu au putut fi repartizate (vezi nota din foaie)." & apTxt, False
+        FaMsg "Foaia " & nm & TextC("btnFaCh_Click_004") & apTxt, False
     Else
         FaMsg "Foaia " & nm & " actualizata (" & nInv & " facturi, " & m & " apartamente)." & reTxt & apTxt, (apTxt = "" Or InStr(apTxt, "ATENTIE") = 0)
     End If
@@ -2467,7 +2467,7 @@ Private Sub BuildCl(ByVal pg As Object)
     Set c = MkLbl(frCl, "lblClTitle", "Coloanele listei de cheltuieli", 10, 6, 800, 16)
     c.Font.Bold = True
     c.Font.Size = 11
-    Set c = MkLbl(frCl, "lblClNote", "Bifeaza coloanele care sa apara pe lista (pentru luna aleasa). Coloanele cu valori in lei pot fi CUPLATE: da acelorasi coloane acelasi nume de grup (ex. Apa) si se aduna intr-o singura coloana; fara grup = de sine statatoare. Nr. si Proprietar sunt mereu afisate; primele 5 coloane raman fixate la derulare.", 10, 28, 306, 84)
+    Set c = MkLbl(frCl, "lblClNote", TextC("BuildCl_001"), 10, 28, 306, 84)
     c.ForeColor = RGB(89, 89, 89)
     MkLbl frCl, "lbCl1", "Coloana in lei de cuplat", 10, 118, 306, 12
     MkCbo frCl, "cboClCol", 10, 131, 306, 18, False
@@ -2895,7 +2895,7 @@ Private Sub BuildIn(ByVal pg As Object)
     c.AddItem "Banca (OP)"
     c.AddItem "Card"
     c.ListIndex = 0
-    Set c = MkLbl(pg, "lbInHint", "Alege data si modalitatea, apoi apasa Incaseaza: apar datoriile apartamentului din listele de plata (luni de intretinere, penalizari, majorari de fonduri) si bifezi ce achita proprietarul. Ce depaseste datoria se inregistreaza pe chitanta ca Avans cote intretinere.", 6, 112, 296, 72)
+    Set c = MkLbl(pg, "lbInHint", TextC("BuildIn_001"), 6, 112, 296, 72)
     c.WordWrap = True
     c.ForeColor = RGB(0, 0, 160)
     MkLbl pg, "lbIn7", "Observatii", 6, 188, 296, 12
@@ -2983,7 +2983,7 @@ Private Sub BuildCh(ByVal pg As Object)
     Set txtChSuma = MkTxt(frCh, "txtChSuma", 10, 283, 120, 18)
     MkLbl frCh, "lbCh2", "Suma primita de la proprietar (lei) - optional", 240, 270, 300, 12
     Set txtChPrim = MkTxt(frCh, "txtChPrim", 240, 283, 120, 18)
-    Set c = MkLbl(frCh, "lbCh3", "Daca suma primita depaseste datoriile bifate, diferenta se inregistreaza pe chitanta ca Avans cote intretinere.", 370, 270, 450, 32)
+    Set c = MkLbl(frCh, "lbCh3", TextC("BuildCh_001"), 370, 270, 450, 32)
     c.WordWrap = True
     c.ForeColor = RGB(89, 89, 89)
     Set c = MkLbl(frCh, "lblChSum", "", 10, 312, 810, 28)
@@ -3252,7 +3252,7 @@ Private Sub BuildRr(ByVal pg As Object)
     Set c = MkLbl(frRr, "lblRrTitle", "Registre de plati si incasari", 10, 6, 800, 16)
     c.Font.Bold = True
     c.Font.Size = 11
-    Set c = MkLbl(frRr, "lbRr1", "Registrele se genereaza din chitante, dispozitii si facturi: CASA, BANCA, FOND_RULMENT, FOND_REPARATII, FOND_PENALIZARI (cu situatia fondurilor si avertizari pentru sold negativ), plus registrul-jurnal. Se actualizeaza la fiecare intrare in acest ecran sau cu butonul de mai jos; foile se gasesc in fisierul asociatiei.", 10, 30, 810, 44)
+    Set c = MkLbl(frRr, "lbRr1", TextC("BuildRr_001"), 10, 30, 810, 44)
     c.WordWrap = True
     c.ForeColor = RGB(0, 0, 160)
     Set btnRrGo = MkBtn(frRr, "btnRrGo", "Actualizeaza registrele >>", 10, 84, 240, 26)
@@ -3311,7 +3311,7 @@ Private Sub BuildDc(ByVal pg As Object)
     Set c = MkLbl(frDc, "lblDcNote", "", 330, 330, 230, 60)
     c.Font.Size = 9
     c.ForeColor = RGB(89, 89, 89)
-    c.Caption = "Fisa, notificarea si adeverinta se fac pentru apartamentul ales in Contabilitate > Incasari. Fiecare buton deschide previzualizarea; de acolo tiparesti."
+    c.Caption = TextC("BuildDc_001")
     MkLbl frDc, "lblDcMsg", "", 10, 400, 810, 40
     frDc.Visible = False
 End Sub
@@ -3497,7 +3497,7 @@ Private Sub BuildPe(ByVal pg As Object)
     ColHead f, "hE", 28, 674, "Salar brut", 60
     ColHead f, "hE", 28, 736, "Stare", 60
     Set lstPe = PList(f, "lstPe", 330, 42, 496, 330, 5, "152;122;68;62;60")
-    PNote f, "lblPeNote", "Salariul de baza nu poate fi sub salariul minim brut pe tara (proportional cu norma). Functia de baza = locul unde se acorda deducerea personala.", 330, 376, 496, 28
+    PNote f, "lblPeNote", TextC("BuildPe_001"), 330, 376, 496, 28
     f.Visible = False
 End Sub
 
@@ -3519,7 +3519,7 @@ Private Sub BuildPf(ByVal pg As Object)
     Set btnPfDoc = MkBtn(f, "btnPfDoc", "Fisa postului (model)", 164, 330, 146, 24)
     PMemo f, "txtPfAtr", "Atributii si responsabilitati (cate una pe rand)", 330, 28, 496, 200
     PMemo f, "txtPfCer", "Cerinte (studii, experienta, aptitudini)", 330, 246, 496, 100
-    PNote f, "lblPfNote", "Textele sunt un model orientativ, se adapteaza fiecarei asociatii. Codul COR este completat doar acolo unde a fost verificat; pentru celelalte functii il completezi tu din COR.", 330, 362, 496, 36
+    PNote f, "lblPfNote", TextC("BuildPf_001"), 330, 362, 496, 36
     f.Visible = False
 End Sub
 
@@ -3545,7 +3545,7 @@ Private Sub BuildPo(ByVal pg As Object)
     PFld f, "txtPoPana", "Pana la ziua", 114, 142, 96
     Set btnPoAp = MkBtn(f, "btnPoAp", "Aplica codul (doar zilele lucratoare)", 10, 178, 300, 24)
     Set btnPoTip = MkBtn(f, "btnPoTip", "Tipareste foaia de pontaj", 10, 208, 300, 24)
-    PNote f, "lblPoLeg", "P = prezent, CO = concediu de odihna, CM = concediu medical, N = absent nemotivat, CFS = concediu fara salariu, S = sarbatoare legala, L = sambata / duminica, - = neangajat. Pontajul este baza statului de plata. Indemnizatia de CM se suporta din FNUASS si nu este calculata aici.", 10, 240, 300, 64
+    PNote f, "lblPoLeg", TextC("BuildPo_001"), 10, 240, 300, 64
     Set c = MkLbl(f, "lblPoMsg", "", 10, 310, 300, 60)
     c.WordWrap = True
     ColHead f, "hO", 28, 332, "Angajat", 150
@@ -3578,7 +3578,7 @@ Private Sub BuildPs(ByVal pg As Object)
     PFld f, "txtPsPlaf", "Plafon venit", 212, 118, 98
     Set btnPsPrm = MkBtn(f, "btnPsPrm", "Salveaza parametrii", 10, 156, 148, 22)
     Set btnPsDef = MkBtn(f, "btnPsDef", "Valori implicite", 162, 156, 148, 22)
-    PNote f, "lblPsNote", "Cotele (CAS, CASS, impozit, CAM) se pastreaza pentru asociatie; salariul minim, scutirea si plafonul se salveaza pentru luna aleasa. Scutirea (OUG 89/2025: 300 lei ian-iun 2026, 200 lei iul-dec 2026) se acorda doar la functia de baza, cu salariul de baza egal cu minimul pe tara si venit brut sub plafon (4300 / 4600 lei). Deducerea personala: 20% din salariul minim, 25 / 30 / 35 / 45% cu 1 / 2 / 3 / 4+ persoane in intretinere, scazand pe trepte de 50 lei intre minim si minim + 2000 lei.", 10, 184, 300, 104
+    PNote f, "lblPsNote", TextC("BuildPs_001"), 10, 184, 300, 104
     Set btnPsTip = MkBtn(f, "btnPsTip", "Tipareste statul de plata", 10, 296, 300, 24)
     Set btnPsFl = MkBtn(f, "btnPsFl", "Fluturasi de salariu (toti angajatii)", 10, 326, 300, 24)
     Set c = MkLbl(f, "lblPsMsg", "", 10, 356, 300, 50)
@@ -3636,7 +3636,7 @@ Private Sub BuildPc(ByVal pg As Object)
     ColHead f, "hC", 28, 694, "Durata", 66
     ColHead f, "hC", 28, 762, "Stare", 60
     Set lstPc = PList(f, "lstPc", 330, 42, 496, 330, 6, "54;132;112;64;68;62")
-    PNote f, "lblPcNote", "Contractul se inregistreaza in REGES inainte de inceperea activitatii (HG 905/2017); data transmiterii se noteaza aici.", 330, 376, 496, 28
+    PNote f, "lblPcNote", TextC("BuildPc_001"), 330, 376, 496, 28
     f.Visible = False
 End Sub
 
@@ -3668,7 +3668,7 @@ Private Sub BuildPa(ByVal pg As Object)
     ColHead f, "hA2", 28, 582, "Tip", 130
     ColHead f, "hA2", 28, 714, "Scop", 100
     Set lstPa = PList(f, "lstPa", 330, 42, 496, 330, 5, "54;64;132;132;110")
-    PNote f, "lblPaNote", "Adeverintele se numeroteaza pe an, separat pentru fiecare asociatie, si sunt semnate de presedinte si administrator.", 330, 376, 496, 28
+    PNote f, "lblPaNote", TextC("BuildPa_001"), 330, 376, 496, 28
     f.Visible = False
 End Sub
 
@@ -4201,7 +4201,7 @@ Private Sub BuildLp(ByVal pg As Object)
     c.Font.Bold = True
     c.Font.Size = 11
     Set btnLpBack = MkBtn(frLp, "btnLpBack", "<< Inapoi la proprietari", 640, 3, 184, 22)
-    Set c = MkLbl(frLp, "lbLp0", "Din structura asociatiei (blocuri, scari, numar de apartamente, spatii comerciale si garaje) se creeaza proprietatile, inca fara nume, si lista de plata a lunii alese. Dupa generare completezi numele proprietarilor.", 10, 40, 560, 40)
+    Set c = MkLbl(frLp, "lbLp0", TextC("BuildLp_001"), 10, 40, 560, 40)
     c.WordWrap = True
     MkLbl frLp, "lbSt1", "Luna cu care incepe lista de plata", 10, 96, 264, 12
     Set c = MkCbo(frLp, "cboLuna", 10, 110, 150, 20, False)
@@ -4210,7 +4210,7 @@ Private Sub BuildLp(ByVal pg As Object)
     Next i
     MkTxt frLp, "txtAn", 168, 110, 70, 20
     Set btnGen = MkBtn(frLp, "btnGen", "Genereaza lista de plata", 10, 144, 264, 30)
-    Set c = MkLbl(frLp, "lblStInfo", "Se creeaza proprietatile (fara nume) in foaia APARTAMENTE si foaia LP_<numar> cu lista de plata a lunii alese. Poti adauga oricand alte scari si regenera: proprietatile existente nu se modifica.", 10, 184, 560, 36)
+    Set c = MkLbl(frLp, "lblStInfo", TextC("BuildLp_002"), 10, 184, 560, 36)
     c.ForeColor = RGB(89, 89, 89)
     c.WordWrap = True
     Set c = MkLbl(frLp, "lblLpMsg", "", 10, 230, 800, 30)
@@ -4229,7 +4229,7 @@ Private Sub BuildAv(ByVal pg As Object)
     Set c = MkLbl(fr, "lblAvAs", "", 10, 6, 810, 16)
     c.Font.Bold = True
     c.Font.Size = 11
-    Set c = MkLbl(fr, "lbAvHint", "Documentele lunare ale asociatiei. Alege luna, bifeaza documentele dorite, apoi Vizualizeaza (previzualizare) sau Tipareste (trimite la imprimanta, dupa confirmare). Contul bancar apare in subsolul fiecarui document.", 10, 24, 810, 28)
+    Set c = MkLbl(fr, "lbAvHint", TextC("BuildAv_001"), 10, 24, 810, 28)
     c.ForeColor = RGB(0, 0, 160)
     c.WordWrap = True
     MkLbl fr, "lbAv1", "Luna cheltuielilor (ll.aaaa)", 10, 58, 150, 12
@@ -4317,7 +4317,7 @@ Private Sub BuildCt(ByVal pg As Object)
     Set c = MkLbl(fr, "lblCtAs", "", 10, 6, 810, 16)
     c.Font.Bold = True
     c.Font.Size = 11
-    Set c = MkLbl(fr, "lbCtHint", "Indexurile contoarelor (apa rece, apa calda, contor general, repartitoare) se citesc lunar. Alege luna, apoi deschide foaia de citire pentru a scrie indexurile sau importa citirile dintr-un fisier Excel / CSV primit de la furnizorul de citiri. Dupa citire, mergi la Facturi lunare si repartizeaza luna.", 10, 26, 810, 40)
+    Set c = MkLbl(fr, "lbCtHint", TextC("BuildCt_001"), 10, 26, 810, 40)
     c.ForeColor = RGB(0, 0, 160)
     c.WordWrap = True
     MkLbl fr, "lbCtLuna", "Luna cheltuielilor (ll.aaaa)", 10, 80, 150, 12
@@ -4462,7 +4462,7 @@ Private Sub BuildMl(ByVal pg As Object)
     Set c = MkLbl(fr, "lblMlAs", "", 10, 6, 810, 16)
     c.Font.Bold = True
     c.Font.Size = 11
-    Set c = MkLbl(fr, "lbMlHint", "Trimite proprietarilor, prin serverul de email setat mai jos, notificari de restanta, lista de plata a apartamentului sau calculul facturilor (PDF atasat si detaliul in corpul mesajului). Alege tipul, apasa 'Pregateste lista', bifeaza apartamentele, fa o proba la adresa ta, apoi trimite. Parola nu se salveaza.", 10, 22, 810, 30)
+    Set c = MkLbl(fr, "lbMlHint", TextC("BuildMl_001"), 10, 22, 810, 30)
     c.ForeColor = RGB(0, 0, 160)
     c.WordWrap = True
     MkLbl fr, "lbMlTip", "Ce trimiti", 10, 56, 200, 12
@@ -4542,7 +4542,7 @@ Private Sub BuildMj(ByVal pg As Object)
     Set c = MkLbl(fr, "lblMjTitle", "Majorari de fonduri - suma fixa pe apartament, dupa numarul de camere", 10, 6, 810, 16)
     c.Font.Bold = True
     c.Font.Size = 11
-    Set c = MkLbl(fr, "lbMjHint", "Stabilesti suma pentru fiecare numar de camere existent in asociatie (ex. 1 camera = 100 lei, 2 camere = 200 lei) si, daca exista, pentru spatiile comerciale; plata integrala (numar de rate = 1) sau in rate egale. Rata lunii intra automat in lista de plata, iar plata se face pe chitanta, la Fond rulment / Fond reparatii. Ratele neplatite raman restante si se aduna cu rata urmatoare.", 10, 24, 810, 28)
+    Set c = MkLbl(fr, "lbMjHint", TextC("BuildMj_001"), 10, 24, 810, 28)
     c.ForeColor = RGB(0, 0, 160)
     c.WordWrap = True
     MkLbl fr, "lbMj1", "Fond", 10, 56, 230, 12

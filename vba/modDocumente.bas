@@ -629,7 +629,7 @@ Public Sub DoSolduri()
     wt.Range("A23:B23").Font.Bold = True
     wt.Range("A8:B13").Borders.LineStyle = 1
     wt.Range("A15:B21").Borders.LineStyle = 1
-    wt.Cells(25, 1).Value = "Diferenta apare cand soldurile de la inceput (casa, banca, restante, fonduri) nu au fost introduse echilibrat; ea nu este o eroare de calcul a lunii curente. Verifica: Asociatie - bani in casa, IBANURI - suma initiala, Proprietari - restante si fonduri."
+    wt.Cells(25, 1).Value = TextC("DoSolduri_001")
     wt.Cells(25, 1).WrapText = True
     wt.Rows(25).RowHeight = 54
     wt.Cells(28, 1).Value = "Administrator: " & RolName(aid, "adm") & "          Presedinte: " & RolName(aid, "pres")
@@ -672,7 +672,7 @@ Public Function NotifBlock(ByVal wt As Worksheet, ByVal rw As Long, ByVal aid As
     wt.Cells(rw + 5, 1).Font.Size = 9
     wt.Cells(rw + 7, 1).Value = "Catre: " & Trim$(VS(pv, r, 6) & " " & VS(pv, r, 7)) & " - proprietar al apartamentului " & VS(pv, r, 5) & ", scara " & VS(pv, r, 4) & ", bloc " & VS(pv, r, 3)
     wt.Cells(rw + 7, 1).Font.Bold = True
-    PutPar wt, rw + 9, "In conformitate cu art. 78 din Legea nr. 196/2018 privind infiintarea, organizarea si functionarea asociatiilor de proprietari si administrarea condominiilor, va notificam in scris ca, la data de " & Format$(Date, "dd.mm.yyyy") & ", conform evidentelor asociatiei de proprietari, figurati cu urmatoarele plati restante:"
+    PutPar wt, rw + 9, TextC("NotifBlock_001") & Format$(Date, "dd.mm.yyyy") & TextC("NotifBlock_002")
     wt.Cells(rw + 10, 1).Value = "   - restanta la cotele de intretinere si contributii:  " & Format$(rest, "#,##0.00") & " lei"
     wt.Cells(rw + 11, 1).Value = "   - penalizari de intarziere calculate:  " & Format$(pen, "#,##0.00") & " lei  (" & CellS(WsA(), ar, 17) & " % / zi, dupa o perioada de gratie de " & CellS(WsA(), ar, 16) & " zile)" & PenRuleTxt(aid)
     wt.Cells(rw + 12, 1).Value = "   TOTAL DE PLATA:  " & Format$(rest + pen, "#,##0.00") & " lei"
@@ -682,13 +682,13 @@ Public Function NotifBlock(ByVal wt As Worksheet, ByVal rw As Long, ByVal aid As
         PenDetail wt, q, aid, VS(pv, r, 3) & "|" & VS(pv, r, 4) & "|" & VS(pv, r, 5), pv, r, Date
         q = q + 2
     End If
-    PutPar wt, q + 0, "Penalizarile se calculeaza potrivit sistemului de penalizari stabilit de adunarea generala a proprietarilor (art. 53 lit. j) si cu respectarea art. 77 din lege: cel mult 0,2 % pentru fiecare zi de intarziere, aplicate dupa expirarea termenului de plata de maximum 30 de zile calendaristice de la data afisarii listei de plata, fara ca suma penalizarilor sa poata depasi suma la care s-au aplicat."
-    PutPar wt, q + 1, "Va rugam sa achitati suma de mai sus in termen de " & CStr(zile) & " zile de la primirea prezentei, la casieria asociatiei sau prin transfer bancar in contul indicat mai sus, mentionand apartamentul."
-    PutPar wt, q + 2, "In lipsa achitarii, potrivit art. 78 din lege, asociatia de proprietari, prin presedinte, poate introduce actiune in instanta dupa 60 de zile de la termenul scadent, respectiv 90 de zile de la afisarea listei de plata. Actiunea este scutita de taxa de timbru, iar hotararea favorabila asociatiei poate fi pusa in executare potrivit Legii nr. 134/2010 privind Codul de procedura civila, cheltuielile aferente ramanand in sarcina debitorului."
-    PutPar wt, q + 3, "Daca ati achitat deja aceste sume, va rugam sa ne prezentati chitanta sau ordinul de plata pentru a corecta evidenta."
+    PutPar wt, q + 0, TextC("NotifBlock_003")
+    PutPar wt, q + 1, "Va rugam sa achitati suma de mai sus in termen de " & CStr(zile) & TextC("NotifBlock_004")
+    PutPar wt, q + 2, TextC("NotifBlock_005")
+    PutPar wt, q + 3, TextC("NotifBlock_006")
     wt.Cells(q + 5, 1).Value = "Administrator: " & RolName(aid, "adm")
     wt.Cells(q + 6, 1).Value = "Semnatura si stampila: ____________________"
-    wt.Cells(q + 7, 1).Value = "Prezenta se comunica si presedintelui si comitetului executiv al asociatiei (art. 78 alin. (1))."
+    wt.Cells(q + 7, 1).Value = TextC("NotifBlock_007")
     wt.Cells(q + 7, 1).Font.Size = 8
     NotifBlock = q + 10
 End Function
@@ -767,7 +767,7 @@ Public Sub DocOpen()
     If inCur >= 0 And inCur < inN Then
         Ctl("lblDcAp").Caption = Ctl("lblInAp").Caption
     Else
-        Ctl("lblDcAp").Caption = "(niciun apartament ales - alege unul in Contabilitate > Incasari pentru fisa / notificare)"
+        Ctl("lblDcAp").Caption = TextC("DocOpen_001")
     End If
     PFillLuni "cboDcLuna"
     PageVis ncIn, False
@@ -816,7 +816,7 @@ Public Sub JurnalSheet(ByVal aid As Long)
     ws.Cells(1, 1).Value = "REGISTRU-JURNAL (14-1-1/A) - " & CellS(WsA(), AsRowOf(aid), 2)
     ws.Cells(1, 1).Font.Bold = True
     ws.Cells(1, 1).Font.Size = 14
-    ws.Cells(2, 1).Value = "Toate operatiunile in ordine cronologica: facturi primite, incasari, plati, transferuri casa-banca (generat automat la " & Format$(AsOfD(), "dd.mm.yyyy") & ")"
+    ws.Cells(2, 1).Value = TextC("JurnalSheet_001") & Format$(AsOfD(), "dd.mm.yyyy") & ")"
     For i = 1 To rgN
         If n < 4000 Then
             n = n + 1
@@ -915,7 +915,7 @@ Public Sub DoCreante()
     wt.Cells(1, 1).Value = "RECUPERAREA CREANTELOR - " & CellS(WsA(), AsRowOf(aid), 2)
     wt.Cells(1, 1).Font.Bold = True
     wt.Cells(1, 1).Font.Size = 14
-    wt.Cells(2, 1).Value = "Situatie la " & Format$(Date, "dd.mm.yyyy") & ". Art. 78: actiune in instanta dupa 60 zile de la scadenta sau 90 zile de la afisarea listei; art. 80: ipoteca legala; art. 33 alin. 9-10: notare in cartea funciara pentru datorii mai vechi de 3 luni si peste salariul minim brut (" & Format$(sal, "0") & " lei - modifica in SETARI, cheia sal_min)."
+    wt.Cells(2, 1).Value = "Situatie la " & Format$(Date, "dd.mm.yyyy") & TextC("DoCreante_001") & Format$(sal, "0") & " lei - modifica in SETARI, cheia sal_min)."
     wt.Range("A2:K2").Merge
     wt.Range("A2").WrapText = True
     wt.Rows(2).RowHeight = 40
@@ -968,7 +968,7 @@ Public Sub DoCreante()
     wt.Range(wt.Cells(5, 7), wt.Cells(rw, 7)).NumberFormat = "dd.mm.yyyy"
     wt.Range(wt.Cells(4, 1), wt.Cells(rw, 11)).Borders.LineStyle = 1
     rw = rw + 2
-    wt.Cells(rw, 1).Value = "EXCEDENTE (sume platite in plus) - art. 74 alin. 2: se compenseaza pe lista lunii urmatoare sau se restituie in 30 de zile de la constatare"
+    wt.Cells(rw, 1).Value = TextC("DoCreante_002")
     wt.Cells(rw, 1).Font.Bold = True
     For i = 1 To m
         If rest(i) < -0.005 Then
@@ -982,7 +982,7 @@ Public Sub DoCreante()
         rw = rw + 1
         wt.Cells(rw, 1).Value = "Nu exista excedente."
     End If
-    wt.Cells(rw + 2, 1).Value = "Dupa notificarea scrisa a debitorului (art. 78 alin. 1) se informeaza presedintele si comitetul executiv. Termenele sunt calculate de la scadenta lunii cea mai veche neachitata; verifica data afisarii listei."
+    wt.Cells(rw + 2, 1).Value = TextC("DoCreante_003")
     wt.Columns(1).ColumnWidth = 7
     wt.Columns(2).ColumnWidth = 7
     wt.Columns(3).ColumnWidth = 7
@@ -1031,7 +1031,7 @@ Public Sub DoAdev()
     End If
     PLine wt, rw, s, False, 11
     rw = rw + 1
-    PLine wt, rw, "Adeverinta se elibereaza pentru incheierea actului de vanzare-cumparare / transmitere a dreptului de proprietate (art. 33 alin. 2 si 8 din Legea nr. 196/2018) si este valabila 30 de zile de la data emiterii.", False, 10
+    PLine wt, rw, TextC("DoAdev_001"), False, 10
     rw = rw + 3
     PLine wt, rw, "Presedinte: " & RolName(aid, "pres") & "          Administrator: " & RolName(aid, "adm"), False, 10
     rw = rw + 2
@@ -1077,7 +1077,7 @@ Public Sub DoSemestrial()
     rw = 1
     PLine wt, rw, CellS(WsA(), ar, 2), True, 12
     PLine wt, rw, "SITUATIA VENITURILOR SI CHELTUIELILOR SI A ACTIVELOR / DATORIILOR - " & s1, True, 12
-    PLine wt, rw, "(art. 66 alin. 1 lit. n si art. 70 alin. 2 din Legea 196/2018 - se afiseaza la avizier si se depune semestrial la compartimentul de specialitate al primariei)", False, 9
+    PLine wt, rw, TextC("DoSemestrial_001"), False, 9
     rw = rw + 1
     wt.Cells(rw, 1).Value = "Perioada"
     wt.Cells(rw, 2).Value = Format$(d1, "dd.mm.yyyy") & " - " & Format$(d2, "dd.mm.yyyy")
@@ -1209,12 +1209,12 @@ Public Sub DoTermene()
         wt.Cells(rw, 4).Value = IIf(Date > lastInv + 5, "ATENTIE: termen depasit", "in termen")
     End If
     rw = rw + 1
-    wt.Cells(rw, 1).Value = "Termen de plata a listei: maximum 30 de zile de la afisare; penalizari doar dupa 30 de zile, max. 0,2%/zi"
+    wt.Cells(rw, 1).Value = TextC("DoTermene_001")
     wt.Cells(rw, 2).Value = "art. 77"
     wt.Cells(rw, 3).Value = "Setat: " & CellS(WsA(), AsRowOf(aid), 15) & " zile termen, " & CellS(WsA(), AsRowOf(aid), 16) & " zile gratie, " & CellS(WsA(), AsRowOf(aid), 17) & "%/zi"
     wt.Cells(rw, 4).Value = IIf(ToD(CellS(WsA(), AsRowOf(aid), 15)) > 30 Or ToD(CellS(WsA(), AsRowOf(aid), 17)) > 0.2, "ATENTIE: depaseste limitele legale", "ok")
     rw = rw + 1
-    wt.Cells(rw, 1).Value = "Raport semestrial (venituri/cheltuieli, activ-pasiv) la compartimentul de specialitate"
+    wt.Cells(rw, 1).Value = TextC("DoTermene_002")
     wt.Cells(rw, 2).Value = "art. 66 alin. 1 lit. n, art. 70 alin. 2"
     wt.Cells(rw, 3).Value = "30.06 si 31.12 (Documente > Raport semestrial)"
     wt.Cells(rw, 4).Value = "periodic"
@@ -1225,7 +1225,7 @@ Public Sub DoTermene()
     wt.Cells(rw, 3).Value = IIf(gAlert = "", "Nicio abatere in registrul CASA", Replace(gAlert, vbLf, " | "))
     wt.Cells(rw, 4).Value = IIf(gAlert = "", "ok", "ATENTIE")
     rw = rw + 1
-    wt.Cells(rw, 1).Value = "Actualizarea datelor presedinte / comitet / cenzori / administrator la primarie (30 zile de la schimbare)"
+    wt.Cells(rw, 1).Value = TextC("DoTermene_003")
     wt.Cells(rw, 2).Value = "art. 62, 105"
     wt.Cells(rw, 3).Value = "La fiecare schimbare"
     wt.Cells(rw, 4).Value = "periodic"
@@ -1315,7 +1315,7 @@ Public Sub DoBuget()
     wb.Cells(1, 1).Font.Size = 14
     wb.Cells(2, 1).Value = "Anul bugetar (modificabil):"
     wb.Cells(2, 2).Value = an
-    wb.Cells(3, 1).Value = "Completati coloana B (buget aprobat de AG - art. 53). Coloana C se calculeaza din facturile anului pe categorii. Executia se pune la dispozitia proprietarilor cu 3 zile inainte de AG (art. 49 alin. 6); cenzorul o verifica lunar (art. 61)."
+    wb.Cells(3, 1).Value = TextC("DoBuget_001")
     wb.Range("A4:E4").Value = Array("Categorie de cheltuieli", "Buget anual aprobat (lei)", "Executat din facturi (lei)", "Diferenta (lei)", "Executie (%)")
     TblHead wb, 4, 1, 5
     rw = 4
@@ -1347,7 +1347,7 @@ Public Sub DoBuget()
         .FitToPagesTall = False
     End With
     On Error GoTo eh
-    wb.Cells(rw + 2, 1).Value = "Raport anual al cenzorului (art. 61 lit. d): ______________________________________________"
+    wb.Cells(rw + 2, 1).Value = TextC("DoBuget_002")
     wb.Cells(rw + 3, 1).Value = "Cenzor: ______________      Presedinte: " & RolName(aid, "pres") & "      Administrator: " & RolName(aid, "adm") & ComTxt(aid)
     FastOff
     InMsg "Bugetul si executia anului " & an & " sunt in foaia BUGET_" & aid & " (completeaza coloana B)" & PrTail(PrintDirect(wb)) & ".", True
@@ -1382,7 +1382,7 @@ Public Sub DoInventar()
     wt.Cells(1, 1).Value = "REGISTRUL-INVENTAR (14-1-2) - " & CellS(WsA(), AsRowOf(aid), 2)
     wt.Cells(1, 1).Font.Bold = True
     wt.Cells(1, 1).Font.Size = 14
-    wt.Cells(2, 1).Value = "Inventariere la " & Format$(Date, "dd.mm.yyyy") & " (la inceputul activitatii, la sfarsitul anului sau la incetare). Valoarea de inventar si cauzele diferentelor se completeaza dupa numararea / confirmarea soldurilor. Se pastreaza 10 ani."
+    wt.Cells(2, 1).Value = "Inventariere la " & Format$(Date, "dd.mm.yyyy") & TextC("DoInventar_001")
     wt.Range("A4:F4").Value = Array("Nr.", "Elemente inventariate", "Valoare contabila (lei)", "Valoare de inventar (lei)", "Diferente (lei)", "Cauzele diferentelor")
     TblHead wt, 4, 1, 6
     nmv = Array("Casa (numerar) - proces-verbal de numarare", "Conturi la banca - extras de cont", "Debitori - restante intretinere proprietari (confruntare)", "Penalizari de intarziere de incasat", "Fond de rulment", "Fond de reparatii", "Fond de penalizari (disponibil)", "Sume speciale (venituri din parti comune)", "Creditori - facturi furnizori neachitate (confirmare)")
@@ -1431,11 +1431,11 @@ Public Sub DoPredare()
     rw = rw + 1
     PLine wt, rw, "PROCES-VERBAL DE PREDARE-PRIMIRE", True, 14
     PLine wt, rw, "nr. ______ din " & Format$(Date, "dd.mm.yyyy"), False, 10
-    PLine wt, rw, "(art. 55 alin. 6-7, art. 56 alin. 3, art. 69 si art. 71 alin. 5 din Legea 196/2018 - in 5 zile de la incetarea mandatului / contractului)", False, 9
+    PLine wt, rw, TextC("DoPredare_001"), False, 9
     rw = rw + 1
     PLine wt, rw, "Predator: ______________________    Primitor: ______________________", False, 10
     rw = rw + 1
-    PLine wt, rw, "Se preda: documentele asociatiei, registrele (registru-jurnal, registrul de casa si banca, registrele de fonduri, registrul unic de procese-verbale), cartea tehnica a constructiei, lista debitorilor, contractele, arhiva financiar-contabila si bunurile asociatiei.", False, 10
+    PLine wt, rw, TextC("DoPredare_002"), False, 10
     rw = rw + 1
     PLine wt, rw, "Situatia financiara la data predarii:", True, 10
     PLine wt, rw, "Casa: " & Format$(gCasa, "0.00") & " lei;  Banca: " & Format$(gBanca, "0.00") & " lei", False, 10
@@ -1444,7 +1444,7 @@ Public Sub DoPredare()
     rw = rw + 1
     PLine wt, rw, "Mentiuni / documente lipsa: ________________________________________________", False, 10
     rw = rw + 2
-    PLine wt, rw, "Predator (semnatura): ______________      Primitor (semnatura): ______________      Presedinte: " & RolName(aid, "pres") & "      Cenzor: ______________", False, 10
+    PLine wt, rw, TextC("DoPredare_003") & RolName(aid, "pres") & "      Cenzor: ______________", False, 10
     FastOff
     InMsg "Procesul-verbal de predare-primire este in foaia PREDARE_PRIMIRE_" & aid & PrTail(PrintDirect(wt)) & ".", True
     Exit Sub
@@ -1563,7 +1563,7 @@ Public Sub DoExcDef()
     wt.Cells(rw + 2, 1).Font.Bold = True
     rw = rw + 5
     If df < -0.005 Then
-        PLine wt, rw, "Deficitul se acopera din fondul de rulment, apoi, daca nu este suficient, se repartizeaza proprietarilor pe lista de plata a lunii urmatoare, cu termen de 30 de zile (art. 74). Restantele proprietarilor (" & Format$(deb, "0.00") & " lei) explica o parte din deficit si se recupereaza conform art. 77-80.", False, 10
+        PLine wt, rw, TextC("DoExcDef_001") & Format$(deb, "0.00") & " lei) explica o parte din deficit si se recupereaza conform art. 77-80.", False, 10
         Dim tm As Double, ap As Long
         tm = 0
         For i = 1 To m
@@ -1588,10 +1588,10 @@ Public Sub DoExcDef()
             wt.Columns(3).ColumnWidth = 16
         End If
     Else
-        PLine wt, rw, "Excedentul se compenseaza pe lista lunii urmatoare sau se restituie proprietarilor in 30 de zile de la constatare (art. 74 alin. 2). Detalii pe apartament: Documente > Recuperare creante / excedente.", False, 10
+        PLine wt, rw, TextC("DoExcDef_002"), False, 10
     End If
     rw = rw + 1
-    PLine wt, rw, "Situatia este orientativa (pe incasat, din facturile si incasarile inregistrate); se confrunta cu registrele de casa/banca si cu fondurile.", False, 9
+    PLine wt, rw, TextC("DoExcDef_003"), False, 9
     FastOff
     InMsg "Situatia excedent/deficit este in foaia EXCEDENT_DEFICIT_" & aid & PrTail(PrintDirect(wt)) & ".", True
     Exit Sub
@@ -1723,13 +1723,13 @@ Public Function MakeActivPasiv(ByVal aid As Long, ByVal d As Date, ByVal show As
         wt.Cells(27, 1).Value = "ACTIV = PASIV (echilibrat). " & ds
         wt.Cells(27, 1).Font.Color = RGB(0, 110, 0)
     Else
-        wt.Cells(27, 1).Value = "ATENTIE: ACTIV <> PASIV, diferenta " & Format$(dif, "0.00") & " lei. " & ds & " Cauta cauza: soldurile de deschidere (Setari contabile, pct. 4), o plata sau o incasare inregistrata fara document, sau o factura/chitanta anulata dupa intocmirea listei."
+        wt.Cells(27, 1).Value = "ATENTIE: ACTIV <> PASIV, diferenta " & Format$(dif, "0.00") & " lei. " & ds & TextC("MakeActivPasiv_001")
         wt.Cells(27, 1).Font.Color = RGB(192, 0, 0)
     End If
     wt.Cells(27, 1).Font.Bold = True
     wt.Cells(27, 1).WrapText = True
     wt.Rows(27).RowHeight = 66
-    wt.Cells(29, 1).Value = "Se calculeaza automat la sfarsitul lunii listei de cheltuieli, din deschiderea validata, chitante, dispozitii, facturi, plati, restante si statul de plata (salariile intra in lista ca factura STAT-<luna>)."
+    wt.Cells(29, 1).Value = TextC("MakeActivPasiv_002")
     wt.Cells(29, 1).WrapText = True
     wt.Rows(29).RowHeight = 40
     wt.Cells(32, 1).Value = "Administrator: " & RolName(aid, "adm") & "          Presedinte: " & RolName(aid, "pres")
@@ -1805,7 +1805,7 @@ Public Sub OpRefresh()
         Ctl("lblOpMsg").Caption = "Echilibrat. Apasa 'Valideaza si blocheaza' ca sa fixezi deschiderea."
         Ctl("lblOpMsg").ForeColor = RGB(0, 110, 0)
     Else
-        Ctl("lblOpMsg").Caption = "Nu este echilibrat. Corecteaza: bani in casa / suma din conturi (aici), restante si fonduri pe apartamente (tabul Proprietari)."
+        Ctl("lblOpMsg").Caption = TextC("OpRefresh_001")
         Ctl("lblOpMsg").ForeColor = RGB(160, 0, 0)
     End If
 End Sub
@@ -1829,7 +1829,7 @@ Public Sub Do_btnOpLock_Click()
         Ctl("lblOpMsg").Caption = "Nu se poate valida: Activ difera de Pasiv cu " & Format$(dif, "0.00") & " lei. Corecteaza sumele mai intai."
         Exit Sub
     End If
-    If MsgBox("Dupa validare, soldurile de deschidere (bani in casa, sume in conturi, restante si fonduri preluate) nu mai pot fi modificate. Continui?", vbYesNo + vbQuestion, "Valideaza deschiderea") = vbNo Then Exit Sub
+    If MsgBox(TextC("Do_btnOpLock_Click_001"), vbYesNo + vbQuestion, "Valideaza deschiderea") = vbNo Then Exit Sub
     SetPut aid, "open_lock", Format$(Date, "dd.mm.yyyy")
     OpRefresh
     RefreshSt

@@ -412,7 +412,7 @@ Public Function MakeVenCh(ByVal aid As Long, ByVal d As Date) As Worksheet
     wt.Range(wt.Cells(rw + 1, 1), wt.Cells(rw + 1, 2)).Font.Bold = True
     wt.Range(wt.Cells(rw, 1), wt.Cells(rw + 1, 2)).Borders.LineStyle = 1
     wt.Range("B9:B" & CStr(rw + 1)).NumberFormat = "#,##0.00"
-    wt.Cells(rw + 3, 1).Value = "Incasarile sunt cele din chitantele neanulate ale lunii; cheltuielile sunt facturile cu data din luna aleasa."
+    wt.Cells(rw + 3, 1).Value = TextC("MakeVenCh_001")
     wt.Cells(rw + 3, 1).Font.Italic = True
     wt.Cells(rw + 5, 1).Value = "Administrator: " & RolName(aid, "adm") & "          Presedinte: " & RolName(aid, "pres")
     wt.Columns(1).ColumnWidth = 62
@@ -609,7 +609,7 @@ Public Function MakeVenChPer(ByVal aid As Long, ByVal d1 As Date) As Worksheet
         wt.Cells(rw + 2, 2).Value = cBan
         wt.Cells(rw + 3, 1).Value = "Datorii catre furnizori (facturi neachitate pana la data raportului)"
         wt.Cells(rw + 3, 2).Value = Round(fAc - pAc, 2)
-        wt.Cells(rw + 4, 1).Value = "De incasat de la proprietari - restante intretinere (inclusiv fonduri din lista)"
+        wt.Cells(rw + 4, 1).Value = TextC("MakeVenChPer_001")
         wt.Cells(rw + 4, 2).Value = Round(sRest, 2)
         wt.Cells(rw + 5, 1).Value = "De incasat de la proprietari - penalizari calculate pana la " & Format$(dA, "dd.mm.yyyy") & IIf(dA < dE, " (data de azi; scadentele ulterioare nu sunt inca depasite)", "")
         wt.Cells(rw + 5, 2).Value = Round(sPen, 2)
@@ -618,11 +618,11 @@ Public Function MakeVenChPer(ByVal aid As Long, ByVal d1 As Date) As Worksheet
         wt.Range(wt.Cells(r0 + 1, 2), wt.Cells(rw + 6, 2)).NumberFormat = "#,##0.00"
         wt.Range(wt.Cells(r0, 1), wt.Cells(rw + 6, 2)).Borders.LineStyle = 1
         rw = rw + 7
-        wt.Cells(rw, 1).Value = "Situatia este calculata din registrele programului (incasari, facturi, plati, liste repartizate); nu inlocuieste balanta contabila (Activ-pasiv)."
+        wt.Cells(rw, 1).Value = TextC("MakeVenChPer_002")
         wt.Cells(rw, 1).Font.Italic = True
     End If
     rw = rw + 1
-    wt.Cells(rw + 1, 1).Value = "Incasarile sunt cele inregistrate pe chitante neanulate, pe luna incasarii; cheltuielile sunt facturile cu luna din perioada; platile sunt cele ale acestor facturi."
+    wt.Cells(rw + 1, 1).Value = TextC("MakeVenChPer_003")
     wt.Cells(rw + 1, 1).Font.Italic = True
     rw = rw + 3
     rw = SignBlock(wt, rw, aid)
@@ -1054,7 +1054,7 @@ Public Function MlSendOne(ByVal aid As Long, ByVal n As Long, ByVal toAddr As St
                " lei, in total " & MlFm(tot) & " lei." & vbCrLf & vbCrLf & _
                "Va rugam sa achitati suma pana la data de " & Format$(term, "dd.mm.yyyy") & "."
         body = body & vbCrLf & vbCrLf & "Plata se poate face " & IIf(orar <> "", "la casierie (program: " & orar & ")", "la casieria asociatiei") & IIf(iban <> "", " sau in contul " & iban & ", mentionand blocul, scara si apartamentul", "") & "."
-        body = body & vbCrLf & vbCrLf & "Detaliul pe luni este in documentul PDF atasat. Penalizarile se calculeaza potrivit Legii nr. 196/2018 si continua sa creasca pana la achitarea datoriei. Daca ati achitat deja suma, va rugam sa ne transmiteti dovada platii si sa ignorati acest mesaj."
+        body = body & vbCrLf & vbCrLf & TextC("MlSendOne_001")
     Else
         nRw = MlRows(aid, ai, hd, vl)
         wt.Columns(1).ColumnWidth = 62
@@ -1082,7 +1082,7 @@ Public Function MlSendOne(ByVal aid As Long, ByVal n As Long, ByVal toAddr As St
         body = body & vbCrLf & "Termen de plata: " & Format$(term, "dd.mm.yyyy") & "."
         body = body & vbCrLf & "Plata se poate face " & IIf(orar <> "", "la casierie (program: " & orar & ")", "la casieria asociatiei") & IIf(iban <> "", " sau in contul " & iban & ", mentionand blocul, scara si apartamentul", "") & "."
         If mlTip = 2 Then
-            body = body & vbCrLf & vbCrLf & "Atasat gasiti si calculul cheltuielilor lunii (suma facturii, impartita la, valoare pe unitate)."
+            body = body & vbCrLf & vbCrLf & TextC("MlSendOne_002")
         Else
             body = body & vbCrLf & vbCrLf & "Lista de plata este atasata in format PDF."
         End If
@@ -1104,7 +1104,7 @@ Public Function MlSendOne(ByVal aid As Long, ByVal n As Long, ByVal toAddr As St
     body = body & vbCrLf & vbCrLf & "Cu stima," & vbCrLf & adm & vbCrLf & asoc
     If isTest Then
         subj = "[PROBA] " & subj
-        body = "*** Mesaj de proba, trimis doar catre adresa de proba. Destinatarul real ar fi: " & Trim$(VS(mlPv, r, 10)) & " ***" & vbCrLf & vbCrLf & body
+        body = TextC("MlSendOne_003") & Trim$(VS(mlPv, r, 10)) & " ***" & vbCrLf & vbCrLf & body
     End If
     srv = Trim$(SetFrom(sc, "ml_srv", ""))
     usr = Trim$(SetFrom(sc, "ml_user", ""))
@@ -1156,11 +1156,11 @@ Public Function MlCheckCfg(ByVal aid As Long, ByVal prev As Boolean) As Boolean
         Exit Function
     End If
     If Trim$(SetFrom(sc, "ml_srv", "")) = "" Or Trim$(SetFrom(sc, "ml_user", "")) = "" Or Not MlEmailOk(SetFrom(sc, "ml_from", "")) Then
-        MlMsg "Completeaza serverul SMTP, utilizatorul si adresa expeditorului, apoi salveaza setarile.", False
+        MlMsg TextC("MlCheckCfg_001"), False
         Exit Function
     End If
     If Gt("txtMlPar") = "" Then
-        MlMsg "Scrie parola contului de email (nu se salveaza; trebuie scrisa la fiecare deschidere a programului).", False
+        MlMsg TextC("MlCheckCfg_002"), False
         Exit Function
     End If
     If mlN = 0 Then
@@ -1289,7 +1289,7 @@ Public Function AvizierMake(ByVal aid As Long) As Worksheet
     wa.Columns(5).Delete
     wa.Cells(1, 1).Value = "LISTA DE PLATA (AVIZIER) - " & CellS(WsA(), AsRowOf(aid), 2)
     r = LastRow(wa) + 2
-    wa.Cells(r, 1).Value = "Lista este afisata fara numele proprietarilor; apartamentele sunt identificate doar prin bloc, scara si numarul apartamentului."
+    wa.Cells(r, 1).Value = TextC("AvizierMake_001")
     wa.Cells(r, 1).Font.Italic = True
     wa.Range("A1").Select
     DbWb.Activate: prev.Activate
@@ -1392,7 +1392,7 @@ Public Function ExplicBuild(ByVal aid As Long, ByVal d As Date) As Worksheet
     wc.Cells(2, 1).Value = "Luna: " & MonthNameRo(Month(d)) & " " & Year(d) & "   |   Data tiparirii: " & Format$(Date, "dd.mm.yyyy")
     wc.Cells(2, 1).Font.Bold = True
     OrarPut wc, 2, 10, aid
-    wc.Cells(3, 1).Value = "Valoarea pe unitate = suma facturii impartita la totalul pe asociatie al modului de repartizare (acelasi calcul ca pe lista de plata)."
+    wc.Cells(3, 1).Value = TextC("ExplicBuild_001")
     wc.Cells(3, 1).Font.Italic = True
     rw = 4
     wc.Cells(rw, 1).Value = "1. EXPLICATIILE LISTEI - cheltuieli pe moduri de repartizare"
@@ -1666,7 +1666,7 @@ Public Function CentrBuild(ByVal aid As Long, ByVal d As Date) As Worksheet
             If dd > lastI Then lastI = dd
         End If
     Next j
-    tx = "Termene legale (Legea 196/2018): lista de plata se afiseaza la avizier in cel mult " & TermAfis(aid) & " zile de la primirea ultimei facturi (art. 66 alin. 1 lit. m)"
+    tx = TextC("CentrBuild_001") & TermAfis(aid) & " zile de la primirea ultimei facturi (art. 66 alin. 1 lit. m)"
     If lastI > 0 Then tx = tx & " - ultima factura a lunii: " & Format$(lastI, "dd.mm.yyyy") & ", deci afisare pana la " & Format$(lastI + TermAfis(aid), "dd.mm.yyyy")
     tx = tx & ". Proprietarii pot contesta lista in scris in cel mult " & TermContest(aid) & " zile de la afisare (art. 28 alin. 3)"
     tx = tx & " - la afisare la data de " & Format$(Date, "dd.mm.yyyy") & ", contestatii pana la " & Format$(Date + TermContest(aid), "dd.mm.yyyy") & "."
@@ -1988,7 +1988,7 @@ Public Function MjRun(ByVal aid As Long, ByVal d As Date, ByVal m As Long, ByRef
                 pRep(i) = pRep(i) - a
             End If
         Next i
-        If nl > 0 Then warn = warn & vbLf & "Majorare " & VS(mv, mi, 4) & ": " & nl & " apartamente fara suma (camere necompletate si nededucibile din suprafata sau suma lipsa pe tarif): " & lack & IIf(nl > 6, " ...", "")
+        If nl > 0 Then warn = warn & vbLf & "Majorare " & VS(mv, mi, 4) & ": " & nl & TextC("MjRun_001") & lack & IIf(nl > 6, " ...", "")
     Next k
 End Function
 
@@ -2215,7 +2215,7 @@ Public Sub Do_btnMjSave_Click()
         Exit Sub
     End If
     If Trim$(Gt("txtMjAg")) = "" Then
-        MjMsg "Completeaza hotararea adunarii generale (numar / data): fondurile se stabilesc numai prin hotarare AG (art. 72-73 din Legea 196/2018).", False
+        MjMsg TextC("Do_btnMjSave_Click_001"), False
         Exit Sub
     End If
     If Not MjParseLuna(Ctl("cboMjLuna").Text, d) Then
@@ -2306,7 +2306,7 @@ Public Sub Do_btnMjSave_Click()
         SetT "txtMjT" & CStr(i), ""
     Next i
     MjRefresh
-    MjMsg "Majorarea a fost salvata. Rata apare in lista de plata din luna " & Format$(d, "mm.yyyy") & " (Avizier > Liste si documente lunare > Repartizeaza luna)." & IIf(miss > 0, " ATENTIE: " & miss & " apartamente nu au numar de camere si nu se pot deduce din suprafata; completeaza-le in tabul 3 Proprietari.", ""), (miss = 0)
+    MjMsg "Majorarea a fost salvata. Rata apare in lista de plata din luna " & Format$(d, "mm.yyyy") & " (Avizier > Liste si documente lunare > Repartizeaza luna)." & IIf(miss > 0, " ATENTIE: " & miss & TextC("Do_btnMjSave_Click_002"), ""), (miss = 0)
 End Sub
 
 Public Sub Do_btnMjCan_Click()
@@ -2321,7 +2321,7 @@ Public Sub Do_btnMjCan_Click()
         MjMsg "Majorarea este deja anulata.", False
         Exit Sub
     End If
-    If MsgBox("Anulezi majorarea '" & CellS(DbWb.Worksheets(SH_MJ), r, 4) & "'? Rata nu va mai aparea in listele urmatoare. Sumele deja incasate raman in registrele de fonduri.", vbYesNo + vbQuestion, "Anulare majorare") = vbNo Then Exit Sub
+    If MsgBox("Anulezi majorarea '" & CellS(DbWb.Worksheets(SH_MJ), r, 4) & TextC("Do_btnMjCan_Click_001"), vbYesNo + vbQuestion, "Anulare majorare") = vbNo Then Exit Sub
     DbWb.Worksheets(SH_MJ).Cells(r, 12).Value = "ANULATA"
     MjRefresh
     MjMsg "Majorarea a fost anulata.", True
@@ -2343,10 +2343,10 @@ Public Sub Do_btnMjRoom_Click()
         End If
     Next i
     If n = 0 Then
-        MjMsg "Nu e nimic de dedus: toate apartamentele au numarul de camere completat, sau nu exista apartamente cu suprafata comparabila (toleranta 10 %).", True
+        MjMsg TextC("Do_btnMjRoom_Click_001"), True
         Exit Sub
     End If
-    If MsgBox("Numarul de camere se deduce de la apartamentul cu suprafata cea mai apropiata (maxim 10 % diferenta). Scriu aceste valori in tabelul de apartamente?" & vbCr & s & IIf(n > 25, vbCr & "... si inca " & (n - 25), ""), vbYesNo + vbQuestion, "Camere deduse din suprafata") = vbNo Then Exit Sub
+    If MsgBox(TextC("Do_btnMjRoom_Click_002") & vbCr & s & IIf(n > 25, vbCr & "... si inca " & (n - 25), ""), vbYesNo + vbQuestion, "Camere deduse din suprafata") = vbNo Then Exit Sub
     For i = 1 To m
         If inf(i) Then WsP().Cells(rws(i - 1), 17).Value = rm(i)
     Next i
@@ -2430,7 +2430,7 @@ Public Sub Do_btnMjRep_Click()
         wt.Cells(rw, 1).Font.Color = RGB(190, 0, 0)
         rw = rw + 2
     End If
-    wt.Cells(rw, 1).Value = "Majorarile se incaseaza pe chitanta, la Fond rulment / Fond reparatii (chitanta nominala separata, art. 71-73 Legea 196/2018). Sumele incasate apar in registrele FOND_RULMENT_" & aid & " si FOND_REPARATII_" & aid & "."
+    wt.Cells(rw, 1).Value = TextC("Do_btnMjRep_Click_001") & aid & " si FOND_REPARATII_" & aid & "."
     wt.Cells(rw, 1).Font.Italic = True
     wt.Columns(1).ColumnWidth = 7
     wt.Columns(2).ColumnWidth = 7

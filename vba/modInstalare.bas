@@ -87,8 +87,81 @@ Public Sub InstaleazaRefactorizarea()
         End If
     Next i
 
+    ' 5) foaia ascunsa TEXTE cu textele comune
+    If Dir(dirp & "texte.txt") <> "" Then
+        n = IncarcaTexte(wb, dirp & "texte.txt")
+    Else
+        n = 0
+        MsgBox "Lipseste texte.txt din folder - foaia TEXTE nu a fost creata.", vbExclamation
+    End If
+
     wb.Save
-    MsgBox "Gata. Copie de siguranta: " & bak & vbCrLf & vbCrLf & _
+    MsgBox "Gata. Texte comune incarcate: " & n & vbCrLf & _
+           "Copie de siguranta: " & bak & vbCrLf & vbCrLf & _
            "Acum: Alt+F11 > selecteaza proiectul add-in-ului > Debug > Compile VBAProject." & vbCrLf & _
            "Daca apare o eroare, noteaza modulul si linia si trimite-mi-le.", vbInformation
 End Sub
+
+' Citeste texte.txt (CHEIE<TAB>PROCEDURA<TAB>TEXT cu \n \r \t \\) in foaia TEXTE a add-in-ului.
+' Randurile noi se scriu ca Alt+Enter (vbLf); TextC le transforma inapoi in vbCrLf.
+Private Function IncarcaTexte(ByVal wb As Workbook, ByVal fp As String) As Long
+    Dim ws As Worksheet, fnum As Integer, ln As String, p As Variant, r As Long, wasAddin As Boolean
+    wasAddin = wb.IsAddin
+    wb.IsAddin = False
+    On Error Resume Next
+    Set ws = wb.Worksheets("TEXTE")
+    On Error GoTo 0
+    If ws Is Nothing Then
+        Set ws = wb.Worksheets.Add(After:=wb.Worksheets(wb.Worksheets.Count))
+        ws.Name = "TEXTE"
+    End If
+    ws.Visible = xlSheetVisible
+    ws.Cells.Clear
+    ws.Range("A1:C1").Value = Array("Cheie (nu o modifica)", "Folosit in procedura", "Text comun (Alt+Enter = rand nou)")
+    ws.Range("A1:C1").Font.Bold = True
+    r = 1
+    fnum = FreeFile
+    Open fp For Input As #fnum
+    Do While Not EOF(fnum)
+        Line Input #fnum, ln
+        If Len(ln) > 0 Then
+            p = Split(ln, vbTab, 3)
+            If UBound(p) = 2 Then
+                r = r + 1
+                ws.Cells(r, 1).Value = "'" & p(0)
+                ws.Cells(r, 2).Value = "'" & p(1)
+                ws.Cells(r, 3).Value = "'" & Replace(Unesc(CStr(p(2))), vbCrLf, vbLf)
+            End If
+        End If
+    Loop
+    Close #fnum
+    ws.Columns(1).ColumnWidth = 26
+    ws.Columns(2).ColumnWidth = 24
+    ws.Columns(3).ColumnWidth = 120
+    ws.Columns(3).WrapText = True
+    ws.Rows.AutoFit
+    ws.Visible = xlSheetVeryHidden
+    wb.IsAddin = wasAddin Or LCase$(Right$(wb.Name, 5)) = ".xlam"
+    IncarcaTexte = r - 1
+End Function
+
+Private Function Unesc(ByVal s As String) As String
+    Dim i As Long, ch As String, o As String
+    i = 1
+    Do While i <= Len(s)
+        ch = Mid$(s, i, 1)
+        If ch = "\" And i < Len(s) Then
+            Select Case Mid$(s, i + 1, 1)
+                Case "n": o = o & vbLf
+                Case "r": o = o & vbCr
+                Case "t": o = o & vbTab
+                Case Else: o = o & Mid$(s, i + 1, 1)
+            End Select
+            i = i + 2
+        Else
+            o = o & ch
+            i = i + 1
+        End If
+    Loop
+    Unesc = o
+End Function

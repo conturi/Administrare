@@ -4,8 +4,8 @@ REGISTRU CENTRAL - refactorizare (impartire formular in module)
 CE S-A SCHIMBAT
 ---------------
 Inainte: tot codul (884 KB, 22.142 linii, 755 proceduri) era in formularul frmProprietari.
-Acum:    formularul are 174 KB (4.621 linii) - doar constructia interfetei, navigarea si
-         evenimentele. Restul e in 10 module standard:
+Acum:    formularul are 168 KB (4.622 linii) - doar constructia interfetei, navigarea si
+         evenimentele. Restul e in 11 module standard:
 
   modStare      variabilele de date, constantele (SH_*), API Windows, ResetState
   modUtil       functii ajutatoare (CellS, VS, LoadBlk, FastOn/Off, Ctl, Mk*...), validari
@@ -17,6 +17,7 @@ Acum:    formularul are 174 KB (4.621 linii) - doar constructia interfetei, navi
   modPersonal   angajati, pontaj, salarii, contracte, adeverinte
   modRegistre   mandate, procese-verbale, contracte
   modAvizier    avizier, email, majorari fonduri
+  modTexte      TextC - citeste textele comune din foaia TEXTE
 
 Reguli folosite (logica NU s-a schimbat):
   * procedurile s-au mutat neschimbate; in modul, controalele se acceseaza prin
@@ -30,6 +31,23 @@ Reguli folosite (logica NU s-a schimbat):
   * variabilele formularului sunt acum Public in modStare; ResetState (apelat primul
     in UserForm_Initialize) le goleste, exact cum se intampla la fiecare Unload
   * toate modulele au "Option Private Module" (nu apar in Alt+F8, nu se vad din alte fisiere)
+
+Texte comune (foaia ascunsa TEXTE):
+  * 182 de texte lungi (35 KB: texte de documente, explicatii legale, mesaje, indicatii
+    din ecrane) au iesit din cod si stau in foaia TEXTE a add-in-ului - un singur set,
+    acelasi pentru toate asociatiile. In cod au ramas apeluri TextC("CHEIE").
+  * Coloane: A = cheie (nu o modifica), B = procedura care foloseste textul, C = textul.
+  * Sunt mutate textele de cel putin 80 de caractere si blocurile de text fix
+    (ex. NtText - ce trebuie sa faca presedintele / comitetul / cenzorul / administratorul).
+    Bucatile scurte si cele lipite de date (nume, sume, date) au ramas in cod.
+  * Ca sa modifici un text: Alt+F11, deschide modTexte, pune cursorul in TexteArata,
+    apasa F5 -> se vede foaia TEXTE; modifici coloana C (Alt+Enter = rand nou);
+    apoi cursorul in TexteAscunde, F5 -> foaia se ascunde si add-in-ul se salveaza.
+    Modificarea se vede la urmatoarea deschidere a formularului.
+  * Nu incepe un text cu "=", "+" sau "-" fara apostrof in fata ('-), altfel Excel
+    il ia drept formula.
+  * Daca o cheie lipseste, programul afiseaza o data un mesaj si scrie
+    "[text lipsa: CHEIE]" in locul textului (nu se opreste).
 
 Corecturi mici incluse:
   1. AsRowOf citeste coloana A o singura data (era un apel Excel pe fiecare rand; e apelata
@@ -48,7 +66,8 @@ INSTALARE (aprox. 5 minute)
  2. Deschide Registru_Central.xlam (sau verifica sa fie incarcat). Inchide formularul.
  3. Deschide un registru NOU, gol. Alt+F11 > File > Import File > modInstalare.bas
     (in registrul gol, NU in add-in).
- 4. Ruleaza InstaleazaRefactorizarea (F5) si alege acest folder.
+ 4. Ruleaza InstaleazaRefactorizarea (F5) si alege acest folder. Macro-ul importa modulele
+    si creeaza foaia ascunsa TEXTE din texte.txt (nu sterge texte.txt din folder).
  5. In VBE selecteaza proiectul add-in-ului > Debug > Compile VBAProject.
     Daca apare o eroare: noteaza modulul + linia si trimite-mi-le.
  6. Testeaza: deschide un registru, treci prin fiecare tab, salveaza un apartament,

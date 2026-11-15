@@ -379,4 +379,5 @@ Public Sub ResetState()
     Erase paRw
     paN = 0
     curPa = 0
+    TextReset
 End Sub
