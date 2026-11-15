@@ -1,0 +1,4622 @@
+Option Explicit
+' Starea interna, constantele si functiile fara legatura directa cu controalele
+' sunt in modulele mod*. Aici raman controalele, evenimentele si constructia interfetei.
+Private frFz As MSForms.Frame
+Private frPl As MSForms.Frame
+Private frRp As MSForms.Frame
+Private WithEvents btnTab1 As MSForms.CommandButton
+Private WithEvents btnTab2 As MSForms.CommandButton
+Private WithEvents btnTab3 As MSForms.CommandButton
+Private WithEvents btnTab4 As MSForms.CommandButton
+Private WithEvents btnTab5 As MSForms.CommandButton
+Private WithEvents btnTab6 As MSForms.CommandButton
+Private WithEvents btnTab7 As MSForms.CommandButton
+Private WithEvents cboAvLuna As MSForms.ComboBox
+Private WithEvents btnAvRep As MSForms.CommandButton
+Private WithEvents btnAvView As MSForms.CommandButton
+Private WithEvents btnAvOut As MSForms.CommandButton
+Private WithEvents btnAvS1 As MSForms.CommandButton
+Private WithEvents btnAvS2 As MSForms.CommandButton
+Private WithEvents btnAvS3 As MSForms.CommandButton
+Private WithEvents btnAvS4 As MSForms.CommandButton
+Private WithEvents btnAvS5 As MSForms.CommandButton
+Private WithEvents btnMlSave As MSForms.CommandButton
+Private WithEvents btnMlList As MSForms.CommandButton
+Private WithEvents btnMlTst As MSForms.CommandButton
+Private WithEvents btnMlSnd As MSForms.CommandButton
+Private frMl As Object
+Private WithEvents cboMjFond As MSForms.ComboBox
+Private WithEvents cboMjDom As MSForms.ComboBox
+Private WithEvents btnMjSave As MSForms.CommandButton
+Private WithEvents btnMjCan As MSForms.CommandButton
+Private WithEvents btnMjRoom As MSForms.CommandButton
+Private WithEvents btnMjRep As MSForms.CommandButton
+Private frMj As Object
+Private frCt As Object
+Private frAv As Object
+Private WithEvents btnDcJur As MSForms.CommandButton
+Private WithEvents btnDcCrea As MSForms.CommandButton
+Private WithEvents btnDcAdev As MSForms.CommandButton
+Private WithEvents btnDcSem As MSForms.CommandButton
+Private WithEvents btnDcTer As MSForms.CommandButton
+Private WithEvents btnDcBug As MSForms.CommandButton
+Private WithEvents btnDcInv As MSForms.CommandButton
+Private WithEvents btnDcPred As MSForms.CommandButton
+Private WithEvents btnDcExc As MSForms.CommandButton
+Private WithEvents btnRcAdd As MSForms.CommandButton
+Private WithEvents btnRcDel As MSForms.CommandButton
+Private WithEvents btnFaCl As MSForms.CommandButton
+Private WithEvents btnClSetG As MSForms.CommandButton
+Private WithEvents btnClClrG As MSForms.CommandButton
+Private WithEvents btnClAll As MSForms.CommandButton
+Private WithEvents btnClNone As MSForms.CommandButton
+Private WithEvents btnClClose As MSForms.CommandButton
+Private frCl As MSForms.Frame
+Private lstCl As MSForms.ListBox
+Private WithEvents lstInAp As MSForms.ListBox
+Private lstInPl As MSForms.ListBox
+Private WithEvents btnInAdd As MSForms.CommandButton
+Private WithEvents btnInDel As MSForms.CommandButton
+Private WithEvents btnInTip As MSForms.CommandButton
+Private frCh As MSForms.Frame
+Private WithEvents lstChDat As MSForms.ListBox
+Private WithEvents txtChSuma As MSForms.TextBox
+Private WithEvents txtChPrim As MSForms.TextBox
+Private WithEvents btnChOk As MSForms.CommandButton
+Private WithEvents btnChBack As MSForms.CommandButton
+Private WithEvents btnChAll As MSForms.CommandButton
+Private WithEvents btnChNone As MSForms.CommandButton
+Private WithEvents btnDpAdd As MSForms.CommandButton
+Private WithEvents btnDpAn As MSForms.CommandButton
+Private WithEvents btnDpTip As MSForms.CommandButton
+Private WithEvents btnDpClose As MSForms.CommandButton
+Private WithEvents cboDpTip As MSForms.ComboBox
+Private WithEvents cboDpFa As MSForms.ComboBox
+Private cboDpFond As MSForms.ComboBox
+Private WithEvents cboDpPers As MSForms.ComboBox
+Private cboDpCal As MSForms.ComboBox
+Private frRg As MSForms.Frame
+Private pnMd As MSForms.Frame
+Private pnPv As MSForms.Frame
+Private pnCo As MSForms.Frame
+Private pnNt As MSForms.Frame
+Private WithEvents btnDcCond As MSForms.CommandButton
+Private WithEvents btnRgBack As MSForms.CommandButton
+Private WithEvents btnRgN1 As MSForms.CommandButton
+Private WithEvents btnRgN2 As MSForms.CommandButton
+Private WithEvents btnRgN3 As MSForms.CommandButton
+Private WithEvents btnRgN4 As MSForms.CommandButton
+Private WithEvents btnRgSalv As MSForms.CommandButton
+Private WithEvents btnMdNew As MSForms.CommandButton
+Private WithEvents btnMdDel As MSForms.CommandButton
+Private WithEvents btnPvNew As MSForms.CommandButton
+Private WithEvents btnPvDel As MSForms.CommandButton
+Private WithEvents btnCoNew As MSForms.CommandButton
+Private WithEvents btnCoDel As MSForms.CommandButton
+Private WithEvents lstMd As MSForms.ListBox
+Private WithEvents lstPv As MSForms.ListBox
+Private WithEvents lstCo As MSForms.ListBox
+Private WithEvents cboNtF As MSForms.ComboBox
+Private WithEvents btnStSalv As MSForms.CommandButton
+Private WithEvents btnAsMod As MSForms.CommandButton
+Private lstDp As MSForms.ListBox
+Private frDp As MSForms.Frame
+Private WithEvents btnDcFisa As MSForms.CommandButton
+Private WithEvents btnDcNot As MSForms.CommandButton
+Private WithEvents btnDcNotAll As MSForms.CommandButton
+Private WithEvents btnDcSold As MSForms.CommandButton
+Private WithEvents btnDcRap As MSForms.CommandButton
+Private WithEvents btnDcCen As MSForms.CommandButton
+Private WithEvents btnDcPen As MSForms.CommandButton
+Private WithEvents btnRpOrar As MSForms.CommandButton
+Private WithEvents btnDcReg As MSForms.CommandButton
+Private WithEvents btnDcClose As MSForms.CommandButton
+Private frDc As MSForms.Frame
+Private frCs As MSForms.Frame
+Private frRr As MSForms.Frame
+Private WithEvents btnRrGo As MSForms.CommandButton
+Private WithEvents txtInCauta As MSForms.TextBox
+Private WithEvents btnInCaNxt As MSForms.CommandButton
+Private WithEvents btnFzAnaf As MSForms.CommandButton
+Private WithEvents btnFaCui As MSForms.CommandButton
+Private WithEvents btnCsClose As MSForms.CommandButton
+Private WithEvents btnSub1 As MSForms.CommandButton
+Private WithEvents btnSub2 As MSForms.CommandButton
+Private WithEvents btnSub3 As MSForms.CommandButton
+Private WithEvents btnSub4 As MSForms.CommandButton
+Private WithEvents btnSub5 As MSForms.CommandButton
+Private WithEvents btnSub6 As MSForms.CommandButton
+Private WithEvents btnSub7 As MSForms.CommandButton
+Private frFp As MSForms.Frame
+Private fraFpA As MSForms.Frame
+Private fraFpB As MSForms.Frame
+Private WithEvents cboFpFz As MSForms.ComboBox
+Private WithEvents chkFpAll As MSForms.CheckBox
+Private WithEvents lstFp As MSForms.ListBox
+Private lstFpL As MSForms.ListBox
+Private WithEvents btnFpMode As MSForms.CommandButton
+Private WithEvents btnFpClose As MSForms.CommandButton
+Private WithEvents btnFpAll As MSForms.CommandButton
+Private WithEvents btnFpNone As MSForms.CommandButton
+Private WithEvents btnFpDue As MSForms.CommandButton
+Private WithEvents btnFpPay As MSForms.CommandButton
+Private WithEvents btnFpDelPl As MSForms.CommandButton
+Private WithEvents btnFpFisa As MSForms.CommandButton
+Private WithEvents btnFpFisaAll As MSForms.CommandButton
+Private WithEvents cboFmt As MSForms.ComboBox
+Private WithEvents cboFmt2 As MSForms.ComboBox
+Private WithEvents btnDcAp As MSForms.CommandButton
+Private WithEvents btnOpChk As MSForms.CommandButton
+Private WithEvents btnOpLock As MSForms.CommandButton
+Private WithEvents btnSub8 As MSForms.CommandButton
+Private WithEvents btnFaRp As MSForms.CommandButton
+Private WithEvents btnFaCh As MSForms.CommandButton
+Private WithEvents btnFaCt As MSForms.CommandButton
+Private WithEvents btnFaIm As MSForms.CommandButton
+Private WithEvents lstMcZ As MSForms.ListBox
+Private WithEvents btnFaAdd As MSForms.CommandButton
+Private WithEvents btnFaUpd As MSForms.CommandButton
+Private WithEvents btnFaDel As MSForms.CommandButton
+Private WithEvents btnFpFix As MSForms.CommandButton
+Private WithEvents cboPlFact As MSForms.ComboBox
+Private WithEvents chkPlAll As MSForms.CheckBox
+Private WithEvents btnFzAdd As MSForms.CommandButton
+Private WithEvents btnFzUpd As MSForms.CommandButton
+Private WithEvents btnFzDel As MSForms.CommandButton
+Private WithEvents btnFzRap As MSForms.CommandButton
+Private WithEvents btnFzClose As MSForms.CommandButton
+Private WithEvents btnPlAdd As MSForms.CommandButton
+Private WithEvents btnPlUpd As MSForms.CommandButton
+Private WithEvents btnPlDel As MSForms.CommandButton
+Private WithEvents btnPlTot As MSForms.CommandButton
+Private WithEvents btnPlClose As MSForms.CommandButton
+Private WithEvents btnRpSet As MSForms.CommandButton
+Private WithEvents btnRpReset As MSForms.CommandButton
+Private WithEvents btnRpClose As MSForms.CommandButton
+Private WithEvents cboFaLuna As MSForms.ComboBox
+Private WithEvents chkFaAll As MSForms.CheckBox
+Private WithEvents cboFaFz As MSForms.ComboBox
+Private WithEvents cboFaCat As MSForms.ComboBox
+Private WithEvents lstFa As MSForms.ListBox
+Private WithEvents lstFz As MSForms.ListBox
+Private WithEvents lstPl As MSForms.ListBox
+Private WithEvents lstRp As MSForms.ListBox
+Private frAo As MSForms.Frame
+Private frMc As MSForms.Frame
+Private lstBlk As MSForms.ListBox
+Private lstSt As MSForms.ListBox
+Private WithEvents mp As MSForms.MultiPage
+Private WithEvents txtAsF As MSForms.TextBox
+Private WithEvents cboAs As MSForms.ComboBox
+Private WithEvents txtCauta As MSForms.TextBox
+Private WithEvents lstAp As MSForms.ListBox
+Private WithEvents txtSup As MSForms.TextBox
+Private WithEvents txtCnp As MSForms.TextBox
+Private WithEvents chkMan As MSForms.CheckBox
+Private WithEvents txtCotaM As MSForms.TextBox
+Private WithEvents btnSalv As MSForms.CommandButton
+Private WithEvents btnSterge As MSForms.CommandButton
+Private WithEvents btnInchide As MSForms.CommandButton
+Private WithEvents btnAsCui As MSForms.CommandButton
+Private WithEvents btnAsNou As MSForms.CommandButton
+Private WithEvents btnAsSalv As MSForms.CommandButton
+Private WithEvents btnAsSterge As MSForms.CommandButton
+Private WithEvents txtAsCauta As MSForms.TextBox
+Private WithEvents lstAsoc As MSForms.ListBox
+Private WithEvents btnBlAdd As MSForms.CommandButton
+Private WithEvents btnBlDel As MSForms.CommandButton
+Private WithEvents btnScAdd As MSForms.CommandButton
+Private WithEvents btnScDel As MSForms.CommandButton
+Private WithEvents btnGen As MSForms.CommandButton
+Private frLp As MSForms.Frame
+Private WithEvents btnLpBack As MSForms.CommandButton
+Private WithEvents btnUrm As MSForms.CommandButton
+Private WithEvents btnSet As MSForms.CommandButton
+Private WithEvents btnApo As MSForms.CommandButton
+Private WithEvents btnAoAdd As MSForms.CommandButton
+Private WithEvents btnAoUpd As MSForms.CommandButton
+Private WithEvents btnAoDel As MSForms.CommandButton
+Private WithEvents btnAoClose As MSForms.CommandButton
+Private WithEvents btnAoCreate As MSForms.CommandButton
+Private WithEvents btnAoCopy As MSForms.CommandButton
+Private WithEvents btnAoRap As MSForms.CommandButton
+Private WithEvents txtAoData As MSForms.TextBox
+Private WithEvents cboAoTip As MSForms.ComboBox
+Private WithEvents lstAo As MSForms.ListBox
+Private WithEvents btnStA As MSForms.CommandButton
+Private WithEvents btnStB As MSForms.CommandButton
+Private WithEvents btnMcAdd As MSForms.CommandButton
+Private WithEvents btnMcUpd As MSForms.CommandButton
+Private WithEvents btnMcDel As MSForms.CommandButton
+Private WithEvents cboMcTip As MSForms.ComboBox
+Private WithEvents lstMc As MSForms.ListBox
+Private WithEvents btnCtSum As MSForms.CommandButton
+Private WithEvents btnCasa As MSForms.CommandButton
+Private WithEvents txtAsCui As MSForms.TextBox
+Private WithEvents txtIban As MSForms.TextBox
+Private WithEvents lstIb As MSForms.ListBox
+Private WithEvents btnIbAdd As MSForms.CommandButton
+Private WithEvents btnIbUpd As MSForms.CommandButton
+Private WithEvents btnIbDel As MSForms.CommandButton
+Private WithEvents cboStBloc As MSForms.ComboBox
+Private WithEvents btnPs1 As MSForms.CommandButton
+Private WithEvents btnPs2 As MSForms.CommandButton
+Private WithEvents btnPs3 As MSForms.CommandButton
+Private WithEvents btnPs4 As MSForms.CommandButton
+Private WithEvents btnPs5 As MSForms.CommandButton
+Private WithEvents btnPs6 As MSForms.CommandButton
+Private WithEvents btnPeAdd As MSForms.CommandButton
+Private WithEvents btnPeUpd As MSForms.CommandButton
+Private WithEvents btnPeDel As MSForms.CommandButton
+Private WithEvents lstPe As MSForms.ListBox
+Private WithEvents btnPfSave As MSForms.CommandButton
+Private WithEvents btnPfDel As MSForms.CommandButton
+Private WithEvents btnPfDef As MSForms.CommandButton
+Private WithEvents btnPfDoc As MSForms.CommandButton
+Private WithEvents cboPfFn As MSForms.ComboBox
+Private WithEvents cboPoLuna As MSForms.ComboBox
+Private WithEvents btnPoGen As MSForms.CommandButton
+Private WithEvents btnPoAp As MSForms.CommandButton
+Private WithEvents btnPoTip As MSForms.CommandButton
+Private WithEvents lstPo As MSForms.ListBox
+Private WithEvents cboPsLuna As MSForms.ComboBox
+Private WithEvents btnPsCalc As MSForms.CommandButton
+Private WithEvents btnPsTip As MSForms.CommandButton
+Private WithEvents btnPsFl As MSForms.CommandButton
+Private WithEvents btnPsPrm As MSForms.CommandButton
+Private WithEvents btnPsDef As MSForms.CommandButton
+Private WithEvents cboPcAng As MSForms.ComboBox
+Private WithEvents lstPc As MSForms.ListBox
+Private WithEvents btnPcEmit As MSForms.CommandButton
+Private WithEvents btnPcRe As MSForms.CommandButton
+Private WithEvents btnPcFp As MSForms.CommandButton
+Private WithEvents btnPcReg As MSForms.CommandButton
+Private WithEvents btnPcInc As MSForms.CommandButton
+Private WithEvents btnPcDel As MSForms.CommandButton
+Private WithEvents btnPcMd As MSForms.CommandButton
+Private WithEvents lstPa As MSForms.ListBox
+Private WithEvents btnPaEmit As MSForms.CommandButton
+Private WithEvents btnPaRe As MSForms.CommandButton
+Private WithEvents btnPaAn As MSForms.CommandButton
+
+Private Sub UserForm_Initialize()
+    ResetState
+    fastDepth = 0
+    calcPrev = 0
+    inCur = -1
+    EnsureFa
+    Set reg = New Collection
+    Me.Caption = "Registru proprietari - " & DbWb.Name
+    Me.Width = 860
+    Me.Height = 596
+    busy = True
+    BuildUi
+    ReloadAsCombo "", 0
+    ReloadAsList
+    NewAsociatie
+    NewAp
+    busy = False
+    If cboAs.ListCount > 0 Then
+        If cboAs.ListIndex < 0 Then cboAs.ListIndex = 0
+    End If
+    If lstAsoc.ListCount > 0 Then
+        lstAsoc.ListIndex = 0
+        lstAsoc_Click
+    End If
+    OnAsChanged
+    If apN > 0 Then
+        mp.Value = 2
+    ElseIf asN > 0 Then
+        mp.Value = 1
+    Else
+        mp.Value = 0
+    End If
+    RefreshSteps
+End Sub
+
+Private Sub UserForm_QueryClose(Cancel As Integer, CloseMode As Integer)
+    If CloseMode = 0 Then SaveData
+    Set reg = Nothing
+    If CloseMode = 0 Then QuitExcel
+End Sub
+
+Private Sub BuildUi()
+    Dim pg As Object, c As Object
+
+    Set mp = Me.Controls.Add("Forms.MultiPage.1", "mpMain", True)
+    reg.Add mp, "mpMain"
+    mp.Left = 6
+    mp.Top = 62
+    mp.Width = 842
+    mp.Height = 452
+    mp.Pages.Add
+    mp.Pages(0).Caption = "1. Asociatie"
+    mp.Pages(1).Caption = "2. Structura"
+    mp.Pages.Add
+    mp.Pages(2).Caption = "3. Proprietari"
+    mp.Pages(3).Caption = "4. Facturi lunare"
+    mp.Pages.Add
+    mp.Pages(4).Caption = "5. Incasari"
+    mp.Pages.Add
+    mp.Pages(5).Caption = "6. Personal"
+    mp.Pages.Add
+    mp.Pages(6).Caption = "5. Avizier"
+    mp.Style = 2
+    BuildTabs
+    BuildFa mp.Pages(6)
+    BuildIn mp.Pages(4)
+    BuildFz mp.Pages(4)
+    BuildRr mp.Pages(4)
+    BuildPl mp.Pages(4)
+    BuildPers mp.Pages(5)
+    BuildAv mp.Pages(6)
+    BuildMj mp.Pages(6)
+    BuildCt mp.Pages(6)
+    BuildMl mp.Pages(6)
+
+    ' ---------------- Pagina Proprietari ----------------
+    Set pg = mp.Pages(2)
+    Set txtAsF = MkTxt(pg, "txtAsF", 6, 17, 10, 10)
+    txtAsF.Visible = False
+    Set c = MkLbl(pg, "lbPrHint", "Pasul 2: pentru fiecare apartament completeaza numele proprietarului si suprafata utila, apoi apasa Salveaza.", 6, 3, 440, 24)
+    c.ForeColor = RGB(0, 0, 160)
+    Set c = MkLbl(Me, "lbAsTop", "ASOCIATIA IN LUCRU", 668, 2, 180, 11)
+    c.Font.Bold = True
+    c.Font.Size = 7
+    Set cboAs = MkCbo(Me, "cboAs", 668, 13, 180, 20, False)
+    cboAs.BackColor = RGB(255, 242, 204)
+    cboAs.Font.Bold = True
+    Set c = MkLbl(pg, "lblTot", "", 6, 37, 604, 23)
+    c.Font.Bold = True
+
+    MkLbl pg, "lbC", "Cauta apartament (nume, bloc, scara, ap, CNP, telefon)", 6, 60, 300, 12
+    Set txtCauta = MkTxt(pg, "txtCauta", 6, 73, 300, 18)
+    ColHead pg, "hA", 94, 8, "Bloc", 34
+    ColHead pg, "hA", 94, 42, "Scara", 30
+    ColHead pg, "hA", 94, 72, "Apart.", 40
+    ColHead pg, "hA", 94, 112, "Nume proprietar", 100
+    ColHead pg, "hA", 94, 212, "Suprafata", 50
+    ColHead pg, "hA", 94, 262, "Cota", 42
+    Set lstAp = pg.Controls.Add("Forms.ListBox.1", "lstAp", True)
+    lstAp.Left = 6
+    lstAp.Top = 107
+    lstAp.Width = 300
+    lstAp.Height = 255
+    lstAp.ColumnCount = 6
+    lstAp.ColumnWidths = "34;30;40;100;50;42"
+    reg.Add lstAp, "lstAp"
+    Set btnUrm = MkBtn(pg, "btnUrm", "Urmatorul necompletat >>", 6, 366, 300, 22)
+
+    MkLbl pg, "lbBl", "Bloc", 316, 60, 54, 12
+    MkCbo pg, "cboBloc", 316, 73, 54, 18, True
+    MkLbl pg, "lbSc", "Scara", 374, 60, 54, 12
+    MkCbo pg, "cboScara", 374, 73, 54, 18, True
+    MkLbl pg, "lbNr", "Apartament", 432, 60, 46, 12
+    MkTxt pg, "txtAp", 432, 73, 46, 18
+    MkLbl pg, "lbSu", "Suprafata utila", 482, 60, 62, 12
+    Set txtSup = MkTxt(pg, "txtSup", 482, 73, 62, 18)
+    MkLbl pg, "lbSet", "Suprafata termica", 548, 60, 62, 12
+    MkTxt pg, "txtSet", 548, 73, 62, 18
+    reg.Add txtSup, "txtSup_"
+
+    MkLbl pg, "lbNu", "Nume", 316, 100, 150, 12
+    MkTxt pg, "txtNume", 316, 113, 150, 18
+    MkLbl pg, "lbPr", "Prenume", 472, 100, 140, 12
+    MkTxt pg, "txtPren", 472, 113, 138, 18
+
+    MkLbl pg, "lbCn", "CNP", 316, 140, 150, 12
+    Set txtCnp = MkTxt(pg, "txtCnp", 316, 153, 150, 18)
+    txtCnp.MaxLength = 13
+    reg.Add txtCnp, "txtCnp_"
+    MkLbl pg, "lblCnp", "", 472, 156, 138, 14
+
+    MkLbl pg, "lbTe", "Telefon", 316, 180, 150, 12
+    MkTxt pg, "txtTel", 316, 193, 150, 18
+    MkLbl pg, "lbEm", "Email", 472, 180, 140, 12
+    MkTxt pg, "txtMail", 472, 193, 138, 18
+
+    MkLbl pg, "lbCq", "Cota parte indiviza calculata automat (%)", 316, 222, 294, 12
+    Set c = MkLbl(pg, "lblCotaC", "-", 316, 235, 294, 18)
+    c.Font.Bold = True
+    c.Font.Size = 12
+    Set chkMan = MkChk(pg, "chkMan", "Cota-parte introdusa manual (in loc de cea calculata)", 316, 260, 294, 16)
+    reg.Add chkMan, "chkMan_"
+    MkLbl pg, "lbCm", "Cota-parte manuala (%)", 316, 280, 140, 12
+    Set txtCotaM = MkTxt(pg, "txtCotaM", 316, 293, 100, 18)
+    reg.Add txtCotaM, "txtCotaM_"
+    txtCotaM.Enabled = False
+
+    MkLbl pg, "lbTp", "Tip proprietate", 316, 318, 130, 12
+    Set c = MkCbo(pg, "cboTip", 316, 331, 130, 18, False)
+    c.AddItem "Apartament"
+    c.AddItem "Spatiu comercial"
+    c.AddItem "Garaj / boxa"
+    c.ListIndex = 0
+    MkLbl pg, "lbOb", "Observatii", 452, 318, 158, 12
+    Set c = MkTxt(pg, "txtObs", 452, 331, 158, 40)
+    c.MultiLine = True
+    Set c = MkLbl(pg, "lbX0", "Date suplimentare", 622, 44, 166, 12)
+    c.Font.Bold = True
+    MkLbl pg, "lbCam", "Nr. camere", 622, 60, 70, 12
+    MkTxt pg, "txtCam", 622, 73, 70, 18
+    MkLbl pg, "lbPers", "Nr. persoane", 698, 60, 90, 12
+    MkTxt pg, "txtPers", 698, 73, 90, 18
+    MkLbl pg, "lbInc", "Tip incalzire", 622, 100, 166, 12
+    Set c = MkCbo(pg, "cboInc", 622, 113, 166, 18, False)
+    c.AddItem "Bransat"
+    c.AddItem "Debransat"
+    c.AddItem "Partial debransat"
+    c.AddItem "Centrala proprie"
+    c.AddItem "Contract furnizor"
+    c.ListIndex = 0
+    Set c = MkLbl(pg, "lbX1", "Preluare sold la luna de inceput", 622, 142, 166, 12)
+    c.Font.Bold = True
+    Set c = MkLbl(pg, "lbSoldNo", "Soldurile de inceput nu se mai pot modifica aici: prima luna a fost generata.", 622, 142, 166, 40)
+    c.ForeColor = RGB(100, 100, 100)
+    c.Visible = False
+    MkLbl pg, "lbRe", "Restanta - datorie (lei)", 622, 158, 166, 12
+    MkTxt pg, "txtRest", 622, 171, 166, 18
+    MkLbl pg, "lbPe", "Restanta - penalitati (lei)", 622, 198, 166, 12
+    MkTxt pg, "txtPenR", 622, 211, 166, 18
+    MkLbl pg, "lbFr", "Fond rulment achitat (lei)", 622, 238, 166, 12
+    MkTxt pg, "txtFr", 622, 251, 166, 18
+    MkLbl pg, "lbFp", "Fond reparatii achitat (lei)", 622, 278, 166, 12
+    MkTxt pg, "txtFrep", 622, 291, 166, 18
+    MkLbl pg, "lbAl2", "Alte fonduri achitate (lei)", 622, 318, 166, 12
+    MkTxt pg, "txtAlt", 622, 331, 166, 18
+    MkLbl pg, "lbAd2", "Alte fonduri - denumire", 622, 358, 166, 12
+    MkTxt pg, "txtAltD", 622, 371, 166, 18
+
+    Set btnSalv = MkBtn(pg, "btnSalv", "Salveaza", 6, 392, 94, 24)
+    reg.Add btnSalv, "btnSalv_"
+    Set btnSterge = MkBtn(pg, "btnSterge", "Sterge", 106, 392, 94, 24)
+    reg.Add btnSterge, "btnSterge_"
+    Set c = MkLbl(pg, "lblMsg", "", 316, 378, 294, 28)
+    c.ForeColor = RGB(160, 0, 0)
+    Set btnApo = MkBtn(pg, "btnApo", "Apometre >>", 206, 392, 100, 24)
+    Set c = MkLbl(pg, "lblApInfo", "", 316, 408, 294, 12)
+    c.Font.Size = 7
+    c.Font.Bold = True
+    BuildApo pg
+    BuildLp pg
+
+    ' ---------------- Pagina Asociatii ----------------
+    Set pg = mp.Pages(0)
+    MkLbl pg, "lbCu", "Codul unic de inregistrare (codul de identificare fiscala)", 6, 6, 300, 12
+    Set txtAsCui = MkTxt(pg, "txtAsCui", 6, 19, 120, 18)
+    Set c = MkLbl(pg, "lblCuiSt", "", 6, 37, 300, 9)
+    c.Font.Size = 7
+    Set btnAsCui = MkBtn(pg, "btnAsCui", "Completeaza datele dupa codul unic de inregistrare", 132, 18, 262, 20)
+    reg.Add btnAsCui, "btnAsCui_"
+    MkLbl pg, "lbAd", "Denumire asociatie", 6, 46, 300, 12
+    MkTxt pg, "txtAsDen", 6, 59, 300, 18
+    MkLbl pg, "lbAa", "Adresa", 6, 86, 300, 12
+    MkTxt pg, "txtAsAdr", 6, 99, 300, 18
+    MkLbl pg, "lbAl", "Localitate", 6, 126, 145, 12
+    MkTxt pg, "txtAsLoc", 6, 139, 145, 18
+    MkLbl pg, "lbAj", "Judet", 157, 126, 149, 12
+    MkTxt pg, "txtAsJud", 157, 139, 149, 18
+
+    MkLbl pg, "lbAt", "Telefon", 316, 46, 140, 12
+    MkTxt pg, "txtAsTel", 316, 59, 140, 18
+    MkLbl pg, "lbAe", "Email", 462, 46, 152, 12
+    MkTxt pg, "txtAsMail", 462, 59, 152, 18
+    MkLbl pg, "lbAi", "Stare asociatie (fiscala si comerciala), modificabila", 316, 86, 298, 12
+    MkTxt pg, "txtAsStare", 316, 99, 100, 18
+    MkTxt pg, "txtAsStareD", 422, 99, 192, 18
+    MkLbl pg, "lbAo", "Observatii", 316, 126, 298, 12
+    MkTxt pg, "txtAsObs", 316, 139, 298, 18
+
+    Set btnAsNou = MkBtn(Me, "btnAsNou", "Asociatie noua", 6, 520, 106, 24)
+    reg.Add btnAsNou, "btnAsNou_"
+    Set btnAsSalv = MkBtn(Me, "btnAsSalv", "Salveaza", 118, 520, 100, 24)
+    reg.Add btnAsSalv, "btnAsSalv_"
+    Set btnAsSterge = MkBtn(Me, "btnAsSterge", "Sterge", 224, 520, 90, 24)
+    Set btnRgSalv = MkBtn(Me, "btnRgSalv", "Salveaza", 6, 520, 100, 24)
+    reg.Add btnRgSalv, "btnRgSalv_"
+    Set btnStSalv = MkBtn(Me, "btnStSalv", "Salveaza", 6, 520, 100, 24)
+    reg.Add btnStSalv, "btnStSalv_"
+    Set btnAsMod = MkBtn(Me, "btnAsMod", "Modifica date", 118, 520, 110, 24)
+    reg.Add btnAsMod, "btnAsMod_"
+    reg.Add btnAsSterge, "btnAsSterge_"
+    Set c = MkLbl(pg, "lblAsMsg", "", 316, 166, 298, 60)
+    c.ForeColor = RGB(160, 0, 0)
+
+    Set c = MkLbl(pg, "lbAq", "", 6, 204, 300, 12)
+    c.Visible = False
+    Set txtAsCauta = MkTxt(pg, "txtAsCauta", 6, 217, 300, 18)
+    txtAsCauta.Visible = False
+    Set c = MkLbl(pg, "lbAsLista", "Asociatia din acest fisier", 6, 230, 300, 12)
+    c.Font.Bold = True
+    ColHead pg, "hS", 246, 8, "Numar", 30
+    ColHead pg, "hS", 246, 38, "Denumire", 200
+    ColHead pg, "hS", 246, 238, "Cod unic de inregistrare", 150
+    ColHead pg, "hS", 246, 388, "Localitate", 150
+    ColHead pg, "hS", 246, 538, "Proprietari", 60
+    Set lstAsoc = pg.Controls.Add("Forms.ListBox.1", "lstAsoc", True)
+    lstAsoc.Left = 6
+    lstAsoc.Top = 260
+    lstAsoc.Width = 604
+    lstAsoc.Height = 52
+    lstAsoc.ColumnCount = 5
+    lstAsoc.ColumnWidths = "30;200;150;150;60"
+    reg.Add lstAsoc, "lstAsoc"
+
+    BuildPageSt mp.Pages(1)
+    Set btnInchide = Me.Controls.Add("Forms.CommandButton.1", "btnInchide", True)
+    btnInchide.Caption = "Inchide"
+    btnInchide.Left = 754
+    btnInchide.Top = 520
+    btnInchide.Width = 94
+    btnInchide.Height = 24
+    reg.Add btnInchide, "btnInchide_"
+    StyleBtns
+End Sub
+
+Private Sub txtAsF_Change()
+    If busy Then Exit Sub
+    busy = True
+    ReloadAsCombo txtAsF.Text, SelAsId()
+    busy = False
+    OnAsChanged
+End Sub
+
+Private Sub cboAs_Change()
+    If busy Then Exit Sub
+    OnAsChanged
+End Sub
+
+Private Sub OnAsChanged()
+    Dim old As Boolean
+    old = busy
+    busy = True
+    FillBlocScara
+    busy = old
+    NewAp
+    ListAp
+    UpdateTot
+    RefreshSt
+    RefreshSteps
+    PsOnAs
+End Sub
+
+Private Sub txtCauta_Change()
+    Do_txtCauta_Change
+End Sub
+
+Private Sub lstAp_Click()
+    Do_lstAp_Click
+End Sub
+
+Private Sub txtSup_Change()
+    Do_txtSup_Change
+End Sub
+
+Private Sub txtCnp_Change()
+    Do_txtCnp_Change
+End Sub
+
+Private Sub chkMan_Click()
+    Do_chkMan_Click
+End Sub
+
+' ------------------------------------------------------------
+'  Salvare / stergere apartament
+' ------------------------------------------------------------
+
+Private Sub btnSalv_Click()
+    Do_btnSalv_Click
+End Sub
+
+Private Sub btnSterge_Click()
+    Do_btnSterge_Click
+End Sub
+
+Private Sub txtAsCauta_Change()
+    Do_txtAsCauta_Change
+End Sub
+
+Private Sub lstAsoc_Click()
+    Dim i As Long, r As Long, ws As Worksheet
+    If busy Then Exit Sub
+    i = lstAsoc.ListIndex
+    If i < 0 Then Exit Sub
+    r = lstAsRow(i)
+    Set ws = WsA()
+    curAs = r
+    busy = True
+    SetT "txtAsCui", CellS(ws, r, 3)
+    SetT "txtAsDen", CellS(ws, r, 2)
+    SetT "txtAsAdr", CellS(ws, r, 4)
+    SetT "txtAsLoc", CellS(ws, r, 5)
+    SetT "txtAsJud", CellS(ws, r, 6)
+    SetT "txtAsPres", CellS(ws, r, 7)
+    RolLoad CLng(CellD(ws, r, 1))
+    SetT "txtAsTel", CellS(ws, r, 8)
+    SetT "txtAsMail", CellS(ws, r, 9)
+    SetT "txtAsStare", CellS(ws, r, 18)
+    SetT "txtAsStareD", CellS(ws, r, 19)
+    SetT "txtAsObs", CellS(ws, r, 11)
+    anafDate = 0
+    busy = False
+    ShowCui
+    busy = True
+    txtAsF.Text = ""
+    ReloadAsCombo "", CLng(CellS(ws, r, 1))
+    busy = False
+    SetAsMode 1
+    OnAsChanged
+    Ctl("lblAsMsg").Caption = ""
+End Sub
+
+Private Sub SetAsMode(ByVal m As Long)
+    Dim nms As Variant, i As Long, lk As Boolean
+    asMode = m
+    lk = (m = 1)
+    nms = Array("txtAsCui", "txtAsDen", "txtAsAdr", "txtAsLoc", "txtAsJud", "txtAsTel", "txtAsMail", "txtAsStare", "txtAsStareD", "txtAsObs")
+    For i = 0 To UBound(nms)
+        Ctl(CStr(nms(i))).Locked = lk
+        If lk Then
+            Ctl(CStr(nms(i))).BackColor = RGB(236, 236, 236)
+        Else
+            Ctl(CStr(nms(i))).BackColor = RGB(255, 255, 255)
+        End If
+    Next i
+    Ctl("btnAsCui").Enabled = Not lk
+    ApplyAsUi
+End Sub
+
+Private Sub ApplyAsUi()
+    Dim on0 As Boolean
+    If btnAsMod Is Nothing Then Exit Sub
+    If mp Is Nothing Then Exit Sub
+    on0 = (mp.Value = 0)
+    btnAsNou.Visible = on0
+    btnAsSalv.Visible = (on0 And asMode <> 1)
+    btnAsSalv.Enabled = True
+    btnAsSterge.Visible = (on0 And asMode = 2 And curAs > 0)
+    btnAsMod.Visible = (on0 And asMode = 1 And curAs > 0)
+    btnStSalv.Visible = (mp.Value = 1)
+    btnRgSalv.Visible = (mp.Value = 4 And docTab And frRg.Visible And rgSub < 4)
+    ApplyTabs
+End Sub
+
+Private Sub ApplyTabs()
+    Dim vis(0 To 6) As Boolean, i As Long, k As Long, p As Long, c As Object, cur As Long, nm As String, ord As Variant, oi As Long
+    If inTabs Then Exit Sub
+    If btnTab6 Is Nothing Then Exit Sub
+    If mp Is Nothing Then Exit Sub
+    inTabs = True
+    On Error Resume Next
+    vis(0) = True
+    If curAs > 0 And asMode <> 0 Then
+        vis(1) = True
+        vis(2) = tabSt(1)
+        vis(3) = tabSt(2)
+        vis(4) = tabSt(2)
+        vis(5) = tabSt(2)
+        vis(6) = tabSt(2)
+        If tabSt(1) And tabSt(2) And asMode <> 2 Then
+            vis(1) = False
+            vis(2) = False
+        End If
+    End If
+    p = 0
+    ord = Array(0, 1, 2, 3, 6, 4, 5)
+    For oi = 0 To 6
+        i = CLng(ord(oi))
+        Set c = Ctl("btnTab" & CStr(i + 1))
+        c.Visible = vis(i)
+        If vis(i) Then
+            c.Left = 6 + p * 94
+            nm = c.Name
+            For k = 1 To cxN
+                If cxNm(k) = nm Then cxL(k) = 6 + p * 94
+            Next k
+            p = p + 1
+        End If
+    Next oi
+    If wndSet Then
+        inRs = False
+        UserForm_Resize
+    End If
+    Select Case mp.Value
+        Case 0, 1, 2, 3: cur = mp.Value
+        Case 6: cur = 6
+        Case 4
+            If docTab Then cur = 5 Else cur = 3
+        Case Else: cur = 4
+    End Select
+    If Not vis(cur) Then
+        If vis(3) Then
+            AcctNav 2
+        Else
+            GoTab 0
+        End If
+    End If
+    On Error GoTo 0
+    inTabs = False
+End Sub
+
+Private Sub btnAsMod_Click()
+    If curAs = 0 Then Exit Sub
+    SetAsMode 2
+    Ctl("lblAsMsg").ForeColor = RGB(0, 120, 0)
+    Ctl("lblAsMsg").Caption = "Datele pot fi modificate acum. Apasa Salveaza ca sa le actualizezi sau Sterge ca sa elimini asociatia."
+End Sub
+
+Private Sub NewAsociatie()
+    Dim old As Boolean
+    old = busy
+    busy = True
+    curAs = 0
+    SetT "txtAsCui", ""
+    SetT "txtAsDen", ""
+    SetT "txtAsAdr", ""
+    SetT "txtAsLoc", ""
+    SetT "txtAsJud", ""
+    SetT "txtAsPres", ""
+    RolClear
+    SetT "txtAsTel", ""
+    SetT "txtAsMail", ""
+    SetT "txtAsStare", ""
+    SetT "txtAsStareD", ""
+    SetT "txtAsObs", ""
+    anafDate = 0
+    ShowCui
+    busy = old
+    Ctl("lblAsMsg").Caption = ""
+    SetAsMode 0
+End Sub
+
+Private Sub btnAsNou_Click()
+    If asN > 0 Then
+        NewAsocFile
+        Exit Sub
+    End If
+    NewAsociatie
+    lstAsoc.ListIndex = -1
+End Sub
+
+Private Sub btnAsSalv_Click()
+    Dim ws As Worksheet, r As Long, n As Long, rr As Long, newId As Long, cui As String, mx As Long
+    Dim mail As String, wasNewAs As Boolean
+    cui = CuiClean(Gt("txtAsCui"))
+    mail = Gt("txtAsMail")
+    If Gt("txtAsDen") = "" Then
+        Ctl("lblAsMsg").Caption = "Completeaza denumirea asociatiei."
+        Exit Sub
+    End If
+    If mail <> "" Then
+        If Not MailOk(mail) Then
+            Ctl("lblAsMsg").Caption = "Adresa de email nu este valida."
+            Exit Sub
+        End If
+    End If
+    If cui <> "" Then
+        If Not CuiOk(cui) Then
+            If MsgBox("ATENTIE: CUI-ul " & cui & " pare introdus gresit (cifra de control nu corespunde)." & vbCr & _
+                      "Salvezi oricum?", vbYesNo + vbExclamation, "CUI invalid") = vbNo Then Exit Sub
+        End If
+    End If
+    Set ws = WsA()
+    n = LastRow(ws)
+    For r = 2 To n
+        If CellS(ws, r, 1) <> "" Then
+            If CLng(ws.Cells(r, 1).Value) > mx Then mx = CLng(ws.Cells(r, 1).Value)
+            If cui <> "" And r <> curAs Then
+                If CuiClean(CellS(ws, r, 3)) = cui Then
+                    Ctl("lblAsMsg").Caption = "Exista deja o asociatie cu acest cod unic de inregistrare."
+                    Exit Sub
+                End If
+            End If
+        End If
+    Next r
+    wasNewAs = (curAs = 0)
+    If curAs = 0 Then
+        rr = n + 1
+        newId = mx + 1
+        ws.Cells(rr, 1).Value = newId
+    Else
+        rr = curAs
+        newId = CLng(ws.Cells(rr, 1).Value)
+    End If
+    ws.Range(ws.Cells(rr, 3), ws.Cells(rr, 3)).NumberFormat = "@"
+    ws.Range(ws.Cells(rr, 8), ws.Cells(rr, 8)).NumberFormat = "@"
+    ws.Cells(rr, 2).Value = Gt("txtAsDen")
+    ws.Cells(rr, 3).Value = cui
+    ws.Cells(rr, 4).Value = Gt("txtAsAdr")
+    ws.Cells(rr, 5).Value = Gt("txtAsLoc")
+    ws.Cells(rr, 6).Value = Gt("txtAsJud")
+    ws.Cells(rr, 7).Value = Gt("txtAsPres")
+    ws.Cells(rr, 8).Value = Gt("txtAsTel")
+    ws.Cells(rr, 9).Value = mail
+    ws.Cells(rr, 10).Value = FirstIban(CLng(ws.Cells(rr, 1).Value))
+    ws.Cells(rr, 11).Value = Gt("txtAsObs")
+    ws.Cells(rr, 18).Value = Gt("txtAsStare")
+    ws.Cells(rr, 19).Value = Gt("txtAsStareD")
+    If anafDate <> 0 Then
+        ws.Cells(rr, 20).Value = anafDate
+        ws.Cells(rr, 20).NumberFormat = "dd.mm.yyyy"
+    End If
+    ws.Cells(rr, 12).Formula = "=COUNTIF(" & SH_P & "!$A$2:$A$50000,A" & rr & ")"
+    ws.Cells(rr, 13).Formula = "=SUMIFS(" & SH_P & "!$K$2:$K$50000," & SH_P & "!$A$2:$A$50000,A" & rr & ")"
+    ws.Cells(rr, 13).NumberFormat = "0.00"
+    curAs = rr
+    RolSave CLng(ws.Cells(rr, 1).Value)
+    busy = True
+    If wasNewAs Then txtAsF.Text = ""
+    ReloadAsCombo txtAsF.Text, newId
+    busy = False
+    ReloadAsList
+    OnAsChanged
+    Ctl("lblAsMsg").ForeColor = RGB(0, 120, 0)
+    Ctl("lblAsMsg").Caption = "Asociatie salvata."
+    SetAsMode 1
+    If wasNewAs Then RenameDbFile Gt("txtAsDen")
+    If wasNewAs Then
+        mp.Value = 1
+        StMsg "Asociatie salvata. Continua cu pasii de mai jos.", True
+    End If
+End Sub
+
+Private Sub btnAsSterge_Click()
+    Dim id As String, den As String, t As String, wholeFile As Boolean
+    If curAs = 0 Then
+        Ctl("lblAsMsg").Caption = "Selecteaza o asociatie din lista."
+        Exit Sub
+    End If
+    id = CellS(WsA(), curAs, 1)
+    den = Gt("txtAsDen")
+    wholeFile = (asN <= 1)
+    If wholeFile Then
+        t = "Se vor sterge definitiv asociatia " & den & ", TOATE datele ei (apartamente, proprietari, facturi, incasari, documente) si fisierul Excel " & DbWb.Name & "." & vbCr & vbCr & "Stergerea nu se poate anula. Continui?"
+    Else
+        t = "Se vor sterge definitiv asociatia " & den & " si TOATE datele ei din acest fisier (apartamente, proprietari, facturi, incasari)." & vbCr & vbCr & "Stergerea nu se poate anula. Continui?"
+    End If
+    If MsgBox(t, vbYesNo + vbCritical + vbDefaultButton2, "Stergere asociatie (1 din 2)") = vbNo Then Exit Sub
+    t = InputBox("Confirmare finala. Scrie exact denumirea asociatiei ca sa o stergi:" & vbCr & vbCr & den, "Stergere asociatie (2 din 2)")
+    If Trim$(UCase$(t)) <> Trim$(UCase$(den)) Then
+        Ctl("lblAsMsg").ForeColor = RGB(160, 0, 0)
+        Ctl("lblAsMsg").Caption = "Denumirea nu corespunde. Asociatia nu a fost stearsa."
+        Exit Sub
+    End If
+    If wholeFile Then
+        DelPath = DbWb.FullName
+        Application.OnTime Now + TimeSerial(0, 0, 1), "'" & ThisWorkbook.Name & "'!DoDeleteDb"
+        Unload Me
+        Exit Sub
+    End If
+    DelRowsOf SH_P, id
+    DelRowsOf SH_I, id
+    DelRowsOf SH_B, id
+    DelRowsOf SH_S, id
+    DelRowsOf SH_M, id
+    DelRowsOf SH_O, id
+    FaDelAssoc CLng(id)
+    WsA().Rows(curAs).Delete
+    NewAsociatie
+    busy = True
+    ReloadAsCombo txtAsF.Text, 0
+    busy = False
+    ReloadAsList
+    OnAsChanged
+    SaveData
+    Ctl("lblAsMsg").ForeColor = RGB(0, 120, 0)
+    Ctl("lblAsMsg").Caption = "Asociatie stearsa."
+End Sub
+
+Private Sub btnAsCui_Click()
+    Do_btnAsCui_Click
+End Sub
+
+' ------------------------------------------------------------
+'  Pagina 2: structura asociatiei (blocuri, scari, proprietati)
+' ------------------------------------------------------------
+
+Private Sub BuildPageSt(ByVal pg As Object)
+    Dim c As Object, i As Long, mn As Variant
+    mn = Array("Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", _
+               "Septembrie", "Octombrie", "Noiembrie", "Decembrie")
+    Set c = MkLbl(pg, "lblStAs", "", 6, 4, 604, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    Set c = MkLbl(pg, "lblStHint", "", 6, 22, 604, 14)
+    c.ForeColor = RGB(0, 0, 160)
+    SnapNames pg, ncBase
+
+    Set c = MkLbl(pg, "lbSt2", "1. Blocurile", 6, 44, 264, 14)
+    c.Font.Bold = True
+    Set c = MkLbl(pg, "lbSt2h", "Scrie numele blocurilor ca pe adresa (A1, A2, A3). Poti scrie mai multe deodata, separate prin virgula.", 6, 60, 264, 26)
+    c.Font.Size = 7
+    c.ForeColor = RGB(89, 89, 89)
+    c.WordWrap = True
+    MkLbl pg, "lbSt2b", "Numele blocului", 6, 90, 264, 12
+    MkTxt pg, "txtBloc", 6, 103, 104, 18
+    Set btnBlAdd = MkBtn(pg, "btnBlAdd", "Adauga bloc", 114, 102, 80, 20)
+    Set btnBlDel = MkBtn(pg, "btnBlDel", "Sterge bloc", 198, 102, 72, 20)
+    Set lstBlk = pg.Controls.Add("Forms.ListBox.1", "lstBl", True)
+    lstBlk.Left = 6
+    lstBlk.Top = 130
+    lstBlk.Width = 264
+    lstBlk.Height = 100
+    reg.Add lstBlk, "lstBl"
+    Set c = MkLbl(pg, "lblStTot", "", 6, 238, 264, 44)
+    c.WordWrap = True
+
+    Set c = MkLbl(pg, "lbSt3", "2. Scarile si proprietatile", 282, 44, 340, 14)
+    c.Font.Bold = True
+    Set c = MkLbl(pg, "lbSt3h", "Adauga cate o scara pe rand: blocul, numele scarii, cate apartamente, spatii comerciale si garaje / boxe are si de la ce numar incep apartamentele (ex. scara 2 incepe la 41).", 282, 60, 340, 26)
+    c.Font.Size = 7
+    c.ForeColor = RGB(89, 89, 89)
+    c.WordWrap = True
+    MkLbl pg, "lbS1", "Blocul", 282, 90, 90, 12
+    Set cboStBloc = MkCbo(pg, "cboStBloc", 282, 103, 90, 18, False)
+    MkLbl pg, "lbS2", "Numele scarii (ex. 1)", 378, 90, 90, 12
+    MkTxt pg, "txtScara", 378, 103, 90, 18
+    MkLbl pg, "lbS3", "Primul apartament are nr.", 474, 90, 148, 12
+    MkTxt pg, "txtPrima", 474, 103, 90, 18
+    MkLbl pg, "lbS4", "Nr. apartamente", 282, 128, 90, 12
+    MkTxt pg, "txtNrAp", 282, 141, 90, 18
+    MkLbl pg, "lbS5", "Nr. spatii comerciale", 378, 128, 96, 12
+    MkTxt pg, "txtNrSc", 378, 141, 90, 18
+    MkLbl pg, "lbS6", "Nr. garaje / boxe", 474, 128, 90, 12
+    MkTxt pg, "txtNrGar", 474, 141, 90, 18
+    Set btnScAdd = MkBtn(pg, "btnScAdd", "Adauga scara", 282, 168, 110, 20)
+    Set lstSt = pg.Controls.Add("Forms.ListBox.1", "lstSc", True)
+    lstSt.Left = 282
+    lstSt.Top = 218
+    lstSt.Width = 340
+    lstSt.Height = 146
+    lstSt.ColumnCount = 6
+    lstSt.ColumnWidths = "36;40;66;68;54;62"
+    reg.Add lstSt, "lstSc"
+    ColHead pg, "hT", 204, 284, "Bloc", 38
+    ColHead pg, "hT", 204, 320, "Scara", 40
+    ColHead pg, "hT", 204, 360, "Apartamente", 66
+    ColHead pg, "hT", 204, 426, "Spatii comerciale", 68
+    ColHead pg, "hT", 204, 494, "Garaje / boxe", 54
+    ColHead pg, "hT", 204, 548, "Numere apartamente", 62
+    Set btnScDel = MkBtn(pg, "btnScDel", "Sterge scara selectata", 396, 168, 150, 20)
+    SnapDiff pg, ncBase, ncSt
+    For i = 1 To ncSt.Count
+        Ctl(ncSt(i)).Top = Ctl(ncSt(i)).Top + 26
+    Next i
+    Set btnStA = MkBtn(pg, "btnStA", "Blocuri si scari", 6, 40, 200, 22)
+    Set btnStB = MkBtn(pg, "btnStB", "Contoare generale", 210, 40, 200, 22)
+    stView = 1
+    StViewBtns
+
+    Set c = MkLbl(pg, "lbRolT", "3. Conducerea asociatiei", 630, 44, 206, 14)
+    c.Font.Bold = True
+    Set c = MkLbl(pg, "lbRolH", "Persoanele care semneaza documentele. Se pot modifica si din Documente.", 630, 60, 206, 26)
+    c.Font.Size = 7
+    c.ForeColor = RGB(89, 89, 89)
+    c.WordWrap = True
+    MkLbl pg, "lbAp", "Presedinte", 630, 90, 206, 12
+    MkTxt pg, "txtAsPres", 630, 103, 206, 18
+    MkLbl pg, "lbRol2", "Administrator", 630, 128, 206, 12
+    MkTxt pg, "txtRolAdm", 630, 141, 206, 18
+    MkLbl pg, "lbRol3", "Cenzor", 630, 166, 206, 12
+    MkTxt pg, "txtRolCen", 630, 179, 206, 18
+    Set c = MkLbl(pg, "lbRol4", "Membrii comitetului executiv", 630, 204, 206, 12)
+    c.Font.Bold = True
+    MkLbl pg, "lbRc1", "Nume si prenume", 630, 220, 206, 12
+    MkTxt pg, "txtRcN", 630, 232, 206, 18
+    MkLbl pg, "lbRc2", "Functia", 630, 254, 206, 12
+    MkTxt pg, "txtRcF", 630, 266, 206, 18
+    Set btnRcAdd = MkBtn(pg, "btnRcAdd", "Adauga membru", 630, 290, 100, 20)
+    Set btnRcDel = MkBtn(pg, "btnRcDel", "Sterge membrul", 736, 290, 100, 20)
+    ColHead pg, "hR", 326, 632, "Nume si prenume", 110
+    ColHead pg, "hR", 326, 742, "Functia", 92
+    Set c = pg.Controls.Add("Forms.ListBox.1", "lstRolCom", True)
+    c.Left = 630
+    c.Top = 340
+    c.Width = 206
+    c.Height = 46
+    c.ColumnCount = 2
+    c.ColumnWidths = "110;80"
+    reg.Add c, "lstRolCom"
+    Set c = MkLbl(pg, "lbRolN", "Pe documente apar doar cei care semneaza actul respectiv.", 630, 390, 206, 22)
+    c.Font.Size = 7
+    c.ForeColor = RGB(89, 89, 89)
+    c.WordWrap = True
+
+    Set c = MkLbl(frCs, "lbIb0", "1. Conturi bancare (IBAN)", 10, 44, 206, 12)
+    c.Font.Bold = True
+    Set lstIb = frCs.Controls.Add("Forms.ListBox.1", "lstIb", True)
+    lstIb.Left = 10
+    lstIb.Top = 58
+    lstIb.Width = 206
+    lstIb.Height = 70
+    lstIb.ColumnCount = 3
+    lstIb.ColumnWidths = "62;74;60"
+    reg.Add lstIb, "lstIb"
+    MkLbl frCs, "lbIb1", "IBAN", 10, 132, 206, 12
+    Set txtIban = MkTxt(frCs, "txtIban", 10, 144, 206, 18)
+    txtIban.MaxLength = 40
+    MkLbl frCs, "lbIb2", "Banca (completata automat, modificabila)", 10, 165, 206, 12
+    MkTxt frCs, "txtIbBanca", 10, 177, 206, 18
+    MkLbl frCs, "lbIb3", "Descriere cont (optional)", 10, 198, 206, 12
+    MkTxt frCs, "txtIbDesc", 10, 210, 206, 18
+    MkLbl frCs, "lblIbSt", "", 10, 231, 206, 24
+    Set btnIbAdd = MkBtn(frCs, "btnIbAdd", "Adauga", 10, 257, 66, 20)
+    Set btnIbUpd = MkBtn(frCs, "btnIbUpd", "Salveaza", 80, 257, 66, 20)
+    Set btnIbDel = MkBtn(frCs, "btnIbDel", "Sterge", 150, 257, 66, 20)
+    Set c = MkLbl(frCs, "lbSt5m", "2. Mijloace banesti la luna de inceput", 10, 284, 206, 12)
+    c.Font.Bold = True
+    MkLbl frCs, "lbCt1", "Suma in contul selectat (lei)", 10, 298, 206, 12
+    MkTxt frCs, "txtCtSum", 10, 310, 108, 18
+    Set btnCtSum = MkBtn(frCs, "btnCtSum", "Salveaza suma", 124, 309, 92, 20)
+    MkLbl frCs, "lbCs1", "Bani in casa (lei)", 10, 334, 206, 12
+    MkTxt frCs, "txtCasa", 10, 346, 108, 18
+    Set btnCasa = MkBtn(frCs, "btnCasa", "Salveaza casa", 124, 345, 92, 20)
+    Set c = MkLbl(frCs, "lblMb", "", 10, 370, 206, 28)
+    c.Font.Bold = True
+    Set c = MkLbl(frCs, "lbOp0", "4. Bilant de deschidere (Activ = Pasiv)", 560, 44, 260, 12)
+    c.Font.Bold = True
+    Set c = MkLbl(frCs, "lblOpVal", "", 560, 60, 262, 96)
+    c.WordWrap = True
+    Set btnOpChk = MkBtn(frCs, "btnOpChk", "Verifica", 560, 160, 70, 22)
+    Set btnOpLock = MkBtn(frCs, "btnOpLock", "Valideaza si blocheaza", 636, 160, 150, 22)
+    Set c = MkLbl(frCs, "lblOpMsg", "", 560, 188, 262, 60)
+    c.WordWrap = True
+    Set c = MkLbl(frCs, "lbOp1", "Activ = casa + banca + restante preluate. Pasiv = fond rulment + fond reparatii + alte fonduri preluate. Dupa validare, deschiderea nu mai poate fi modificata.", 560, 250, 262, 52)
+    c.WordWrap = True
+    c.Font.Size = 7
+    c.ForeColor = RGB(89, 89, 89)
+    Set c = MkLbl(frCs, "lbSt4b", "3. Scadenta, penalitati si verificari apometre", 240, 44, 294, 12)
+    c.Font.Bold = True
+    MkLbl frCs, "lbT1", "Zile pana la scadenta", 240, 60, 96, 12
+    MkTxt frCs, "txtStZile", 240, 73, 90, 18
+    MkLbl frCs, "lbT2", "Zile de gratie", 340, 60, 86, 12
+    MkTxt frCs, "txtStGr", 340, 73, 80, 18
+    MkLbl frCs, "lbT3", "Penalitate % / zi", 430, 60, 104, 12
+    MkTxt frCs, "txtStPct", 430, 73, 104, 18
+    MkLbl frCs, "lbT5", "Verif. apa rece (ani)", 240, 96, 96, 12
+    MkTxt frCs, "txtStVr", 240, 109, 90, 18
+    MkLbl frCs, "lbT6", "Verif. apa calda (ani)", 340, 96, 86, 12
+    MkTxt frCs, "txtStVc", 340, 109, 80, 18
+    MkLbl frCs, "lbT7", "Avertizare (zile inainte)", 430, 96, 104, 12
+    MkTxt frCs, "txtStAv", 430, 109, 104, 18
+    MkLbl frCs, "lbT12", "Plafon (% din datorie)", 240, 132, 96, 12
+    MkTxt frCs, "txtStCap", 240, 145, 90, 18
+    MkLbl frCs, "lbT13", "Oprire (zile, 0 = fara)", 340, 132, 194, 12
+    MkTxt frCs, "txtStStop", 340, 145, 80, 18
+    MkChk frCs, "chkPenFr", "Fondul de rulment din cota lunara intra in baza de calcul a penalizarilor", 240, 168, 294, 28
+    Ctl("chkPenFr").WordWrap = True
+    Set btnSet = MkBtn(frCs, "btnSet", "Salveaza setarile", 240, 200, 150, 22)
+    Set c = MkLbl(frCs, "lbT4", "Scadenta = zile de la emiterea listei; penalitatea se aplica dupa scadenta + gratie, maximum plafonul, maximum zilele de oprire. Plafon 100 si oprire 0 = regula legala.", 396, 196, 138, 44)
+    c.Font.Size = 7
+    c.WordWrap = True
+    c.ForeColor = RGB(89, 89, 89)
+    Set c = MkLbl(frCs, "lbT8", "5. Termene legale (zile)", 240, 244, 294, 12)
+    c.Font.Bold = True
+    Set c = MkLbl(frCs, "lbT9", "Afisare lista dupa ultima factura", 240, 258, 100, 24)
+    c.WordWrap = True
+    MkTxt frCs, "txtStAf", 240, 284, 90, 18
+    Set c = MkLbl(frCs, "lbT10", "Contestare dupa afisare", 340, 258, 100, 24)
+    c.WordWrap = True
+    MkTxt frCs, "txtStCo", 340, 284, 80, 18
+    Set c = MkLbl(frCs, "lbT11", "Legea 196/2018: afisare in 5 zile de la ultima factura (art. 66 alin. 1 lit. m), contestare in 10 zile de la afisare (art. 28 alin. 3). Se tiparesc pe centralizator.", 240, 306, 294, 30)
+    c.WordWrap = True
+    c.Font.Size = 7
+    c.ForeColor = RGB(89, 89, 89)
+    Set c = MkLbl(frCs, "lbFmt", "6. Format tiparire chitante / dispozitii", 240, 344, 294, 12)
+    c.Font.Bold = True
+    Set cboFmt = MkCbo(frCs, "cboFmt", 240, 360, 196, 18, False)
+    FmtItems cboFmt
+    MkTxt frCs, "txtFmtMm", 442, 360, 92, 18
+    Set c = MkLbl(pg, "lblStMsg", "", 6, 392, 616, 26)
+    c.ForeColor = RGB(160, 0, 0)
+    BuildMeters pg
+End Sub
+
+Private Sub mp_Change()
+    If busy Then Exit Sub
+    If mp.Value = 1 Then RefreshSt
+    If mp.Value = 2 Then LpSync
+    If mp.Value = 4 Then RefreshIn
+    If mp.Value = 6 Then AvGo avSub
+    RefreshSteps
+End Sub
+
+Private Sub btnStSalv_Click()
+    Dim ws As Worksheet, ok As Boolean
+    If curAs = 0 Or SelAsId() = 0 Then
+        StMsg "Salveaza mai intai asociatia in tabul 1 (Asociatie).", False
+        Exit Sub
+    End If
+    ok = True
+    If Gt("txtBloc") <> "" Then
+        btnBlAdd_Click
+        If Ctl("lblStMsg").ForeColor <> RGB(0, 120, 0) Then ok = False
+    End If
+    If ok And (Gt("txtScara") <> "" Or Gt("txtNrAp") <> "" Or Gt("txtNrSc") <> "" Or Gt("txtNrGar") <> "") Then
+        btnScAdd_Click
+        If Ctl("lblStMsg").ForeColor <> RGB(0, 120, 0) Then ok = False
+    End If
+    If Not ok Then Exit Sub
+    Set ws = WsA()
+    ws.Cells(curAs, 7).Value = Gt("txtAsPres")
+    RolSave CLng(ws.Cells(curAs, 1).Value)
+    SaveData
+    RefreshSteps
+    StMsg "Datele au fost salvate.", True
+End Sub
+
+Private Sub btnBlAdd_Click()
+    Do_btnBlAdd_Click
+End Sub
+
+Private Sub btnBlDel_Click()
+    Do_btnBlDel_Click
+End Sub
+
+Private Sub cboStBloc_Change()
+    Do_cboStBloc_Change
+End Sub
+
+Private Sub btnScAdd_Click()
+    Dim aid As Long, bl As String, sc As String, na As Long, nsc As Long, pr As Long, ng As Long
+    Dim ws As Worksheet, r As Long, n As Long, rr As Long
+    aid = SelAsId()
+    If aid = 0 Then
+        StMsg "Selecteaza mai intai asociatia (tabul 1, Asociatie).", False
+        Exit Sub
+    End If
+    If Ctl("cboStBloc").ListCount = 0 Then
+        StMsg "Adauga mai intai blocurile (pasul 1 de mai sus).", False
+        Exit Sub
+    End If
+    bl = Trim$(Ctl("cboStBloc").Text)
+    If bl = "" Then
+        StMsg "Alege blocul.", False
+        Exit Sub
+    End If
+    sc = Gt("txtScara")
+    If sc = "" Then
+        StMsg "Scrie numele scarii (ex. A, B sau 1). Daca blocul nu are scari, scrie U.", False
+        Exit Sub
+    End If
+    If Gt("txtNrAp") = "" Then
+        na = 0
+    ElseIf IsInt(Gt("txtNrAp")) Then
+        na = CLng(Gt("txtNrAp"))
+    Else
+        StMsg "Numarul de apartamente trebuie sa fie un numar intreg.", False
+        Exit Sub
+    End If
+    If Gt("txtNrSc") = "" Then
+        nsc = 0
+    ElseIf IsInt(Gt("txtNrSc")) Then
+        nsc = CLng(Gt("txtNrSc"))
+    Else
+        StMsg "Numarul de spatii comerciale trebuie sa fie un numar intreg.", False
+        Exit Sub
+    End If
+    If Gt("txtNrGar") = "" Then
+        ng = 0
+    ElseIf IsInt(Gt("txtNrGar")) Then
+        ng = CLng(Gt("txtNrGar"))
+    Else
+        StMsg "Numarul de garaje / boxe trebuie sa fie un numar intreg.", False
+        Exit Sub
+    End If
+    If na + nsc + ng = 0 Then
+        StMsg "Scara trebuie sa aiba cel putin o proprietate.", False
+        Exit Sub
+    End If
+    If Gt("txtPrima") = "" Then
+        pr = 1
+    ElseIf IsInt(Gt("txtPrima")) Then
+        pr = CLng(Gt("txtPrima"))
+    Else
+        StMsg "Primul numar de apartament trebuie sa fie un numar intreg.", False
+        Exit Sub
+    End If
+    Set ws = DbWb.Worksheets(SH_S)
+    n = LastRow(ws)
+    For r = 2 To n
+        If CellS(ws, r, 1) = CStr(aid) Then
+            If Norm(CellS(ws, r, 2)) = Norm(bl) And Norm(CellS(ws, r, 3)) = Norm(sc) Then
+                StMsg "Scara " & sc & " exista deja la blocul " & bl & ".", False
+                Exit Sub
+            End If
+        End If
+    Next r
+    rr = n + 1
+    ws.Range(ws.Cells(rr, 2), ws.Cells(rr, 3)).NumberFormat = "@"
+    ws.Cells(rr, 1).Value = aid
+    ws.Cells(rr, 2).Value = bl
+    ws.Cells(rr, 3).Value = sc
+    ws.Cells(rr, 4).Value = na
+    ws.Cells(rr, 5).Value = nsc
+    ws.Cells(rr, 6).Value = pr
+    ws.Cells(rr, 7).Value = ng
+    SetT "txtScara", ""
+    SetT "txtNrAp", ""
+    SetT "txtNrSc", ""
+    SetT "txtNrGar", ""
+    RefreshSt
+    RefreshSteps
+    StMsg "Scara " & sc & " adaugata la blocul " & bl & ": " & na & " apartamente, " & nsc & " spatii comerciale, " & ng & " garaje/boxe.", True
+    FocusC "txtScara"
+End Sub
+
+Private Sub btnScDel_Click()
+    Dim aid As Long, i As Long
+    i = Ctl("lstSc").ListIndex
+    If i < 0 Then
+        StMsg "Selecteaza o scara din lista.", False
+        Exit Sub
+    End If
+    aid = SelAsId()
+    If NrSt(aid) = 0 Then Exit Sub
+    If MsgBox("Stergi scara " & Ctl("lstSc").List(i, 1) & " de la blocul " & Ctl("lstSc").List(i, 0) & _
+              "?" & vbCr & "Apartamentele deja generate raman in foaia APARTAMENTE.", _
+              vbYesNo + vbQuestion, "Stergere scara") = vbNo Then Exit Sub
+    DbWb.Worksheets(SH_S).Rows(stRw(i)).Delete
+    RefreshSt
+    RefreshSteps
+    StMsg "Scara stearsa din structura.", True
+End Sub
+
+Private Sub btnGen_Click()
+    Do_btnGen_Click
+End Sub
+
+Private Sub btnUrm_Click()
+    Do_btnUrm_Click
+End Sub
+
+Private Sub btnSet_Click()
+    Do_btnSet_Click
+End Sub
+
+Private Sub txtAsCui_Change()
+    Do_txtAsCui_Change
+End Sub
+
+Private Sub txtIban_Change()
+    Do_txtIban_Change
+End Sub
+
+Private Sub lstIb_Click()
+    Do_lstIb_Click
+End Sub
+
+Private Sub btnIbAdd_Click()
+    Do_btnIbAdd_Click
+End Sub
+
+Private Sub btnIbUpd_Click()
+    Do_btnIbUpd_Click
+End Sub
+
+Private Sub btnIbDel_Click()
+    Do_btnIbDel_Click
+End Sub
+
+Private Sub btnCtSum_Click()
+    Do_btnCtSum_Click
+End Sub
+
+Private Sub btnCasa_Click()
+    Do_btnCasa_Click
+End Sub
+
+Private Sub BuildMeters(ByVal pg As Object)
+    Dim c As Object
+    Set frMc = pg.Controls.Add("Forms.Frame.1", "frMc", True)
+    frMc.Left = 6
+    frMc.Top = 66
+    frMc.Width = 618
+    frMc.Height = 346
+    frMc.Caption = ""
+    frMc.BackColor = &H8000000F
+    frMc.SpecialEffect = 0
+    frMc.BorderStyle = 0
+    reg.Add frMc, "frMc"
+    Set c = MkLbl(frMc, "lblMcTitle", "", 0, 0, 610, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    MkLbl frMc, "lbMc1", "Tip contor (alege din lista sau scrie un tip nou)", 0, 22, 250, 12
+    Set cboMcTip = MkCbo(frMc, "cboMcTip", 0, 35, 250, 18, True)
+    cboMcTip.AddItem "Apa rece"
+    cboMcTip.AddItem "Apa calda"
+    cboMcTip.AddItem "Caldura"
+    cboMcTip.AddItem "Gaz"
+    cboMcTip.AddItem "Energie electrica"
+    cboMcTip.ListIndex = 0
+    MkLbl frMc, "lbMc2", "Deserveste (bifeaza scarile deservite sau Toata asociatia)", 0, 58, 250, 12
+    Set lstMcZ = frMc.Controls.Add("Forms.ListBox.1", "lstMcZ", True)
+    lstMcZ.Left = 0
+    lstMcZ.Top = 71
+    lstMcZ.Width = 250
+    lstMcZ.Height = 70
+    lstMcZ.MultiSelect = 1
+    lstMcZ.ListStyle = 1
+    reg.Add lstMcZ, "lstMcZ"
+    MkLbl frMc, "lbMc2b", "Alta zona (optional, ex. Subsol, Centrala)", 0, 144, 250, 12
+    MkTxt frMc, "txtMcZ2", 0, 157, 250, 18
+    MkLbl frMc, "lbMc3", "Serie / denumire contor", 0, 180, 250, 12
+    MkTxt frMc, "txtMcSerie", 0, 193, 250, 18
+    MkLbl frMc, "lbMc4", "Unitate de masura", 0, 216, 100, 12
+    Set c = MkCbo(frMc, "cboMcUm", 0, 229, 100, 18, True)
+    c.AddItem "mc"
+    c.AddItem "Gcal"
+    c.AddItem "MWh"
+    c.AddItem "kWh"
+    c.AddItem "GJ"
+    c.ListIndex = 0
+    MkLbl frMc, "lbMc5", "Index initial (de la furnizor)", 108, 216, 142, 12
+    MkTxt frMc, "txtMcIdx", 108, 229, 142, 18
+    Set c = MkLbl(frMc, "lblMcMsg", "", 0, 252, 250, 30)
+    c.ForeColor = RGB(160, 0, 0)
+    c.WordWrap = True
+    Set btnMcAdd = MkBtn(frMc, "btnMcAdd", "Adauga", 0, 286, 80, 22)
+    Set btnMcUpd = MkBtn(frMc, "btnMcUpd", "Salveaza modif.", 84, 286, 94, 22)
+    Set btnMcDel = MkBtn(frMc, "btnMcDel", "Sterge", 182, 286, 68, 22)
+    ColHead frMc, "hM", 28, 264, "Tip", 62
+    ColHead frMc, "hM", 28, 330, "Zona", 114
+    ColHead frMc, "hM", 28, 448, "Serie / denumire", 78
+    ColHead frMc, "hM", 28, 530, "UM", 30
+    ColHead frMc, "hM", 28, 564, "Index initial", 52
+    Set lstMc = frMc.Controls.Add("Forms.ListBox.1", "lstMc", True)
+    lstMc.Left = 262
+    lstMc.Top = 42
+    lstMc.Width = 356
+    lstMc.Height = 266
+    lstMc.ColumnCount = 5
+    lstMc.ColumnWidths = "60;112;78;30;50"
+    reg.Add lstMc, "lstMc"
+    Set c = MkLbl(frMc, "lbMc6", "Contorul general este cel al furnizorului si inregistreaza consumul total al asociatiei sau al scarilor bifate. Aici introduci doar indexul initial; indexul nou se scrie lunar in Avizier > Citire index lunar si devine index anterior luna urmatoare.", 262, 312, 356, 34)
+    c.Font.Size = 7
+    c.ForeColor = RGB(89, 89, 89)
+    c.WordWrap = True
+    frMc.Visible = False
+End Sub
+
+Private Sub btnStA_Click()
+    Do_btnStA_Click
+End Sub
+
+Private Sub btnStB_Click()
+    Do_btnStB_Click
+End Sub
+
+Private Sub lstMcZ_Click()
+    Do_lstMcZ_Click
+End Sub
+
+Private Sub lstMcZ_Change()
+    Do_lstMcZ_Change
+End Sub
+
+Private Sub cboMcTip_Change()
+    Do_cboMcTip_Change
+End Sub
+
+Private Sub lstMc_Click()
+    Do_lstMc_Click
+End Sub
+
+Private Sub btnMcAdd_Click()
+    Do_btnMcAdd_Click
+End Sub
+
+Private Sub btnMcUpd_Click()
+    Do_btnMcUpd_Click
+End Sub
+
+Private Sub btnMcDel_Click()
+    Do_btnMcDel_Click
+End Sub
+
+' ------------------------------------------------------------
+'  Apometre (panou in pagina Proprietari)
+' ------------------------------------------------------------
+
+Private Sub BuildApo(ByVal pg As Object)
+    Dim c As Object
+    SnapNames pg, ncPr
+    Set frAo = pg.Controls.Add("Forms.Frame.1", "frAo", True)
+    frAo.Left = 2
+    frAo.Top = 2
+    frAo.Width = 834
+    frAo.Height = 414
+    frAo.Caption = ""
+    frAo.BackColor = &H8000000F
+    frAo.SpecialEffect = 0
+    frAo.BorderStyle = 0
+    reg.Add frAo, "frAo"
+    Set c = MkLbl(frAo, "lblAoTitle", "", 10, 6, 810, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    MkLbl frAo, "lbAo1", "Denumire apometru (de exemplu Baie, Bucatarie)", 10, 30, 300, 12
+    MkTxt frAo, "txtAoNume", 10, 43, 300, 18
+    MkLbl frAo, "lbAo2", "Tip", 10, 68, 140, 12
+    Set cboAoTip = MkCbo(frAo, "cboAoTip", 10, 81, 140, 18, False)
+    cboAoTip.AddItem "Apa rece"
+    cboAoTip.AddItem "Apa calda"
+    cboAoTip.ListIndex = 0
+    MkLbl frAo, "lbAo3", "Serie apometru", 160, 68, 150, 12
+    MkTxt frAo, "txtAoSerie", 160, 81, 150, 18
+    MkLbl frAo, "lbAo4", "Ultima verificare (zi.luna.an)", 10, 106, 148, 12
+    Set txtAoData = MkTxt(frAo, "txtAoData", 10, 119, 140, 18)
+    MkLbl frAo, "lbAo5", "Index initial (de pe apometru)", 160, 106, 150, 12
+    MkTxt frAo, "txtAoIdx", 160, 119, 150, 18
+    Set c = MkLbl(frAo, "lblAoUrm", "", 10, 144, 300, 32)
+    c.Font.Bold = True
+    Set c = MkLbl(frAo, "lblAoMsg", "", 10, 178, 300, 30)
+    c.ForeColor = RGB(160, 0, 0)
+    Set btnAoAdd = MkBtn(frAo, "btnAoAdd", "Adauga", 10, 212, 96, 24)
+    Set btnAoUpd = MkBtn(frAo, "btnAoUpd", "Actualizeaza", 110, 212, 96, 24)
+    Set btnAoDel = MkBtn(frAo, "btnAoDel", "Sterge", 210, 212, 100, 24)
+    Set c = MkLbl(frAo, "lbAo6", "Creeaza rapid apometrele acestui apartament", 10, 244, 300, 12)
+    c.Font.Bold = True
+    MkLbl frAo, "lbAo6a", "Apometre de apa rece", 10, 258, 148, 12
+    MkTxt frAo, "txtAoNR", 10, 271, 60, 18
+    MkLbl frAo, "lbAo6b", "Apometre de apa calda", 160, 258, 150, 12
+    MkTxt frAo, "txtAoNC", 160, 271, 60, 18
+    Set btnAoCreate = MkBtn(frAo, "btnAoCreate", "Creeaza", 226, 270, 84, 20)
+    Set c = MkLbl(frAo, "lbAo7", "Se creeaza cu numele Baie, Bucatarie, Apometru 3 ... Seria si indexul le completezi apoi.", 10, 292, 300, 24)
+    c.ForeColor = RGB(89, 89, 89)
+    c.WordWrap = True
+    Set btnAoCopy = MkBtn(frAo, "btnAoCopy", "Copiaza apometrele la toate apartamentele", 10, 320, 300, 22)
+    Set btnAoRap = MkBtn(frAo, "btnAoRap", "Raport verificari - toata asociatia", 10, 346, 300, 22)
+    Set btnAoClose = MkBtn(frAo, "btnAoClose", "<< Inapoi la proprietari", 10, 372, 300, 22)
+    ColHead frAo, "hA", 30, 332, "Denumire", 90
+    ColHead frAo, "hA", 30, 422, "Tip", 52
+    ColHead frAo, "hA", 30, 474, "Serie", 90
+    ColHead frAo, "hA", 30, 564, "Verificat la", 70
+    ColHead frAo, "hA", 30, 634, "Scadenta", 70
+    ColHead frAo, "hA", 30, 704, "Index", 56
+    ColHead frAo, "hA", 30, 760, "Stare", 66
+    Set lstAo = frAo.Controls.Add("Forms.ListBox.1", "lstAo", True)
+    lstAo.Left = 330
+    lstAo.Top = 44
+    lstAo.Width = 496
+    lstAo.Height = 300
+    lstAo.ColumnCount = 7
+    lstAo.ColumnWidths = "86;50;86;70;70;50;62"
+    reg.Add lstAo, "lstAo"
+    Set c = MkLbl(frAo, "lbAo8", "Aici introduci doar datele fixe ale fiecarui apometru: denumirea, tipul, seria, data ultimei verificari si indexul initial. Indexul de la fiecare luna il introduci in Avizier > Citire index lunar; indexul initial de aici devine primul index anterior. Seria si data verificarii se pot completa si mai tarziu.", 330, 352, 496, 44)
+    c.ForeColor = RGB(89, 89, 89)
+    c.WordWrap = True
+    frAo.Visible = False
+End Sub
+
+Private Sub txtAoData_Change()
+    Do_txtAoData_Change
+End Sub
+
+Private Sub cboAoTip_Change()
+    Do_cboAoTip_Change
+End Sub
+
+Private Sub btnApo_Click()
+    Do_btnApo_Click
+End Sub
+
+Private Sub btnAoClose_Click()
+    Do_btnAoClose_Click
+End Sub
+
+Private Sub lstAo_Click()
+    Do_lstAo_Click
+End Sub
+
+Private Sub btnAoAdd_Click()
+    Do_btnAoAdd_Click
+End Sub
+
+Private Sub btnAoUpd_Click()
+    Do_btnAoUpd_Click
+End Sub
+
+Private Sub btnAoDel_Click()
+    Do_btnAoDel_Click
+End Sub
+
+Private Sub btnAoCreate_Click()
+    Do_btnAoCreate_Click
+End Sub
+
+Private Sub btnAoCopy_Click()
+    Do_btnAoCopy_Click
+End Sub
+
+Private Sub btnAoRap_Click()
+    Do_btnAoRap_Click
+End Sub
+
+' ---------------- pagina "4. Facturi lunare" ----------------
+
+Private Sub BuildFa(ByVal pg As Object)
+    Dim c As Object, i As Long
+    Set c = MkLbl(pg, "lblFaAs", "", 6, 4, 400, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    MkLbl pg, "lbFaL", "Luna cheltuielilor (ll.aaaa)", 6, 24, 130, 12
+    Set cboFaLuna = MkCbo(pg, "cboFaLuna", 6, 37, 100, 18, True)
+    Set chkFaAll = MkChk(pg, "chkFaAll", "Arata si facturile deja repartizate in lista", 140, 22, 276, 14)
+    Set c = MkLbl(pg, "lblFaTot", "", 112, 36, 304, 26)
+    c.Font.Bold = True
+    Set btnFaCl = MkBtn(pg, "btnFaCl", "Coloane lista >>", 426, 34, 130, 22)
+    Set btnFaRp = MkBtn(pg, "btnFaRp", "Mod repartizare >>", 562, 34, 130, 22)
+    Set btnFaCh = MkBtn(pg, "btnFaCh", "Repartizeaza luna >>", 698, 34, 130, 22)
+    MkLbl pg, "lbFa1", "Furnizor (cauta dupa nume / CUI)", 6, 64, 160, 12
+    Set cboFaFz = MkCbo(pg, "cboFaFz", 6, 77, 160, 18, True)
+    MkLbl pg, "lbFaC", "CUI furnizor", 170, 64, 70, 12
+    MkTxt pg, "txtFaFzCui", 170, 77, 70, 18
+    Set btnFaCui = MkBtn(pg, "btnFaCui", "Cauta ANAF", 244, 76, 58, 20)
+    MkLbl pg, "lbFa2", "Nr. factura", 6, 102, 140, 12
+    MkTxt pg, "txtFaNr", 6, 115, 140, 18
+    MkLbl pg, "lbFa3", "Data factura (zz.ll.aaaa)", 156, 102, 146, 12
+    MkTxt pg, "txtFaData", 156, 115, 146, 18
+    MkLbl pg, "lbFa4", "Scadenta (zz.ll.aaaa)", 6, 140, 140, 12
+    MkTxt pg, "txtFaScad", 6, 153, 140, 18
+    MkLbl pg, "lbFa5", "Suma (lei)", 156, 140, 146, 12
+    MkTxt pg, "txtFaSuma", 156, 153, 146, 18
+    MkLbl pg, "lbFa6", "Categorie cheltuiala (alege sau scrie)", 6, 178, 296, 12
+    Set cboFaCat = MkCbo(pg, "cboFaCat", 6, 191, 296, 18, True)
+    MkLbl pg, "lbFa7", "Mod repartizare", 6, 216, 296, 12
+    MkCbo pg, "cboFaMod", 6, 229, 296, 18, False
+    MkLbl pg, "lbFa8", "Observatii", 6, 254, 296, 12
+    MkTxt pg, "txtFaObs", 6, 267, 296, 18
+    Set c = MkLbl(pg, "lblFaMsg", "", 6, 290, 296, 32)
+    c.ForeColor = RGB(160, 0, 0)
+    Set btnFaAdd = MkBtn(pg, "btnFaAdd", "Adauga factura", 6, 326, 96, 24)
+    Set btnFaUpd = MkBtn(pg, "btnFaUpd", "Salveaza modif.", 106, 326, 96, 24)
+    Set btnFaDel = MkBtn(pg, "btnFaDel", "Sterge", 206, 326, 96, 24)
+    ColHead pg, "hF", 64, 312, "Furnizor", 120
+    ColHead pg, "hF", 64, 432, "Nr. factura", 66
+    ColHead pg, "hF", 64, 500, "Data", 56
+    ColHead pg, "hF", 64, 560, "Categorie", 104
+    ColHead pg, "hF", 64, 668, "Suma", 52
+    ColHead pg, "hF", 64, 724, "Achitat", 50
+    ColHead pg, "hF", 64, 778, "Sold", 50
+    Set lstFa = pg.Controls.Add("Forms.ListBox.1", "lstFa", True)
+    lstFa.Left = 306
+    lstFa.Top = 78
+    lstFa.Width = 522
+    lstFa.Height = 300
+    lstFa.ColumnCount = 7
+    lstFa.ColumnWidths = "124;64;60;104;52;50;50"
+    reg.Add lstFa, "lstFa"
+    Set c = MkLbl(pg, "lblFaNote", "", 306, 382, 522, 30)
+    c.ForeColor = RGB(89, 89, 89)
+    c.Font.Size = 8
+    SnapNames pg, ncFa
+    BuildRp pg
+    BuildCl pg
+End Sub
+
+Private Sub BuildFz(ByVal pg As Object)
+    Dim c As Object
+    Set frFz = FrameOver(pg, "frFz")
+    Set c = MkLbl(frFz, "lblFzTitle", "Registru furnizori", 10, 6, 800, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    MkLbl frFz, "lbFz1", "Denumire furnizor", 10, 26, 300, 12
+    MkTxt frFz, "txtFzNume", 10, 38, 300, 18
+    MkLbl frFz, "lbFz2", "CUI", 10, 60, 140, 12
+    MkTxt frFz, "txtFzCui", 10, 72, 140, 18
+    Set btnFzAnaf = MkBtn(frFz, "btnFzAnaf", "Completeaza dupa CUI (ANAF)", 156, 71, 154, 20)
+    MkLbl frFz, "lbFz9", "Adresa", 10, 94, 300, 12
+    MkTxt frFz, "txtFzAdr", 10, 106, 300, 18
+    MkLbl frFz, "lbFz10", "Stare ANAF / ONRC (se poate modifica)", 10, 128, 300, 12
+    MkTxt frFz, "txtFzStare", 10, 140, 90, 18
+    MkTxt frFz, "txtFzStareD", 106, 140, 204, 18
+    MkLbl frFz, "lbFz3", "Telefon", 10, 162, 140, 12
+    MkTxt frFz, "txtFzTel", 10, 174, 140, 18
+    MkLbl frFz, "lbFz6", "Email", 156, 162, 154, 12
+    MkTxt frFz, "txtFzEmail", 156, 174, 154, 18
+    MkLbl frFz, "lbFz4", "IBAN", 10, 196, 300, 12
+    MkTxt frFz, "txtFzIban", 10, 208, 300, 18
+    MkLbl frFz, "lbFz5", "Banca", 10, 230, 300, 12
+    MkTxt frFz, "txtFzBanca", 10, 242, 300, 18
+    MkLbl frFz, "lbFz7", "Categorie implicita (pentru completare rapida)", 10, 264, 300, 12
+    MkCbo frFz, "cboFzCat", 10, 276, 300, 18, True
+    MkLbl frFz, "lbFz8", "Observatii", 10, 298, 300, 12
+    MkTxt frFz, "txtFzObs", 10, 310, 300, 18
+    Set c = MkLbl(frFz, "lblFzMsg", "", 10, 332, 300, 28)
+    c.ForeColor = RGB(160, 0, 0)
+    Set btnFzAdd = MkBtn(frFz, "btnFzAdd", "Adauga", 10, 364, 96, 24)
+    Set btnFzUpd = MkBtn(frFz, "btnFzUpd", "Salveaza modif.", 110, 364, 96, 24)
+    Set btnFzDel = MkBtn(frFz, "btnFzDel", "Sterge", 210, 364, 100, 24)
+    Set btnFzRap = MkBtn(frFz, "btnFzRap", "Raport: facturi si plati pe furnizori", 330, 386, 250, 24)
+    Set btnFzClose = MkBtn(frFz, "btnFzClose", "<< Inapoi la incasari", 586, 386, 240, 24)
+    ColHead frFz, "hZ", 28, 332, "Furnizor", 150
+    ColHead frFz, "hZ", 28, 486, "CUI", 76
+    ColHead frFz, "hZ", 28, 566, "Stare ANAF", 86
+    ColHead frFz, "hZ", 28, 710, "Facturi", 44
+    ColHead frFz, "hZ", 28, 760, "Sold (lei)", 64
+    Set lstFz = frFz.Controls.Add("Forms.ListBox.1", "lstFz", True)
+    lstFz.Left = 330
+    lstFz.Top = 42
+    lstFz.Width = 496
+    lstFz.Height = 322
+    lstFz.ColumnCount = 5
+    lstFz.ColumnWidths = "154;80;144;44;64"
+    reg.Add lstFz, "lstFz"
+    Set c = MkLbl(frFz, "lblFzNote", "Facturi si sold = pentru asociatia selectata. Furnizorii se pot adauga si direct din Facturi, dupa CUI.", 330, 366, 496, 14)
+    c.ForeColor = RGB(89, 89, 89)
+    c.Font.Size = 8
+    frFz.Visible = False
+End Sub
+
+Private Sub BuildPl(ByVal pg As Object)
+    Dim c As Object
+    Set frPl = FrameOver(pg, "frPl")
+    Set c = MkLbl(frPl, "lblPlTitle", "Corectarea platilor facturii", 10, 6, 810, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    Set c = MkLbl(frPl, "lblPlSold", "", 10, 24, 810, 14)
+    c.Font.Bold = True
+    MkLbl frPl, "lbPl0", "Factura (furnizor | nr. factura | luna | suma | sold)", 10, 46, 500, 12
+    Set cboPlFact = MkCbo(frPl, "cboPlFact", 10, 59, 600, 18, False)
+    Set chkPlAll = MkChk(frPl, "chkPlAll", "Doar facturile cu sold de platit", 624, 60, 200, 14)
+    chkPlAll.Value = True
+    MkLbl frPl, "lbPl1", "Data platii (zz.ll.aaaa)", 10, 92, 140, 12
+    MkTxt frPl, "txtPlData", 10, 105, 140, 18
+    MkLbl frPl, "lbPl2", "Suma (lei)", 160, 92, 150, 12
+    MkTxt frPl, "txtPlSuma", 160, 105, 150, 18
+    MkLbl frPl, "lbPl3", "Sursa (Casa sau cont bancar)", 10, 130, 300, 12
+    MkCbo frPl, "cboPlSursa", 10, 143, 300, 18, True
+    MkLbl frPl, "lbPl4", "Document (OP / chitanta nr.)", 10, 168, 300, 12
+    MkTxt frPl, "txtPlDoc", 10, 181, 300, 18
+    MkLbl frPl, "lbPl5", "Observatii", 10, 206, 300, 12
+    MkTxt frPl, "txtPlObs", 10, 219, 300, 18
+    Set c = MkLbl(frPl, "lblPlMsg", "", 10, 244, 300, 30)
+    c.ForeColor = RGB(160, 0, 0)
+    Set btnPlAdd = MkBtn(frPl, "btnPlAdd", "Adauga plata", 10, 278, 96, 24)
+    Set btnPlUpd = MkBtn(frPl, "btnPlUpd", "Salveaza modif.", 110, 278, 96, 24)
+    Set btnPlDel = MkBtn(frPl, "btnPlDel", "Sterge", 210, 278, 100, 24)
+    Set btnPlTot = MkBtn(frPl, "btnPlTot", "Completeaza cu tot soldul", 10, 308, 300, 24)
+    Set btnPlClose = MkBtn(frPl, "btnPlClose", "<< Inapoi la facturi", 10, 338, 300, 24)
+    ColHead frPl, "hP", 92, 332, "Data", 76
+    ColHead frPl, "hP", 92, 412, "Suma (lei)", 76
+    ColHead frPl, "hP", 92, 492, "Sursa", 186
+    ColHead frPl, "hP", 92, 682, "Document", 140
+    Set lstPl = frPl.Controls.Add("Forms.ListBox.1", "lstPl", True)
+    lstPl.Left = 330
+    lstPl.Top = 106
+    lstPl.Width = 496
+    lstPl.Height = 256
+    lstPl.ColumnCount = 4
+    lstPl.ColumnWidths = "80;80;190;140"
+    reg.Add lstPl, "lstPl"
+    frPl.Visible = False
+End Sub
+
+' corectarea platilor unei facturi (ecranul se deschide din Facturi / Bon fiscal)
+Private Sub btnFpFix_Click()
+    Do_btnFpFix_Click
+End Sub
+
+Private Sub cboPlFact_Change()
+    Do_cboPlFact_Change
+End Sub
+
+Private Sub chkPlAll_Click()
+    Do_chkPlAll_Click
+End Sub
+
+Private Sub BuildRp(ByVal pg As Object)
+    Dim c As Object
+    Set frRp = FrameOver(pg, "frRp")
+    Set c = MkLbl(frRp, "lblRpTitle", "Mod de repartizare a cheltuielilor", 10, 6, 810, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    MkLbl frRp, "lbRp1", "Categorie selectata", 10, 34, 300, 12
+    Set c = MkLbl(frRp, "lblRpCat", "(alege din lista)", 10, 47, 300, 16)
+    c.Font.Bold = True
+    MkLbl frRp, "lbRp2", "Mod de repartizare pentru aceasta asociatie", 10, 72, 300, 12
+    MkCbo frRp, "cboRpMod", 10, 85, 300, 18, False
+    Set btnRpSet = MkBtn(frRp, "btnRpSet", "Seteaza modul pentru categorie", 10, 112, 300, 24)
+    Set btnRpReset = MkBtn(frRp, "btnRpReset", "Revino la modul implicit", 10, 142, 300, 24)
+    Set c = MkLbl(frRp, "lblRpMsg", "", 10, 172, 300, 28)
+    c.ForeColor = RGB(160, 0, 0)
+    Set c = MkLbl(frRp, "lblRpNote", "Modul de repartizare se stabileste prin statutul asociatiei si hotararea adunarii generale, in cadrul Legii 196/2018. Valorile implicite sunt orientative: verifica-le cu statutul. Pe o factura se poate alege alt mod din fisa facturii. Repartizarea pe consum (apometre / contoare) va veni cu citirile lunare.", 10, 210, 300, 110)
+    c.ForeColor = RGB(89, 89, 89)
+    MkLbl frRp, "lbRpOr", "Program de incasare (tiparit pe lista de plata si centralizator)", 10, 322, 300, 12
+    MkTxt frRp, "txtRpOrar", 10, 335, 300, 18
+    Set btnRpOrar = MkBtn(frRp, "btnRpOrar", "Salveaza programul de incasare", 10, 358, 300, 22)
+    Set btnRpClose = MkBtn(frRp, "btnRpClose", "<< Inapoi la facturi", 10, 386, 300, 24)
+    ColHead frRp, "hR", 28, 332, "Categorie", 196
+    ColHead frRp, "hR", 28, 532, "Mod aplicat", 150
+    ColHead frRp, "hR", 28, 686, "Provenienta", 130
+    Set lstRp = frRp.Controls.Add("Forms.ListBox.1", "lstRp", True)
+    lstRp.Left = 330
+    lstRp.Top = 42
+    lstRp.Width = 496
+    lstRp.Height = 340
+    lstRp.ColumnCount = 3
+    lstRp.ColumnWidths = "200;154;130"
+    reg.Add lstRp, "lstRp"
+    frRp.Visible = False
+End Sub
+
+Private Sub chkFaAll_Click()
+    Do_chkFaAll_Click
+End Sub
+
+Private Sub cboFaLuna_Change()
+    Do_cboFaLuna_Change
+End Sub
+
+Private Sub cboFaCat_Change()
+    Do_cboFaCat_Change
+End Sub
+
+Private Sub cboFaFz_Change()
+    Do_cboFaFz_Change
+End Sub
+
+Private Sub btnFaCui_Click()
+    Do_btnFaCui_Click
+End Sub
+
+Private Sub btnFzAnaf_Click()
+    Do_btnFzAnaf_Click
+End Sub
+
+Private Sub lstFa_Click()
+    Do_lstFa_Click
+End Sub
+
+Private Sub btnFaAdd_Click()
+    Do_btnFaAdd_Click
+End Sub
+
+Private Sub btnFaUpd_Click()
+    Do_btnFaUpd_Click
+End Sub
+
+Private Sub btnFaDel_Click()
+    Do_btnFaDel_Click
+End Sub
+
+Private Sub btnPlClose_Click()
+    AcctNav 7
+End Sub
+
+Private Sub lstPl_Click()
+    Do_lstPl_Click
+End Sub
+
+Private Sub btnPlAdd_Click()
+    Do_btnPlAdd_Click
+End Sub
+
+Private Sub btnPlUpd_Click()
+    Do_btnPlUpd_Click
+End Sub
+
+Private Sub btnPlDel_Click()
+    Do_btnPlDel_Click
+End Sub
+
+Private Sub btnPlTot_Click()
+    Do_btnPlTot_Click
+End Sub
+
+Private Sub btnFzClose_Click()
+    AcctNav 2
+End Sub
+
+Private Sub lstFz_Click()
+    Do_lstFz_Click
+End Sub
+
+Private Sub btnFzAdd_Click()
+    Do_btnFzAdd_Click
+End Sub
+
+Private Sub btnFzUpd_Click()
+    Do_btnFzUpd_Click
+End Sub
+
+Private Sub btnFzDel_Click()
+    Do_btnFzDel_Click
+End Sub
+
+Private Sub btnFzRap_Click()
+    Do_btnFzRap_Click
+End Sub
+
+Private Sub BuildFp(ByVal pg As Object)
+    Dim c As Object
+    Set frFp = FrameOver(pg, "frFp")
+    Set c = MkLbl(frFp, "lblFpTitle", "Facturi / Bon fiscal: neachitate, plati, fisa furnizor", 10, 6, 440, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    Set c = MkLbl(frFp, "lblFpBal", "", 456, 8, 370, 14)
+    c.Font.Bold = True
+    c.TextAlign = 3
+    MkLbl frFp, "lbFp1", "Furnizor", 10, 26, 200, 12
+    Set cboFpFz = MkCbo(frFp, "cboFpFz", 10, 38, 240, 18, False)
+    Set chkFpAll = MkChk(frFp, "chkFpAll", "Arata si facturile achitate", 262, 40, 190, 14)
+    Set btnFpMode = MkBtn(frFp, "btnFpMode", "Fisa furnizor (facturi, plati, sold) >>", 462, 34, 230, 24)
+    Set btnFpClose = MkBtn(frFp, "btnFpClose", "<< Inapoi la incasari", 698, 34, 128, 24)
+    Set c = MkLbl(frFp, "lblFpTot", "", 10, 62, 816, 14)
+    c.Font.Bold = True
+    Set fraFpA = SubFrame(frFp, "fraFpA", 80, 330)
+    Set fraFpB = SubFrame(frFp, "fraFpB", 80, 330)
+    ' --- panou A: facturi neachitate + plata ---
+    ColHead fraFpA, "hFp", 0, 6, "Furnizor", 170
+    ColHead fraFpA, "hFp", 0, 186, "Nr. factura", 84
+    ColHead fraFpA, "hFp", 0, 276, "Data", 64
+    ColHead fraFpA, "hFp", 0, 346, "Scadenta", 64
+    ColHead fraFpA, "hFp", 0, 416, "Suma", 74
+    ColHead fraFpA, "hFp", 0, 496, "Achitat", 74
+    ColHead fraFpA, "hFp", 0, 576, "Sold", 74
+    ColHead fraFpA, "hFp", 0, 656, "Stare", 150
+    Set lstFp = fraFpA.Controls.Add("Forms.ListBox.1", "lstFp", True)
+    lstFp.Left = 6
+    lstFp.Top = 14
+    lstFp.Width = 816
+    lstFp.Height = 168
+    lstFp.ColumnCount = 8
+    lstFp.ColumnWidths = "180;90;70;70;80;80;80;166"
+    lstFp.ListStyle = 1
+    lstFp.MultiSelect = 1
+    reg.Add lstFp, "lstFp"
+    MkLbl fraFpA, "lbFp2", "Data platii (zz.ll.aaaa)", 6, 190, 100, 12
+    MkTxt fraFpA, "txtFpData", 6, 202, 100, 18
+    MkLbl fraFpA, "lbFp3", "Suma de achitat (gol = tot soldul)", 112, 190, 150, 12
+    MkTxt fraFpA, "txtFpSuma", 112, 202, 150, 18
+    MkLbl fraFpA, "lbFp4", "Sursa (Casa sau cont bancar)", 268, 190, 200, 12
+    MkCbo fraFpA, "cboFpSursa", 268, 202, 200, 18, False
+    MkLbl fraFpA, "lbFp5", "Document (OP / chitanta nr.)", 474, 190, 150, 12
+    MkTxt fraFpA, "txtFpDoc", 474, 202, 150, 18
+    MkLbl fraFpA, "lbFp6", "Observatii", 630, 190, 190, 12
+    MkTxt fraFpA, "txtFpObs", 630, 202, 190, 18
+    Set btnFpAll = MkBtn(fraFpA, "btnFpAll", "Selecteaza toate", 6, 228, 110, 26)
+    Set btnFpNone = MkBtn(fraFpA, "btnFpNone", "Deselecteaza", 120, 228, 100, 26)
+    Set btnFpDue = MkBtn(fraFpA, "btnFpDue", "Selecteaza scadentele", 224, 228, 140, 26)
+    Set btnFpPay = MkBtn(fraFpA, "btnFpPay", "Pune plata pe facturile selectate", 372, 228, 250, 26)
+    Set btnFpFix = MkBtn(fraFpA, "btnFpFix", "Corecteaza platile facturii >>", 628, 228, 194, 26)
+    Set c = MkLbl(fraFpA, "lblFpSel", "", 6, 260, 816, 14)
+    c.Font.Bold = True
+    Set c = MkLbl(fraFpA, "lblFpMsg", "", 6, 278, 816, 40)
+    c.ForeColor = RGB(160, 0, 0)
+    ' --- panou B: fisa furnizor ---
+    ColHead fraFpB, "hFq", 0, 6, "Data", 64
+    ColHead fraFpB, "hFq", 0, 76, "Document", 104
+    ColHead fraFpB, "hFq", 0, 186, "Explicatii", 244
+    ColHead fraFpB, "hFq", 0, 436, "Facturat", 70
+    ColHead fraFpB, "hFq", 0, 512, "Achitat", 70
+    ColHead fraFpB, "hFq", 0, 588, "Sold curent", 70
+    ColHead fraFpB, "hFq", 0, 664, "Stare factura", 150
+    Set lstFpL = fraFpB.Controls.Add("Forms.ListBox.1", "lstFpL", True)
+    lstFpL.Left = 6
+    lstFpL.Top = 14
+    lstFpL.Width = 816
+    lstFpL.Height = 220
+    lstFpL.ColumnCount = 7
+    lstFpL.ColumnWidths = "70;110;250;76;76;76;156"
+    reg.Add lstFpL, "lstFpL"
+    Set c = MkLbl(fraFpB, "lblFpLSum", "", 6, 240, 816, 14)
+    c.Font.Bold = True
+    Set btnFpDelPl = MkBtn(fraFpB, "btnFpDelPl", "Sterge plata selectata", 6, 262, 190, 24)
+    Set btnFpFisa = MkBtn(fraFpB, "btnFpFisa", "Fisa furnizorului (tiparire) >>", 202, 262, 220, 24)
+    Set btnFpFisaAll = MkBtn(fraFpB, "btnFpFisaAll", "Fisele tuturor furnizorilor >>", 428, 262, 220, 24)
+    Set c = MkLbl(fraFpB, "lblFpMsg2", "", 6, 292, 816, 36)
+    c.ForeColor = RGB(160, 0, 0)
+    fraFpB.Visible = False
+    frFp.Visible = False
+End Sub
+
+Private Sub lstFp_Click()
+    Do_lstFp_Click
+End Sub
+
+Private Sub lstFp_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
+    Do_lstFp_MouseUp Button, Shift, X, Y
+End Sub
+
+Private Sub lstFp_KeyUp(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
+    Do_lstFp_KeyUp KeyCode, Shift
+End Sub
+
+Private Sub btnFpAll_Click()
+    Do_btnFpAll_Click
+End Sub
+
+Private Sub btnFpNone_Click()
+    Do_btnFpNone_Click
+End Sub
+
+Private Sub btnFpDue_Click()
+    Do_btnFpDue_Click
+End Sub
+
+Private Sub cboFpFz_Change()
+    Do_cboFpFz_Change
+End Sub
+
+Private Sub chkFpAll_Click()
+    Do_chkFpAll_Click
+End Sub
+
+Private Sub btnFpMode_Click()
+    Do_btnFpMode_Click
+End Sub
+
+Private Sub btnFpClose_Click()
+    AcctHide
+    acSub = 2
+    RefreshIn
+    RefreshSteps
+End Sub
+
+Private Sub btnFpPay_Click()
+    Do_btnFpPay_Click
+End Sub
+
+Private Sub btnFpDelPl_Click()
+    Do_btnFpDelPl_Click
+End Sub
+
+Private Sub btnFpFisa_Click()
+    Do_btnFpFisa_Click
+End Sub
+
+Private Sub btnFpFisaAll_Click()
+    Do_btnFpFisaAll_Click
+End Sub
+
+Private Sub btnFaRp_Click()
+    Do_btnFaRp_Click
+End Sub
+
+Private Sub btnRpOrar_Click()
+    Do_btnRpOrar_Click
+End Sub
+
+Private Sub btnRpClose_Click()
+    Do_btnRpClose_Click
+End Sub
+
+Private Sub lstRp_Click()
+    Do_lstRp_Click
+End Sub
+
+Private Sub btnRpSet_Click()
+    Do_btnRpSet_Click
+End Sub
+
+Private Sub btnRpReset_Click()
+    Do_btnRpReset_Click
+End Sub
+
+Private Sub btnFaCh_Click()
+    Dim aid As Long, d As Date, wp As Worksheet, pv As Variant, np As Long, fv As Variant, nf As Long, fn As Collection
+    Dim rws() As Long, keys() As String, m As Long, i As Long, j As Long, r As Long, tk As String, tr As Long
+    Dim cats() As String, nc As Long, mat() As Double, ci As Long, md As String, w() As Double, sw As Double, sh As Double
+    Dim sumSh As Double, bigI As Long, bigW As Double, amt As Double, warn As String, nInv As Long, totInv As Double
+    Dim wl As Worksheet, prev As Object, nm As String, rw As Long, isStart As Boolean, ds As Date, c0 As Long, col As Long
+    Dim invR() As Long, nm2 As String, totAlloc As Double, rr As Long, dd As Date
+    Dim apTxt As String, apDif As Double, apOk As Boolean
+    Dim zc As String, h As String, reMot As String, reOld As String, reTxt As String
+    Dim ncInv As Long, nMj As Long, nShown As Long, mjRow() As Long, mjT() As Double, mjDue() As Double, mjPaid() As Double, mjWarn As String, mjCi(0 To 30) As Long, totFond As Double, mjSum As Double, anyM As Boolean, mq As Double, mmx As Double, mvv As Variant
+    aid = SelAsId()
+    If aid = 0 Then
+        FaMsg "Selecteaza mai intai asociatia (alege asociatia din bara de sus).", False
+        Exit Sub
+    End If
+    If Not ParseMon(Ctl("cboFaLuna").Text, d) Then
+        FaMsg "Alege luna cheltuielilor (ll.aaaa).", False
+        Exit Sub
+    End If
+    If ListaExista(aid, d) Then
+        reOld = SetFrom(SetAll(aid), "lista_" & Format$(d, "yyyymm"), "")
+        If MsgBox("Luna " & Format$(d, "mm.yyyy") & " are deja lista de plata emisa" & IIf(reOld <> "", " la " & reOld, "") & "." & vbLf & vbLf & _
+                  "Daca o refaci, totalurile apartamentelor se recalculeaza (restantele si penalizarile se actualizeaza), iar chitantele deja emise raman neschimbate." & vbLf & vbLf & "Refaci lista?", vbYesNo + vbQuestion, "Refacere lista de plata") <> vbYes Then Exit Sub
+        reMot = Trim$(InputBox("Motivul refacerii (ex. factura uitata, index corectat). Se noteaza in foaia " & SH_MD & ".", "Motiv refacere"))
+        If reMot = "" Then
+            FaMsg "Refacerea listei a fost anulata: nu ai completat motivul.", False
+            Exit Sub
+        End If
+    End If
+    FastOn
+    On Error GoTo eh
+    DbWb.Activate
+    Set prev = ActiveSheet
+    Set wp = WsP()
+    np = LastRow(wp)
+    If np >= 2 Then pv = Blk(wp, np)
+    ReDim rws(0 To IIf(np > 1, np, 1))
+    ReDim keys(0 To IIf(np > 1, np, 1))
+    For r = 2 To np
+        If VS(pv, r, 1) = CStr(aid) Then
+            keys(m) = SortKeyV(pv, r)
+            rws(m) = r
+            m = m + 1
+        End If
+    Next r
+    If m = 0 Then
+        FastOff
+        FaMsg "Asociatia nu are apartamente. Genereaza mai intai lista de plata (tabul 2 Structura).", False
+        Exit Sub
+    End If
+    For i = 1 To m - 1
+        tk = keys(i)
+        tr = rws(i)
+        j = i - 1
+        Do While j >= 0
+            If keys(j) <= tk Then Exit Do
+            keys(j + 1) = keys(j)
+            rws(j + 1) = rws(j)
+            j = j - 1
+        Loop
+        keys(j + 1) = tk
+        rws(j + 1) = tr
+    Next i
+    nf = LoadBlk(DbWb.Worksheets(SH_FA), fv, 12)
+    Set fn = FzNames()
+    ReDim invR(0 To IIf(nf > 1, nf, 1))
+    ReDim cats(0 To 60)
+    For r = 2 To nf
+        If VS(fv, r, 2) = CStr(aid) Then
+            If VDt(fv, r, 3, dd) Then
+                If Year(dd) = Year(d) And Month(dd) = Month(d) Then
+                    invR(nInv) = r
+                    nInv = nInv + 1
+                    totInv = totInv + VD(fv, r, 9)
+                    For ci = 0 To nc - 1
+                        If Norm(cats(ci)) = Norm(VS(fv, r, 8)) Then Exit For
+                    Next ci
+                    If ci >= nc And nc <= 60 Then
+                        cats(nc) = VS(fv, r, 8)
+                        nc = nc + 1
+                    End If
+                End If
+            End If
+        End If
+    Next r
+    ncInv = nc
+    nMj = MjRun(aid, d, m, pv, rws, mjRow, mjT, mjDue, mjPaid, mjWarn)
+    For j = 0 To nMj - 1
+        anyM = False
+        mmx = 0
+        For i = 1 To m
+            If Round(mjDue(i, j) - mjPaid(i, j), 2) > 0 Then anyM = True
+            If mjT(i, j) > mmx Then mmx = mjT(i, j)
+        Next i
+        If anyM And nc <= 60 Then
+            LoadBlk DbWb.Worksheets(SH_MJ), mvv, 13
+            VDt mvv, mjRow(j), 6, ds
+            cats(nc) = MjCatName(mvv, mjRow(j), (Year(d) - Year(ds)) * 12 + Month(d) - Month(ds) + 1, mmx)
+            mjCi(nShown) = j
+            nShown = nShown + 1
+            nc = nc + 1
+        End If
+    Next j
+    If nInv = 0 And nShown = 0 Then
+        FastOff
+        FaMsg "Nu exista facturi sau majorari de fonduri pe luna " & Format$(d, "mm.yyyy") & " pentru aceasta asociatie.", False
+        Exit Sub
+    End If
+    CtPrepare aid, d, m, pv, rws
+    ReDim mat(1 To m, 0 To nc - 1)
+    For j = 0 To nShown - 1
+        For i = 1 To m
+            mq = Round(mjDue(i, mjCi(j)) - mjPaid(i, mjCi(j)), 2)
+            If mq > 0 Then mat(i, ncInv + j) = mq
+        Next i
+    Next j
+    ReDim w(1 To m)
+    For j = 0 To nInv - 1
+        r = invR(j)
+        For ci = 0 To nc - 1
+            If Norm(cats(ci)) = Norm(VS(fv, r, 8)) Then Exit For
+        Next ci
+        md = EffMode(aid, VS(fv, r, 8), VS(fv, r, 10))
+        amt = VD(fv, r, 9)
+        If FondOfMode(md) <> "" Then
+            totFond = totFond + amt
+            GoTo nxtInv
+        End If
+        If Norm(md) = "incalzire (pe tip)" Then
+            totAlloc = totAlloc + HeatAlloc(amt, m, mat, ci, warn, VS(fv, r, 8))
+            GoTo nxtInv
+        End If
+        sw = 0
+        bigI = 1
+        bigW = -1
+        For i = 1 To m
+            w(i) = WOf(i, pv, rws(i - 1), md)
+            sw = sw + w(i)
+            If w(i) > bigW Then
+                bigW = w(i)
+                bigI = i
+            End If
+        Next i
+        If sw <= 0 Then
+            warn = warn & vbLf & VS(fv, r, 8) & " (" & Format$(amt, "0.00") & " lei) - modul '" & md & "' nu are date completate"
+        Else
+            sumSh = 0
+            For i = 1 To m
+                sh = Round(amt * w(i) / sw, 2)
+                mat(i, ci) = mat(i, ci) + sh
+                sumSh = sumSh + sh
+            Next i
+            mat(bigI, ci) = mat(bigI, ci) + Round(amt - sumSh, 2)
+            totAlloc = totAlloc + amt
+        End If
+nxtInv:
+    Next j
+    Call LunaOf(aid, ds)
+    isStart = (Year(ds) = Year(d) And Month(ds) = Month(d))
+    nm = "CH_" & aid
+    If Not SheetExists(nm) Then
+        Set wl = DbWb.Worksheets.Add(After:=DbWb.Worksheets(DbWb.Worksheets.Count))
+        wl.Name = nm
+    Else
+        Set wl = DbWb.Worksheets(nm)
+    End If
+    wl.Cells.Clear
+    wl.Cells(1, 1).Value = "CHELTUIELI REPARTIZATE PE APARTAMENTE - " & CellS(WsA(), AsRowOf(aid), 2)
+    wl.Cells(1, 1).Font.Bold = True
+    wl.Cells(1, 1).Font.Size = 14
+    wl.Cells(2, 1).Value = "Luna: " & MonthNameRo(Month(d)) & " " & Year(d)
+    wl.Cells(2, 1).Font.Bold = True
+    wl.Cells(3, 1).Value = "Total facturi: " & Format$(totInv, "0.00") & " lei   |   Repartizat: " & Format$(totAlloc, "0.00") & " lei" & IIf(totFond > 0, "   |   Achitat din fonduri (nerepartizat): " & Format$(totFond, "0.00") & " lei", "")
+    c0 = 8
+    Dim ck() As Long, cs() As Long, cwd() As Long, cf() As String, md2 As String, lastC As Long
+    Dim arr() As Variant, tot As Double, rest As Double, xm As Double
+    Dim kk() As String, lgK() As String, lgT() As Double, lgF() As Double, rRest() As Double, rPen() As Double, rTc() As Double, rTp() As Double, fsr() As Double
+    ReDim ck(0 To nc)
+    ReDim cs(0 To nc)
+    ReDim cwd(0 To nc)
+    ReDim cf(1 To c0 + nc * 4 + 12)
+    ReDim kk(1 To c0 + nc * 4 + 12)
+    wl.Range("A5:G5").Value = Array("Nr.", "Bloc", "Scara", "Ap.", "Proprietar", "Pers.", "Cota %")
+    cf(6) = "0"
+    cf(7) = "0.0000"
+    kk(1) = "nr"
+    kk(2) = "bloc"
+    kk(3) = "scara"
+    kk(4) = "ap"
+    kk(5) = "prop"
+    kk(6) = "pers"
+    kk(7) = "cota"
+    col = c0
+    For ci = 0 To nc - 1
+        md2 = ""
+        For j = 0 To nInv - 1
+            If Norm(VS(fv, invR(j), 8)) = Norm(cats(ci)) Then
+                md2 = Norm(EffMode(aid, cats(ci), VS(fv, invR(j), 10)))
+                Exit For
+            End If
+        Next j
+        ck(ci) = 0
+        Select Case md2
+            Case "consum apa rece"
+                ck(ci) = 1
+            Case "consum apa calda"
+                ck(ci) = 2
+            Case "consum agent termic"
+                ck(ci) = 3
+            Case "incalzire (pe tip)"
+                ck(ci) = 4
+        End Select
+        cs(ci) = col
+        Select Case ck(ci)
+            Case 1, 2
+                cwd(ci) = 4
+                wl.Cells(5, col).Value = cats(ci) & " - citit apometre (mc)"
+                wl.Cells(5, col + 1).Value = cats(ci) & " - diferenta repartizata (mc)"
+                wl.Cells(5, col + 2).Value = cats(ci) & " - total (mc)"
+                wl.Cells(5, col + 3).Value = cats(ci) & " - valoare (lei)"
+                cf(col) = "0.000"
+                cf(col + 1) = "0.000"
+                cf(col + 2) = "0.000"
+                kk(col) = "c|" & Norm(cats(ci)) & "|citit"
+                kk(col + 1) = "c|" & Norm(cats(ci)) & "|dif"
+                kk(col + 2) = "c|" & Norm(cats(ci)) & "|tot"
+                kk(col + 3) = "c|" & Norm(cats(ci)) & "|val"
+            Case 3
+                cwd(ci) = 2
+                wl.Cells(5, col).Value = cats(ci) & " - total (mc)"
+                wl.Cells(5, col + 1).Value = cats(ci) & " - valoare (lei)"
+                cf(col) = "0.000"
+                kk(col) = "c|" & Norm(cats(ci)) & "|tot"
+                kk(col + 1) = "c|" & Norm(cats(ci)) & "|val"
+            Case 4
+                cwd(ci) = 3
+                wl.Cells(5, col).Value = cats(ci) & " - SET / suprafata (mp)"
+                wl.Cells(5, col + 1).Value = cats(ci) & " - tip incalzire"
+                wl.Cells(5, col + 2).Value = cats(ci) & " - valoare (lei)"
+                cf(col + 1) = "@"
+                kk(col) = "c|" & Norm(cats(ci)) & "|set"
+                kk(col + 1) = "c|" & Norm(cats(ci)) & "|tip"
+                kk(col + 2) = "c|" & Norm(cats(ci)) & "|val"
+            Case Else
+                cwd(ci) = 1
+                wl.Cells(5, col).Value = cats(ci) & " (lei)"
+                kk(col) = "c|" & Norm(cats(ci)) & "|val"
+        End Select
+        col = col + cwd(ci)
+    Next ci
+    wl.Cells(5, col).Value = "Total cheltuieli luna"
+    wl.Cells(5, col + 1).Value = "Restanta"
+    wl.Cells(5, col + 2).Value = "Penalizari"
+    wl.Cells(5, col + 3).Value = "TOTAL DE PLATA"
+    wl.Cells(5, col + 4).Value = "Sold fond rulment la inceput de luna (informativ, lei)"
+    kk(col) = "total"
+    kk(col + 1) = "rest"
+    kk(col + 2) = "pen"
+    kk(col + 3) = "plata"
+    kk(col + 4) = "sfr"
+    lastC = col + 4
+    wl.Range(wl.Cells(5, 1), wl.Cells(5, lastC)).Font.Bold = True
+    wl.Range(wl.Cells(5, 1), wl.Cells(5, lastC)).Interior.Color = RGB(31, 78, 121)
+    wl.Range(wl.Cells(5, 1), wl.Cells(5, lastC)).Font.Color = RGB(255, 255, 255)
+    wl.Range(wl.Cells(5, 1), wl.Cells(5, lastC)).WrapText = True
+    wl.Range("B6:D" & (m + 6)).NumberFormat = "@"
+    ReDim arr(1 To m, 1 To lastC)
+    ReDim lgK(1 To m)
+    ReDim lgT(1 To m)
+    ReDim lgF(1 To m)
+    CalcRest aid, d, Date, pv, rws, m, rRest, rPen, rTc, rTp
+    FondAptStart aid, pv, rws, m, DateSerial(Year(d), Month(d), 1), fsr
+    For i = 1 To m
+        r = rws(i - 1)
+        arr(i, 1) = i
+        arr(i, 2) = VS(pv, r, 3)
+        arr(i, 3) = VS(pv, r, 4)
+        arr(i, 4) = VS(pv, r, 5)
+        arr(i, 5) = Trim$(VS(pv, r, 6) & " " & VS(pv, r, 7))
+        arr(i, 6) = VD(pv, r, 26)
+        arr(i, 7) = VD(pv, r, 14)
+        tot = 0
+        mjSum = 0
+        For ci = 0 To nc - 1
+            arr(i, cs(ci) + cwd(ci) - 1) = mat(i, ci)
+            If ci < ncInv Then
+                tot = tot + mat(i, ci)
+            Else
+                mjSum = mjSum + mat(i, ci)
+            End If
+            If Norm(cats(ci)) = "fond rulment" Then lgF(i) = lgF(i) + mat(i, ci)
+            Select Case ck(ci)
+                Case 1
+                    arr(i, cs(ci)) = Round(cRdR(i), 3)
+                    arr(i, cs(ci) + 2) = Round(cwAR(i), 3)
+                    arr(i, cs(ci) + 1) = Round(cwAR(i) - cRdR(i), 3)
+                Case 2
+                    arr(i, cs(ci)) = Round(cRdC(i), 3)
+                    arr(i, cs(ci) + 2) = Round(cwAC(i), 3)
+                    arr(i, cs(ci) + 1) = Round(cwAC(i) - cRdC(i), 3)
+                Case 3
+                    arr(i, cs(ci)) = Round(cwAG(i), 3)
+                Case 4
+                    arr(i, cs(ci)) = cSU(i)
+                    arr(i, cs(ci) + 1) = VS(pv, r, 18)
+            End Select
+        Next ci
+        arr(i, col) = tot
+        arr(i, col + 1) = rRest(i)
+        arr(i, col + 2) = rPen(i)
+        arr(i, col + 3) = tot + rRest(i) + rPen(i) + mjSum
+        arr(i, col + 4) = fsr(i)
+        lgK(i) = AptKey(pv, r)
+        lgT(i) = tot
+    Next i
+    wl.Range("A6").Resize(m, lastC).Value = arr
+    rw = m + 6
+    wl.Cells(rw, 5).Value = "TOTAL"
+    For j = 6 To lastC
+        If cf(j) <> "@" Then
+            wl.Cells(rw, j).Formula = "=SUM(" & wl.Cells(6, j).Address(False, False) & ":" & wl.Cells(rw - 1, j).Address(False, False) & ")"
+        End If
+        If cf(j) = "" Then
+            wl.Range(wl.Cells(6, j), wl.Cells(rw, j)).NumberFormat = "0.00"
+        ElseIf cf(j) <> "@" Then
+            wl.Range(wl.Cells(6, j), wl.Cells(rw, j)).NumberFormat = cf(j)
+        End If
+    Next j
+    wl.Range(wl.Cells(rw, 1), wl.Cells(rw, lastC)).Font.Bold = True
+    wl.Range(wl.Cells(5, 1), wl.Cells(rw, lastC)).Borders.LineStyle = 1
+    wl.Columns(1).ColumnWidth = 5
+    wl.Columns(2).ColumnWidth = 7
+    wl.Columns(3).ColumnWidth = 7
+    wl.Columns(4).ColumnWidth = 7
+    wl.Columns(5).ColumnWidth = 30
+    wl.Columns(6).ColumnWidth = 7
+    wl.Columns(7).ColumnWidth = 9
+    wl.Range(wl.Cells(1, c0), wl.Cells(1, lastC)).ColumnWidth = 15
+    wl.Rows(5).RowHeight = 62
+    rw = rw + 3
+    wl.Cells(rw - 1, 1).Value = "FACTURILE LUNII"
+    wl.Cells(rw - 1, 1).Font.Bold = True
+    wl.Cells(rw, 1).Value = "Nr."
+    wl.Cells(rw, 5).Value = "Categorie / furnizor / factura / suma / mod repartizare"
+    wl.Range(wl.Cells(rw, 1), wl.Cells(rw, 5)).Font.Bold = True
+    wl.Range(wl.Cells(rw, 1), wl.Cells(rw, 5)).Interior.Color = RGB(221, 235, 247)
+    For j = 0 To nInv - 1
+        r = invR(j)
+        rw = rw + 1
+        wl.Cells(rw, 1).Value = j + 1
+        nm2 = FzNm(fn, VS(fv, r, 4))
+        If VS(fv, r, 5) <> "" Then nm2 = nm2 & " / " & VS(fv, r, 5)
+        wl.Cells(rw, 5).Value = VS(fv, r, 8) & "  |  " & nm2 & "  |  " & Format$(VD(fv, r, 9), "0.00") & " lei  |  " & EffMode(aid, VS(fv, r, 8), VS(fv, r, 10))
+    Next j
+    rw = rw + 2
+    If warn <> "" Then
+        wl.Cells(rw, 1).Value = "ATENTIE - cheltuieli nerepartizate:" & warn
+        wl.Cells(rw, 1).Font.Bold = True
+        wl.Cells(rw, 1).Font.Color = RGB(190, 0, 0)
+        With wl.Range(wl.Cells(rw, 1), wl.Cells(rw, 12))
+            .Merge
+            .WrapText = True
+            .VerticalAlignment = -4160
+        End With
+        wl.Rows(rw).RowHeight = 13 * (UBound(Split(wl.Cells(rw, 1).Value, vbLf)) + 1) + 2
+    End If
+    If cHeatGap > 0.005 Then
+        wl.Cells(rw, 1).Value = "Nota: din costul incalzirii " & Format$(cHeatGap, "0.00") & " lei nu s-au repartizat (reducerea apartamentelor debransate / procent coloane)."
+        rw = rw + 1
+    End If
+    If nShown > 0 Then
+        wl.Cells(rw, 1).Value = "Majorarile de fonduri (rata lunii + restante) se platesc separat, pe chitanta, la Fond rulment / Fond reparatii; nu intra in Total cheltuieli luna, dar sunt incluse in TOTAL DE PLATA."
+        wl.Cells(rw, 1).Font.Italic = True
+        rw = rw + 1
+    End If
+    If mjWarn <> "" Then
+        wl.Cells(rw, 1).Value = "ATENTIE - majorari de fonduri:" & Replace(mjWarn, vbLf, "  |  ")
+        wl.Cells(rw, 1).Font.Bold = True
+        wl.Cells(rw, 1).Font.Color = RGB(190, 0, 0)
+        rw = rw + 1
+    End If
+    reTxt = ListaJurnal(aid, d, lgK, lgT, m, reMot, reOld)
+    wl.Cells(4, 1).Value = "Data afisarii: " & Format$(Date, "dd.mm.yyyy") & "   |   Scadenta: " & Format$(Date + CLng(Val(CellS(WsA(), AsRowOf(aid), 15))), "dd.mm.yyyy") & "   |   IBAN: " & CellS(WsA(), AsRowOf(aid), 10)
+    If reMot <> "" Then
+        wl.Cells(2, 1).Value = wl.Cells(2, 1).Value & "   -   LISTA REEMISA la " & Format$(Date, "dd.mm.yyyy") & IIf(reOld <> "", " - inlocuieste lista din " & reOld, "") & " (motiv: " & reMot & ")"
+        wl.Cells(2, 1).Font.Color = RGB(190, 0, 0)
+    End If
+    rw = rw + 2
+    rw = SignBlock(wl, rw, aid)
+    LedgerPut aid, d, lgK, lgT, lgF, m
+    ApplyCfg wl, aid, lastC, kk, m + 6
+    zc = "|"
+    For j = c0 To lastC
+        h = CStr(wl.Cells(5, j).Value)
+        If Right$(h, 6) = " (lei)" Then
+            If Application.WorksheetFunction.Sum(wl.Range(wl.Cells(6, j), wl.Cells(m + 5, j))) = 0 Then zc = zc & HdrCat(h) & "|"
+        End If
+    Next j
+    For j = c0 To lastC
+        h = HdrCat(CStr(wl.Cells(5, j).Value))
+        If h <> "" Then
+            If InStr(zc, "|" & h & "|") > 0 Then wl.Columns(j).Hidden = True
+        End If
+    Next j
+    OrarPut wl, 1, lastC, aid
+    On Error Resume Next
+    With wl.PageSetup
+        .Orientation = 2
+        .Zoom = False
+        .FitToPagesWide = 1
+        .FitToPagesTall = False
+        .PrintTitleRows = "$5:$5"
+    End With
+    wl.ResetAllPageBreaks
+    If SetFrom(SetAll(aid), "lista_scara", "0") = "1" Then
+        For i = 2 To m
+            If CStr(wl.Cells(i + 5, 2).Value) <> CStr(wl.Cells(i + 4, 2).Value) Or CStr(wl.Cells(i + 5, 3).Value) <> CStr(wl.Cells(i + 4, 3).Value) Then
+                wl.HPageBreaks.Add Before:=wl.Cells(i + 5, 1)
+            End If
+        Next i
+    End If
+    DbWb.Activate: wl.Activate
+    ActiveWindow.FreezePanes = False
+    wl.Range("F6").Select
+    ActiveWindow.FreezePanes = True
+    wl.Range("A1").Select
+    On Error GoTo eh
+    For j = 0 To nInv - 1
+        DbWb.Worksheets(SH_FA).Cells(invR(j), 12).NumberFormat = "@"
+        DbWb.Worksheets(SH_FA).Cells(invR(j), 12).Value = Format$(d, "mm.yyyy")
+    Next j
+    DbWb.Activate: prev.Activate
+    FastOff
+    RefreshSteps
+    RefreshFa
+    apTxt = ""
+    If OpLocked(aid) Then
+        apDif = MakeActivPasiv(aid, d, False, apOk)
+        If apOk Then
+            If Abs(apDif) < 0.005 Then
+                apTxt = " Activ-Pasiv la sfarsit de luna: echilibrat (foaia ACTIVPASIV_" & aid & ")."
+            Else
+                apTxt = " ATENTIE Activ-Pasiv: diferenta " & Format$(apDif, "0.00") & " lei (foaia ACTIVPASIV_" & aid & ")."
+            End If
+        End If
+    Else
+        apTxt = " Activ-Pasiv nu s-a generat: valideaza deschiderea (Setari contabile)."
+    End If
+    If warn <> "" Then
+        FaMsg "Foaia " & nm & " actualizata, dar unele cheltuieli nu au putut fi repartizate (vezi nota din foaie)." & apTxt, False
+    Else
+        FaMsg "Foaia " & nm & " actualizata (" & nInv & " facturi, " & m & " apartamente)." & reTxt & apTxt, (apTxt = "" Or InStr(apTxt, "ATENTIE") = 0)
+    End If
+    Exit Sub
+eh:
+    FastReset
+    FaMsg "Eroare la repartizare: " & Err.Description, False
+End Sub
+
+Private Sub btnFaCt_Click()
+    Do_btnFaCt_Click
+End Sub
+
+Private Sub btnFaIm_Click()
+    Do_btnFaIm_Click
+End Sub
+
+Private Sub BuildCl(ByVal pg As Object)
+    Dim c As Object
+    Set frCl = FrameOver(pg, "frCl")
+    Set c = MkLbl(frCl, "lblClTitle", "Coloanele listei de cheltuieli", 10, 6, 800, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    Set c = MkLbl(frCl, "lblClNote", "Bifeaza coloanele care sa apara pe lista (pentru luna aleasa). Coloanele cu valori in lei pot fi CUPLATE: da acelorasi coloane acelasi nume de grup (ex. Apa) si se aduna intr-o singura coloana; fara grup = de sine statatoare. Nr. si Proprietar sunt mereu afisate; primele 5 coloane raman fixate la derulare.", 10, 28, 306, 84)
+    c.ForeColor = RGB(89, 89, 89)
+    MkLbl frCl, "lbCl1", "Coloana in lei de cuplat", 10, 118, 306, 12
+    MkCbo frCl, "cboClCol", 10, 131, 306, 18, False
+    MkLbl frCl, "lbCl2", "Nume grup (ex. Apa, Utilitati)", 10, 156, 306, 12
+    MkTxt frCl, "txtClGrp", 10, 169, 306, 18
+    Set btnClSetG = MkBtn(frCl, "btnClSetG", "Pune coloana in grup", 10, 194, 150, 24)
+    Set btnClClrG = MkBtn(frCl, "btnClClrG", "Scoate din grup", 166, 194, 150, 24)
+    Set btnClAll = MkBtn(frCl, "btnClAll", "Bifeaza toate", 10, 226, 150, 24)
+    Set btnClNone = MkBtn(frCl, "btnClNone", "Debifeaza (optionale)", 166, 226, 150, 24)
+    Set c = MkLbl(frCl, "lblClMsg", "", 10, 258, 306, 40)
+    c.ForeColor = RGB(0, 120, 0)
+    MkChk frCl, "chkClScara", "Lista de plata pe scari (pagina noua pentru fiecare scara)", 10, 336, 306, 36
+    Ctl("chkClScara").WordWrap = True
+    Set btnClClose = MkBtn(frCl, "btnClClose", "Salveaza si inapoi >>", 10, 386, 306, 24)
+    ColHead frCl, "hC", 28, 332, "Coloana", 330
+    ColHead frCl, "hC", 28, 664, "Grup (cuplare)", 150
+    Set lstCl = frCl.Controls.Add("Forms.ListBox.1", "lstCl", True)
+    lstCl.Left = 330
+    lstCl.Top = 42
+    lstCl.Width = 496
+    lstCl.Height = 340
+    lstCl.ColumnCount = 2
+    lstCl.ColumnWidths = "340;150"
+    lstCl.ListStyle = 1
+    lstCl.MultiSelect = 1
+    reg.Add lstCl, "lstCl"
+    frCl.Visible = False
+End Sub
+
+Private Sub btnFaCl_Click()
+    Do_btnFaCl_Click
+End Sub
+
+Private Sub btnClSetG_Click()
+    Do_btnClSetG_Click
+End Sub
+
+Private Sub btnClClrG_Click()
+    Do_btnClClrG_Click
+End Sub
+
+Private Sub btnClAll_Click()
+    Do_btnClAll_Click
+End Sub
+
+Private Sub btnClNone_Click()
+    Do_btnClNone_Click
+End Sub
+
+Private Sub btnClClose_Click()
+    Do_btnClClose_Click
+End Sub
+
+Private Sub txtInCauta_Change()
+    Do_txtInCauta_Change
+End Sub
+
+Private Sub btnInCaNxt_Click()
+    Do_btnInCaNxt_Click
+End Sub
+
+Private Sub lstInAp_Click()
+    Do_lstInAp_Click
+End Sub
+
+
+
+Private Sub btnInRap_Click()
+    Do_btnInRap_Click
+End Sub
+
+Private Sub BuildTabs()
+    Dim i As Long, c As Object, nmz As Variant, sb As Variant
+    nmz = Array("1. Asociatie", "2. Structura", "3. Proprietari", "4. Contabilitate", "6. Personal", "7. Documente", "5. Avizier")
+    For i = 0 To 6
+        ' pozitia pe ecran urmeaza numerotarea (5. Avizier inainte de 6. Personal), ca in ApplyTabs
+        Set c = MkBtn(Me, "btnTab" & CStr(i + 1), CStr(nmz(i)), 6 + CLng(Choose(i + 1, 0, 1, 2, 3, 5, 6, 4)) * 94, 3, 92, 31)
+        c.Font.Bold = True
+        c.WordWrap = True
+        Select Case i
+            Case 0: Set btnTab1 = c
+            Case 1: Set btnTab2 = c
+            Case 2: Set btnTab3 = c
+            Case 3: Set btnTab4 = c
+            Case 4: Set btnTab5 = c
+            Case 5: Set btnTab6 = c
+            Case 6: Set btnTab7 = c
+        End Select
+    Next i
+    sb = Array("Facturi lunare", "Emite chitante / Incasari", "Dispozitii de Plata / Incasare", "Registre plati si incasari", "Documente si rapoarte", "Setari contabile", "Facturi / Bon fiscal", "Registru furnizor")
+    For i = 0 To 7
+        Set c = MkBtn(Me, "btnSub" & CStr(i + 1), CStr(sb(i)), 6 + SubPos(i + 1) * 138, 36, 136, 22)
+        c.Font.Bold = True
+        c.Visible = False
+        Select Case i
+            Case 0: Set btnSub1 = c
+            Case 1: Set btnSub2 = c
+            Case 2: Set btnSub3 = c
+            Case 3: Set btnSub4 = c
+            Case 4: Set btnSub5 = c
+            Case 5: Set btnSub6 = c
+            Case 6: Set btnSub7 = c
+            Case 7: Set btnSub8 = c
+        End Select
+    Next i
+    Set btnAvS1 = MkBtn(Me, "btnAvS1", "Facturi lunare", 6, 36, 130, 22)
+    Set btnAvS2 = MkBtn(Me, "btnAvS2", "Liste si documente lunare", 142, 36, 190, 22)
+    Set btnAvS3 = MkBtn(Me, "btnAvS3", "Majorari de fonduri", 338, 36, 160, 22)
+    btnAvS3.Font.Bold = True
+    btnAvS3.Visible = False
+    Set btnAvS4 = MkBtn(Me, "btnAvS4", "Citire index lunar", 504, 36, 160, 22)
+    btnAvS4.Font.Bold = True
+    btnAvS4.Visible = False
+    Set btnAvS5 = MkBtn(Me, "btnAvS5", "Trimitere email", 670, 36, 150, 22)
+    btnAvS5.Font.Bold = True
+    btnAvS5.Visible = False
+    btnAvS1.Font.Bold = True
+    btnAvS2.Font.Bold = True
+    btnAvS1.Visible = False
+    btnAvS2.Visible = False
+    avSub = 1
+End Sub
+
+Private Sub GoTab(ByVal i As Long)
+    If i <> 4 Then docTab = False
+    mp.Value = i
+    RefreshSteps
+End Sub
+
+Private Sub btnTab1_Click()
+    GoTab 0
+End Sub
+
+Private Sub btnTab2_Click()
+    GoTab 1
+End Sub
+
+Private Sub btnTab3_Click()
+    GoTab 2
+End Sub
+
+Private Sub btnTab4_Click()
+    If (mp.Value = 3 Or mp.Value = 4) And Not docTab Then Exit Sub
+    AcctNav 2
+End Sub
+
+Private Sub btnTab7_Click()
+    GoTab 6
+    AvGo avSub
+End Sub
+
+Private Sub btnTab6_Click()
+    If mp.Value = 4 And docTab Then Exit Sub
+    AcctNav 5, True
+End Sub
+
+Private Sub AcctNav(ByVal k As Long, Optional ByVal dt As Boolean = False)
+    docTab = dt
+    acSub = k
+    AcctHide
+    GoTab 4
+    Select Case k
+        Case 3: btnInDsp_Click
+        Case 4
+            If SelAsId() = 0 Then
+                InMsg "Selecteaza mai intai asociatia (alege asociatia din bara de sus).", False
+            Else
+                PageVis ncIn, False
+                frRr.Visible = True
+                frRr.ZOrder 0
+                btnInReg_Click
+            End If
+        Case 5: DocOpen
+        Case 6
+            If SelAsId() = 0 Then
+                InMsg "Selecteaza mai intai asociatia (alege asociatia din bara de sus).", False
+            Else
+                RefreshSt
+                PageVis ncIn, False
+                frCs.Visible = True
+                frCs.ZOrder 0
+            End If
+        Case 7
+            If SelAsId() = 0 Then
+                InMsg "Selecteaza mai intai asociatia (alege asociatia din bara de sus).", False
+            Else
+                FpShow
+            End If
+        Case 8
+            RefreshFz
+            PageVis ncIn, False
+            frFz.Visible = True
+            frFz.ZOrder 0
+    End Select
+    RefreshSteps
+End Sub
+
+Private Sub btnSub2_Click()
+    AcctNav 2
+End Sub
+
+Private Sub btnSub3_Click()
+    AcctNav 3
+End Sub
+
+Private Sub btnSub4_Click()
+    AcctNav 4
+End Sub
+
+Private Sub btnSub5_Click()
+    AcctNav 5
+End Sub
+
+Private Sub btnSub6_Click()
+    AcctNav 6
+End Sub
+
+Private Sub btnSub7_Click()
+    AcctNav 7
+End Sub
+
+Private Sub btnSub8_Click()
+    AcctNav 8
+End Sub
+
+
+Private Sub btnCsClose_Click()
+    AcctHide
+    acSub = 2
+    RefreshIn
+    RefreshSteps
+End Sub
+
+Private Sub RefreshSteps()
+    Dim st(0 To 3) As Boolean, aid As Long, n As Long, r As Long, nmd As Long, tot As Long, v As Variant
+    Dim nf As Long, nx As Long, i As Long, nmz As Variant, c As Object, fv As Variant, iv As Variant
+    If btnTab1 Is Nothing Then Exit Sub
+    If btnTab4 Is Nothing Then Exit Sub
+    On Error Resume Next
+    aid = SelAsId()
+    st(0) = (asN > 0)
+    If aid > 0 Then
+        n = LastRow(WsP())
+        If n >= 2 Then
+            v = BlkC(WsP(), n, 7)
+            For r = 2 To n
+                If VS(v, r, 1) = CStr(aid) Then
+                    tot = tot + 1
+                    If VS(v, r, 6) <> "" Then nmd = nmd + 1
+                End If
+            Next r
+        End If
+        st(1) = (NrSt(aid) > 0)
+        st(2) = (tot > 0 And nmd = tot)
+        nf = LoadBlk(DbWb.Worksheets(SH_FA), fv, 12)
+        For r = 2 To nf
+            If VS(fv, r, 2) = CStr(aid) Then st(3) = True
+        Next r
+        nf = LoadBlk(DbWb.Worksheets(SH_IN), iv, 9)
+        For r = 2 To nf
+            If VS(iv, r, 2) = CStr(aid) Then st(3) = True
+        Next r
+    End If
+    For i = 0 To 3
+        tabSt(i) = st(i)
+    Next i
+    nx = -1
+    For i = 0 To 3
+        If Not st(i) Then
+            nx = i
+            Exit For
+        End If
+    Next i
+    nmz = Array("1. Asociatie", "2. Structura", "3. Proprietari", "4. Contabilitate")
+    For i = 0 To 3
+        Set c = Ctl("btnTab" & CStr(i + 1))
+        If st(i) Then
+            c.Caption = CStr(nmz(i)) & vbLf & "(completat)"
+            c.BackColor = RGB(169, 208, 142)
+            c.ForeColor = RGB(0, 0, 0)
+        ElseIf i = nx Then
+            c.Caption = CStr(nmz(i)) & vbLf & "(urmatorul pas)"
+            c.BackColor = RGB(255, 192, 0)
+            c.ForeColor = RGB(0, 0, 0)
+        Else
+            c.Caption = CStr(nmz(i))
+            c.BackColor = RGB(217, 217, 217)
+            c.ForeColor = RGB(64, 64, 64)
+        End If
+        If mp.Value = i Or (i = 3 And mp.Value = 4 And Not docTab) Then
+            c.BackColor = RGB(31, 78, 121)
+            c.ForeColor = RGB(255, 255, 255)
+        End If
+    Next i
+    ApplyAsUi
+    For i = 1 To 8
+        Set c = Ctl("btnSub" & CStr(i))
+        c.Visible = (mp.Value = 3 Or mp.Value = 4) And Not docTab And i <> 5 And i <> 1
+        If mp.Value = 3 Then
+            acSub = 1
+        ElseIf acSub = 1 Then
+            acSub = 2
+        End If
+        If i = acSub Then
+            c.BackColor = RGB(31, 78, 121)
+            c.ForeColor = RGB(255, 255, 255)
+        Else
+            c.BackColor = RGB(221, 235, 247)
+            c.ForeColor = RGB(0, 0, 0)
+        End If
+    Next i
+    Ctl("btnAvS1").Visible = (mp.Value = 6)
+    Ctl("btnAvS2").Visible = (mp.Value = 6)
+    Ctl("btnAvS3").Visible = (mp.Value = 6)
+    Ctl("btnAvS4").Visible = (mp.Value = 6)
+    Ctl("btnAvS5").Visible = (mp.Value = 6)
+    For i = 1 To 5
+        Set c = Ctl("btnAvS" & CStr(i))
+        If i = avSub Then
+            c.BackColor = RGB(31, 78, 121)
+            c.ForeColor = RGB(255, 255, 255)
+        Else
+            c.BackColor = RGB(221, 235, 247)
+            c.ForeColor = RGB(0, 0, 0)
+        End If
+    Next i
+    Set c = Ctl("btnTab7")
+    If mp.Value = 6 Then
+        c.BackColor = RGB(31, 78, 121)
+        c.ForeColor = RGB(255, 255, 255)
+    Else
+        c.BackColor = RGB(217, 217, 217)
+        c.ForeColor = RGB(64, 64, 64)
+    End If
+    Set c = Ctl("btnTab6")
+    If mp.Value = 4 And docTab Then
+        c.BackColor = RGB(31, 78, 121)
+        c.ForeColor = RGB(255, 255, 255)
+    Else
+        c.BackColor = RGB(217, 217, 217)
+        c.ForeColor = RGB(64, 64, 64)
+    End If
+    PsRefresh
+    On Error GoTo 0
+End Sub
+
+Private Sub UserForm_Activate()
+    Dim h As LongPtr, st As Long
+    If wndSet Then Exit Sub
+    wndSet = True
+    On Error Resume Next
+    h = FindWindowA("ThunderDFrame", Me.Caption)
+    If h <> 0 Then
+        st = GetWindowLongA(h, -16)
+        st = st Or &H20000 Or &H10000 Or &H40000
+        SetWindowLongA h, -16, st
+        DrawMenuBar h
+    End If
+    rsW0 = Me.InsideWidth
+    rsH0 = Me.InsideHeight
+    rsDW = Me.Width - Me.InsideWidth
+    rsDH = Me.Height - Me.InsideHeight
+    Dim cc As Object
+    cxN = 0
+    For Each cc In Me.Controls
+        If cc.Parent.Name = Me.Name And cxN < 120 Then
+            cxN = cxN + 1
+            cxNm(cxN) = cc.Name
+            cxL(cxN) = cc.Left
+        End If
+    Next cc
+    If h <> 0 Then ShowWindow h, 3
+    On Error GoTo 0
+End Sub
+
+Private Sub UserForm_Resize()
+    Dim z As Double, zw As Double, zh As Double
+    If inRs Or Not wndSet Then Exit Sub
+    If rsW0 <= 0 Or rsH0 <= 0 Then Exit Sub
+    If Me.Width < 300 Or Me.Height < 200 Then Exit Sub
+    inRs = True
+    On Error Resume Next
+    zw = (Me.Width - rsDW) / rsW0
+    zh = (Me.Height - rsDH) / rsH0
+    z = zw
+    If zh < z Then z = zh
+    If z < 0.5 Then z = 0.5
+    If z > 4 Then z = 4
+    Me.Zoom = CLng(z * 100)
+    Dim dx As Single, k As Long
+    dx = ((Me.Width - rsDW) / z - rsW0) / 2
+    If dx < 0 Then dx = 0
+    For k = 1 To cxN
+        Me.Controls(cxNm(k)).Left = cxL(k) + dx
+    Next k
+    On Error GoTo 0
+    inRs = False
+End Sub
+
+Private Sub btnInchide_Click()
+    Do_btnInchide_Click
+End Sub
+
+
+' ---------------- Tab 5: chitante ----------------
+
+Private Sub BuildIn(ByVal pg As Object)
+    Dim c As Object
+    Set c = MkLbl(pg, "lblInAs", "", 6, 4, 440, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    MkLbl pg, "lbInCa", "Cauta ap. / nume:", 452, 6, 104, 12
+    Set txtInCauta = MkTxt(pg, "txtInCauta", 556, 2, 170, 18)
+    Set btnInCaNxt = MkBtn(pg, "btnInCaNxt", "Urmatorul", 732, 1, 96, 20)
+    Set c = MkLbl(pg, "lblInAp", "Alege un apartament din lista", 6, 24, 296, 16)
+    c.Font.Bold = True
+    Set c = MkLbl(pg, "lblInSold", "", 6, 42, 296, 28)
+    c.Font.Bold = True
+    c.ForeColor = RGB(160, 0, 0)
+    MkLbl pg, "lbIn1", "Data chitantei (zz.ll.aaaa)", 6, 74, 146, 12
+    MkTxt pg, "txtInData", 6, 87, 146, 18
+    MkLbl pg, "lbIn4", "Modalitate", 156, 74, 146, 12
+    Set c = MkCbo(pg, "cboInMod", 156, 87, 146, 18, False)
+    c.AddItem "Numerar"
+    c.AddItem "Banca (OP)"
+    c.AddItem "Card"
+    c.ListIndex = 0
+    Set c = MkLbl(pg, "lbInHint", "Alege data si modalitatea, apoi apasa Incaseaza: apar datoriile apartamentului din listele de plata (luni de intretinere, penalizari, majorari de fonduri) si bifezi ce achita proprietarul. Ce depaseste datoria se inregistreaza pe chitanta ca Avans cote intretinere.", 6, 112, 296, 72)
+    c.WordWrap = True
+    c.ForeColor = RGB(0, 0, 160)
+    MkLbl pg, "lbIn7", "Observatii", 6, 188, 296, 12
+    MkTxt pg, "txtInObs", 6, 201, 296, 18
+    Set c = MkLbl(pg, "lblInMsg", "", 6, 224, 296, 40)
+    c.ForeColor = RGB(160, 0, 0)
+    Set btnInAdd = MkBtn(pg, "btnInAdd", "Incaseaza >>", 6, 268, 146, 24)
+    Set btnInTip = MkBtn(pg, "btnInTip", "Tipareste chitanta sel. >>", 156, 268, 146, 24)
+    Set btnInDel = MkBtn(pg, "btnInDel", "Anuleaza chitanta sel.", 6, 296, 296, 24)
+    Set c = MkLbl(pg, "lblInNote", "", 306, 386, 522, 30)
+    c.ForeColor = RGB(89, 89, 89)
+    c.Font.Size = 8
+    ColHead pg, "hI", 24, 306, "Bloc", 36
+    ColHead pg, "hI", 24, 346, "Sc.", 34
+    ColHead pg, "hI", 24, 384, "Ap.", 34
+    ColHead pg, "hI", 24, 422, "Proprietar", 170
+    ColHead pg, "hI", 24, 616, "Restanta", 66
+    ColHead pg, "hI", 24, 692, "Penalizari", 66
+    ColHead pg, "hI", 24, 762, "Total", 60
+    Set lstInAp = pg.Controls.Add("Forms.ListBox.1", "lstInAp", True)
+    lstInAp.Left = 306
+    lstInAp.Top = 38
+    lstInAp.Width = 522
+    lstInAp.Height = 200
+    lstInAp.ColumnCount = 7
+    lstInAp.ColumnWidths = "40;38;38;190;70;70;70"
+    reg.Add lstInAp, "lstInAp"
+    MkLbl pg, "lbInL2", "Chitantele apartamentului selectat", 306, 244, 400, 12
+    ColHead pg, "hJ", 258, 306, "Nr. chitanta", 84
+    ColHead pg, "hJ", 258, 392, "Data", 64
+    ColHead pg, "hJ", 258, 458, "Total", 56
+    ColHead pg, "hJ", 258, 516, "Intret.", 52
+    ColHead pg, "hJ", 258, 570, "F.rul.", 50
+    ColHead pg, "hJ", 258, 624, "F.rep.", 50
+    ColHead pg, "hJ", 258, 678, "Penal.", 50
+    ColHead pg, "hJ", 258, 732, "Mod / stare", 90
+    Set lstInPl = pg.Controls.Add("Forms.ListBox.1", "lstInPl", True)
+    lstInPl.Left = 306
+    lstInPl.Top = 272
+    lstInPl.Width = 522
+    lstInPl.Height = 108
+    lstInPl.ColumnCount = 8
+    lstInPl.ColumnWidths = "86;66;56;52;50;50;50;90"
+    reg.Add lstInPl, "lstInPl"
+    SnapNames pg, ncIn
+    Set frCs = FrameOver(pg, "frCs")
+    Set c = MkLbl(frCs, "lblCsTitle", "Setari contabile ale asociatiei (conturi, bani in casa, scadenta si penalitati)", 10, 6, 800, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    Set btnCsClose = MkBtn(frCs, "btnCsClose", "<< Inapoi la incasari", 240, 392, 150, 20)
+    Set c = MkLbl(frCs, "lblCsMsg", "", 400, 392, 420, 20)
+    c.ForeColor = RGB(160, 0, 0)
+    frCs.Visible = False
+    BuildDp pg
+    BuildDc pg
+    BuildRg pg
+    BuildFp pg
+    BuildCh pg
+End Sub
+
+Private Sub BuildCh(ByVal pg As Object)
+    Dim c As Object
+    Set frCh = FrameOver(pg, "frCh")
+    Set c = MkLbl(frCh, "lblChTitle", "", 10, 6, 810, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    Set c = MkLbl(frCh, "lblChInfo", "", 10, 24, 810, 26)
+    c.WordWrap = True
+    c.ForeColor = RGB(0, 0, 160)
+    MkLbl frCh, "lbChH1", "Datorie conform listelor de plata (cea mai veche prima)", 32, 52, 400, 12
+    MkLbl frCh, "lbChH2", "Tip", 452, 52, 110, 12
+    MkLbl frCh, "lbChH3", "Datorat (lei)", 572, 52, 100, 12
+    MkLbl frCh, "lbChH4", "De incasat (lei)", 682, 52, 120, 12
+    Set lstChDat = frCh.Controls.Add("Forms.ListBox.1", "lstChDat", True)
+    lstChDat.Left = 10
+    lstChDat.Top = 66
+    lstChDat.Width = 810
+    lstChDat.Height = 196
+    lstChDat.ColumnCount = 4
+    lstChDat.ColumnWidths = "420;120;110;110"
+    lstChDat.MultiSelect = 1
+    lstChDat.ListStyle = 1
+    reg.Add lstChDat, "lstChDat"
+    MkLbl frCh, "lbCh1", "Suma pentru randul selectat (lei)", 10, 270, 220, 12
+    Set txtChSuma = MkTxt(frCh, "txtChSuma", 10, 283, 120, 18)
+    MkLbl frCh, "lbCh2", "Suma primita de la proprietar (lei) - optional", 240, 270, 300, 12
+    Set txtChPrim = MkTxt(frCh, "txtChPrim", 240, 283, 120, 18)
+    Set c = MkLbl(frCh, "lbCh3", "Daca suma primita depaseste datoriile bifate, diferenta se inregistreaza pe chitanta ca Avans cote intretinere.", 370, 270, 450, 32)
+    c.WordWrap = True
+    c.ForeColor = RGB(89, 89, 89)
+    Set c = MkLbl(frCh, "lblChSum", "", 10, 312, 810, 28)
+    c.Font.Bold = True
+    c.WordWrap = True
+    Set c = MkLbl(frCh, "lblChMsg", "", 10, 344, 810, 34)
+    c.WordWrap = True
+    Set btnChOk = MkBtn(frCh, "btnChOk", "Emite chitanta >>", 10, 384, 170, 26)
+    Set btnChBack = MkBtn(frCh, "btnChBack", "<< Inapoi la incasari", 186, 384, 170, 26)
+    Set btnChAll = MkBtn(frCh, "btnChAll", "Bifeaza toate datoriile", 362, 384, 160, 26)
+    Set btnChNone = MkBtn(frCh, "btnChNone", "Debifeaza tot", 528, 384, 120, 26)
+    frCh.Visible = False
+End Sub
+
+Private Sub lstChDat_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
+    Do_lstChDat_MouseUp Button, Shift, X, Y
+End Sub
+
+Private Sub lstChDat_KeyUp(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
+    Do_lstChDat_KeyUp KeyCode, Shift
+End Sub
+
+Private Sub txtChSuma_Change()
+    Do_txtChSuma_Change
+End Sub
+
+Private Sub txtChPrim_Change()
+    Do_txtChPrim_Change
+End Sub
+
+Private Sub btnChAll_Click()
+    Do_btnChAll_Click
+End Sub
+
+Private Sub btnChNone_Click()
+    Do_btnChNone_Click
+End Sub
+
+Private Sub btnChBack_Click()
+    Do_btnChBack_Click
+End Sub
+
+Private Sub btnInAdd_Click()
+    Do_btnInAdd_Click
+End Sub
+
+Private Sub btnChOk_Click()
+    Dim aid As Long, dt As Date, aI As Double, aR As Double, aP As Double, aZ As Double, av As Double, det As String, er As String, tot As Double
+    Dim ws As Worksheet, wi As Worksheet, rr As Long, keep As Long, an As Long, nr As Long, nrc As String, pl As String
+    Dim mo As String, k As Long, tp As Variant, am As Variant, sm As Double
+    aid = SelAsId()
+    If aid = 0 Or inCur < 0 Or inCur >= inN Then
+        ChMsg "Selecteaza asociatia si apartamentul.", False
+        Exit Sub
+    End If
+    If Gt("txtInData") = "" Then
+        dt = Date
+    ElseIf Not ParseDt(Gt("txtInData"), dt) Then
+        ChMsg "Data chitantei: foloseste formatul zz.ll.aaaa (se schimba pe ecranul Incasari).", False
+        Exit Sub
+    End If
+    If Not ChCompute(aI, aR, aP, aZ, av, det, er) Then
+        ChMsg er, False
+        Exit Sub
+    End If
+    tot = Round(aI + aR + aP + aZ, 2)
+    If tot <= 0 Then
+        ChMsg "Bifeaza cel putin o datorie (sau completeaza suma primita).", False
+        Exit Sub
+    End If
+    mo = Ctl("cboInMod").Text
+    an = Year(dt)
+    nr = NextNo(SH_CH, aid, 5, 4, an, 0, "")
+    nrc = "CH " & CStr(nr) & "/" & CStr(an)
+    pl = Trim$(Ctl("lstInAp").List(inCur, 3))
+    Set ws = DbWb.Worksheets(SH_CH)
+    rr = LastRow(ws) + 1
+    ws.Cells(rr, 1).Value = NewId(ws)
+    ws.Cells(rr, 2).Value = aid
+    ws.Cells(rr, 3).Value = "CH"
+    ws.Cells(rr, 4).Value = nr
+    ws.Cells(rr, 5).Value = an
+    ws.Cells(rr, 6).Value = dt
+    ws.Cells(rr, 6).NumberFormat = "dd.mm.yyyy"
+    ws.Cells(rr, 7).NumberFormat = "@"
+    ws.Cells(rr, 7).Value = inK(inCur)
+    ws.Cells(rr, 8).Value = pl
+    ws.Cells(rr, 9).Value = tot
+    ws.Cells(rr, 10).Value = SumaLitere(tot)
+    ws.Cells(rr, 11).Value = aI
+    ws.Cells(rr, 12).Value = aR
+    ws.Cells(rr, 13).Value = aP
+    ws.Cells(rr, 14).Value = aZ
+    ws.Cells(rr, 15).Value = mo
+    ws.Cells(rr, 17).Value = Gt("txtInObs")
+    ws.Cells(rr, 18).Value = nrc
+    ws.Cells(rr, 19).Value = det
+    ws.Range(ws.Cells(rr, 9), ws.Cells(rr, 9)).NumberFormat = "0.00"
+    ws.Range(ws.Cells(rr, 11), ws.Cells(rr, 14)).NumberFormat = "0.00"
+    Set wi = DbWb.Worksheets(SH_IN)
+    tp = Array("Intretinere", "Fond rulment", "Fond reparatii", "Penalizari")
+    am = Array(aI, aR, aP, aZ)
+    For k = 0 To 3
+        sm = CDbl(am(k))
+        If sm > 0 Then
+            rr = LastRow(wi) + 1
+            wi.Cells(rr, 1).Value = NewId(wi)
+            wi.Cells(rr, 2).Value = aid
+            wi.Cells(rr, 3).NumberFormat = "@"
+            wi.Cells(rr, 3).Value = inK(inCur)
+            wi.Cells(rr, 4).Value = dt
+            wi.Cells(rr, 4).NumberFormat = "dd.mm.yyyy"
+            wi.Cells(rr, 5).Value = sm
+            wi.Cells(rr, 5).NumberFormat = "0.00"
+            wi.Cells(rr, 6).Value = CStr(tp(k))
+            wi.Cells(rr, 7).Value = nrc
+            wi.Cells(rr, 8).Value = mo
+            wi.Cells(rr, 9).Value = Gt("txtInObs")
+        End If
+    Next k
+    SetT "txtInObs", ""
+    keep = inCur
+    frCh.Visible = False
+    PageVis ncIn, True
+    inCur = keep
+    RefreshIn
+    AutoReg
+    InMsg "Chitanta " & nrc & " (" & Format$(tot, "0.00") & " lei) a fost emisa si inregistrata in registre." & IIf(av > 0.005, " Avans cote intretinere: " & Format$(av, "0.00") & " lei.", ""), True
+    RefreshSteps
+End Sub
+
+Private Sub btnInDel_Click()
+    Do_btnInDel_Click
+End Sub
+
+Private Sub btnInTip_Click()
+    Do_btnInTip_Click
+End Sub
+
+' ---------------- Dispozitii ----------------
+
+Private Sub BuildDp(ByVal pg As Object)
+    Dim c As Object
+    Set frDp = FrameOver(pg, "frDp")
+    Set c = MkLbl(frDp, "lblDpTitle", "Dispozitii de plata si de incasare", 10, 6, 800, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    MkLbl frDp, "lbDp1", "Tip dispozitie", 10, 30, 100, 12
+    Set cboDpTip = MkCbo(frDp, "cboDpTip", 10, 43, 100, 18, False)
+    cboDpTip.AddItem "Plata"
+    cboDpTip.AddItem "Incasare"
+    cboDpTip.AddItem "Depunere in banca"
+    cboDpTip.AddItem "Ridicare din banca"
+    cboDpTip.ListIndex = 0
+    MkLbl frDp, "lbDp2", "Data (zz.ll.aaaa)", 114, 30, 100, 12
+    MkTxt frDp, "txtDpData", 114, 43, 100, 18
+    MkLbl frDp, "lbDp6", "Modalitate", 218, 30, 98, 12
+    Set c = MkCbo(frDp, "cboDpMod", 218, 43, 98, 18, False)
+    c.AddItem "Numerar"
+    c.AddItem "Banca (OP)"
+    c.ListIndex = 0
+    MkLbl frDp, "lbDpP", "Proprietar din lista (sau lasa gol: alta persoana / firma)", 10, 68, 306, 12
+    Set cboDpPers = MkCbo(frDp, "cboDpPers", 10, 81, 306, 18, False)
+    MkLbl frDp, "lbDp3", "Nume si prenume / denumire (beneficiar sau platitor)", 10, 106, 306, 12
+    MkTxt frDp, "txtDpBen", 10, 119, 306, 18
+    MkLbl frDp, "lbDp4", "CNP / CUI", 10, 144, 100, 12
+    MkTxt frDp, "txtDpCui", 10, 157, 100, 18
+    MkLbl frDp, "lbDpA", "Act identitate (seria, nr.)", 114, 144, 100, 12
+    MkTxt frDp, "txtDpAct", 114, 157, 100, 18
+    MkLbl frDp, "lbDp5", "Suma (lei)", 218, 144, 98, 12
+    MkTxt frDp, "txtDpSuma", 218, 157, 98, 18
+    MkLbl frDp, "lbDpC", "Functia / calitatea", 10, 182, 306, 12
+    Set cboDpCal = MkCbo(frDp, "cboDpCal", 10, 195, 306, 18, True)
+    cboDpCal.AddItem "Proprietar"
+    cboDpCal.AddItem "Furnizor"
+    cboDpCal.AddItem "Persoana fizica"
+    cboDpCal.AddItem "Persoana juridica"
+    cboDpCal.AddItem "Colaborator / prestator"
+    MkLbl frDp, "lbDp7", "Factura de achitat (doar la plata)", 10, 220, 306, 12
+    Set cboDpFa = MkCbo(frDp, "cboDpFa", 10, 233, 306, 18, False)
+    MkLbl frDp, "lbDp8", "Din fond (optional)", 10, 258, 150, 12
+    Set cboDpFond = MkCbo(frDp, "cboDpFond", 10, 271, 150, 18, False)
+    cboDpFond.AddItem "(fara fond)"
+    cboDpFond.AddItem "Fond rulment"
+    cboDpFond.AddItem "Fond reparatii"
+    cboDpFond.AddItem "Fond penalizari"
+    cboDpFond.AddItem "Sume speciale"
+    cboDpFond.ListIndex = 0
+    MkLbl frDp, "lbDp9", "Destinatie (fond penalizari)", 166, 258, 150, 12
+    Set c = MkCbo(frDp, "cboDpDest", 166, 271, 150, 18, False)
+    c.AddItem "(alege)"
+    c.AddItem "Penalitati impuse de terti"
+    c.AddItem "Reparatii proprietate comuna"
+    c.AddItem "Reabilitare termica"
+    c.AddItem "Consolidare"
+    c.ListIndex = 0
+    MkLbl frDp, "lbDp10", "Scopul platii / incasarii", 10, 296, 306, 12
+    MkTxt frDp, "txtDpExp", 10, 309, 306, 18
+    Set c = MkLbl(frDp, "lblDpMsg", "", 10, 330, 306, 26)
+    c.ForeColor = RGB(160, 0, 0)
+    c.Font.Size = 8
+    Set btnDpAdd = MkBtn(frDp, "btnDpAdd", "Emite dispozitia", 10, 358, 150, 22)
+    Set btnDpAn = MkBtn(frDp, "btnDpAn", "Anuleaza selectata", 166, 358, 150, 22)
+    Set btnDpTip = MkBtn(frDp, "btnDpTip", "Tipareste (formular 14-4-4) >>", 10, 384, 150, 22)
+    Set btnDpClose = MkBtn(frDp, "btnDpClose", "<< Inapoi la incasari", 166, 384, 150, 22)
+    MkLbl frDp, "lbFmt2", "Format tiparire:", 330, 392, 84, 12
+    Set cboFmt2 = MkCbo(frDp, "cboFmt2", 416, 388, 190, 18, False)
+    FmtItems cboFmt2
+    MkTxt frDp, "txtFmtMm2", 612, 388, 80, 18
+    ColHead frDp, "hD", 28, 332, "Nr.", 86
+    ColHead frDp, "hD", 28, 420, "Data", 62
+    ColHead frDp, "hD", 28, 484, "Tip", 48
+    ColHead frDp, "hD", 28, 534, "Beneficiar / platitor", 150
+    ColHead frDp, "hD", 28, 686, "Suma", 60
+    ColHead frDp, "hD", 28, 750, "Stare", 60
+    Set lstDp = frDp.Controls.Add("Forms.ListBox.1", "lstDp", True)
+    lstDp.Left = 330
+    lstDp.Top = 42
+    lstDp.Width = 496
+    lstDp.Height = 340
+    lstDp.ColumnCount = 6
+    lstDp.ColumnWidths = "88;64;50;152;62;60"
+    reg.Add lstDp, "lstDp"
+    frDp.Visible = False
+End Sub
+
+Private Sub cboDpPers_Change()
+    Do_cboDpPers_Change
+End Sub
+
+Private Sub btnInDsp_Click()
+    Do_btnInDsp_Click
+End Sub
+
+Private Sub btnDpClose_Click()
+    Do_btnDpClose_Click
+End Sub
+
+Private Sub cboDpTip_Change()
+    Do_cboDpTip_Change
+End Sub
+
+Private Sub cboDpFa_Change()
+    Do_cboDpFa_Change
+End Sub
+
+Private Sub btnDpAdd_Click()
+    Do_btnDpAdd_Click
+End Sub
+
+Private Sub btnDpAn_Click()
+    Do_btnDpAn_Click
+End Sub
+
+Private Sub btnDpTip_Click()
+    Do_btnDpTip_Click
+End Sub
+
+Private Sub btnRrGo_Click()
+    Do_btnRrGo_Click
+End Sub
+
+Private Sub BuildRr(ByVal pg As Object)
+    Dim c As Object
+    Set frRr = FrameOver(pg, "frRr")
+    Set c = MkLbl(frRr, "lblRrTitle", "Registre de plati si incasari", 10, 6, 800, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    Set c = MkLbl(frRr, "lbRr1", "Registrele se genereaza din chitante, dispozitii si facturi: CASA, BANCA, FOND_RULMENT, FOND_REPARATII, FOND_PENALIZARI (cu situatia fondurilor si avertizari pentru sold negativ), plus registrul-jurnal. Se actualizeaza la fiecare intrare in acest ecran sau cu butonul de mai jos; foile se gasesc in fisierul asociatiei.", 10, 30, 810, 44)
+    c.WordWrap = True
+    c.ForeColor = RGB(0, 0, 160)
+    Set btnRrGo = MkBtn(frRr, "btnRrGo", "Actualizeaza registrele >>", 10, 84, 240, 26)
+    btnRrGo.Font.Bold = True
+    Set c = MkLbl(frRr, "lblRrMsg", "", 10, 122, 816, 80)
+    c.WordWrap = True
+    frRr.Visible = False
+End Sub
+
+Private Sub btnInReg_Click()
+    Do_btnInReg_Click
+End Sub
+
+' ---------------- Lista de plata anonima (avizier) ----------------
+
+' ---------------- Panou documente (tab 5) ----------------
+
+Private Sub BuildDc(ByVal pg As Object)
+    Dim c As Object
+    Set frDc = FrameOver(pg, "frDc")
+    Set c = MkLbl(frDc, "lblDcTitle", "Documente si rapoarte", 10, 6, 800, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    Set c = MkLbl(frDc, "lblDcAp", "", 10, 28, 600, 14)
+    c.Font.Bold = True
+    MkLbl frDc, "lbDc1", "Termen de plata in notificare (zile)", 10, 52, 220, 12
+    MkTxt frDc, "txtDcZile", 10, 65, 100, 18
+    SetT "txtDcZile", "10"
+    Set btnDcFisa = MkBtn(frDc, "btnDcFisa", "Fisa apartamentului selectat >>", 10, 96, 300, 28)
+    Set btnDcNot = MkBtn(frDc, "btnDcNot", "Notificare de restanta - apartamentul selectat >>", 10, 130, 300, 28)
+    Set btnDcNotAll = MkBtn(frDc, "btnDcNotAll", "Notificari - toti restantierii (o pagina / ap.) >>", 10, 164, 300, 28)
+    Set btnDcSold = MkBtn(frDc, "btnDcSold", "Situatia soldurilor activ / pasiv (14-6-30/D) >>", 10, 198, 300, 28)
+    Set btnDcRap = MkBtn(frDc, "btnDcRap", "Lista restantierilor >>", 10, 232, 300, 28)
+    Set btnDcCen = MkBtn(frDc, "btnDcCen", "Centralizator restante - o pagina / apartament >>", 10, 266, 300, 28)
+    Set btnDcReg = MkBtn(frDc, "btnDcReg", "Registre plati si incasari / fonduri >>", 10, 300, 300, 28)
+    Set btnDcClose = MkBtn(frDc, "btnDcClose", "<< Inapoi la Contabilitate", 10, 344, 300, 28)
+    Set c = MkLbl(frDc, "lbDc2", "Activ-Pasiv la sfarsitul unei luni (cu salarii)", 330, 226, 400, 12)
+    c.Font.Bold = True
+    MkCbo frDc, "cboDcLuna", 330, 240, 110, 18, False
+    Set c = MkLbl(frDc, "lbDc3", "Se genereaza si automat la 'Repartizeaza luna' (daca deschiderea e validata).", 330, 264, 230, 24)
+    c.WordWrap = True
+    c.ForeColor = RGB(89, 89, 89)
+    Set btnDcAp = MkBtn(frDc, "btnDcAp", "Activ-Pasiv la sfarsit de luna >>", 330, 282, 300, 28)
+    Set btnDcJur = MkBtn(frDc, "btnDcJur", "Registru-jurnal 14-1-1/A >>", 330, 96, 230, 28)
+    Set btnDcCrea = MkBtn(frDc, "btnDcCrea", "Recuperare creante / excedente (art. 74, 78, 80) >>", 330, 130, 230, 28)
+    Set btnDcAdev = MkBtn(frDc, "btnDcAdev", "Adeverinta lipsa datorii - ap. selectat (art. 33) >>", 330, 164, 230, 28)
+    Set btnDcSem = MkBtn(frDc, "btnDcSem", "Raport semestrial venituri / cheltuieli >>", 570, 96, 240, 28)
+    Set btnDcTer = MkBtn(frDc, "btnDcTer", "Termene legale si alerte >>", 570, 130, 240, 28)
+    Set btnDcBug = MkBtn(frDc, "btnDcBug", "Buget anual si executie >>", 570, 164, 240, 28)
+    Set btnDcExc = MkBtn(frDc, "btnDcExc", "Excedent / deficit (art. 74) >>", 330, 198, 230, 28)
+    Set btnDcInv = MkBtn(frDc, "btnDcInv", "Registru-inventar 14-1-2 >>", 570, 330, 240, 28)
+    Set btnDcPen = MkBtn(frDc, "btnDcPen", "Penalizari - explicatie pe apartament >>", 570, 250, 240, 28)
+    Set btnDcCond = MkBtn(frDc, "btnDcCond", "Conducere, mandate, procese-verbale si corespondenta >>", 570, 198, 240, 40)
+    btnDcCond.WordWrap = True
+    Set btnDcPred = MkBtn(frDc, "btnDcPred", "Proces-verbal predare-primire (art. 69) >>", 570, 364, 240, 28)
+    Set c = MkLbl(frDc, "lblDcNote", "", 330, 330, 230, 60)
+    c.Font.Size = 9
+    c.ForeColor = RGB(89, 89, 89)
+    c.Caption = "Fisa, notificarea si adeverinta se fac pentru apartamentul ales in Contabilitate > Incasari. Fiecare buton deschide previzualizarea; de acolo tiparesti."
+    MkLbl frDc, "lblDcMsg", "", 10, 400, 810, 40
+    frDc.Visible = False
+End Sub
+
+Private Sub btnInDoc_Click()
+    AcctNav 5, True
+End Sub
+
+Private Sub btnDcClose_Click()
+    If docTab Then
+        AcctNav 2
+        Exit Sub
+    End If
+    DcBack
+End Sub
+
+Private Sub btnDcFisa_Click()
+    Do_btnDcFisa_Click
+End Sub
+
+Private Sub btnDcNot_Click()
+    Do_btnDcNot_Click
+End Sub
+
+Private Sub btnDcNotAll_Click()
+    Do_btnDcNotAll_Click
+End Sub
+
+Private Sub btnDcJur_Click()
+    Do_btnDcJur_Click
+End Sub
+
+Private Sub btnDcCrea_Click()
+    Do_btnDcCrea_Click
+End Sub
+
+Private Sub btnDcAdev_Click()
+    Do_btnDcAdev_Click
+End Sub
+
+Private Sub btnDcSem_Click()
+    Do_btnDcSem_Click
+End Sub
+
+Private Sub btnDcTer_Click()
+    Do_btnDcTer_Click
+End Sub
+
+Private Sub btnDcBug_Click()
+    Do_btnDcBug_Click
+End Sub
+
+Private Sub btnDcInv_Click()
+    Do_btnDcInv_Click
+End Sub
+
+Private Sub btnDcPred_Click()
+    Do_btnDcPred_Click
+End Sub
+
+Private Sub btnDcExc_Click()
+    Do_btnDcExc_Click
+End Sub
+
+Private Sub btnDcSold_Click()
+    Do_btnDcSold_Click
+End Sub
+
+Private Sub btnDcAp_Click()
+    Do_btnDcAp_Click
+End Sub
+
+Private Sub btnOpChk_Click()
+    Do_btnOpChk_Click
+End Sub
+
+Private Sub btnOpLock_Click()
+    Do_btnOpLock_Click
+End Sub
+
+Private Sub btnDcRap_Click()
+    Do_btnDcRap_Click
+End Sub
+
+Private Sub btnDcCen_Click()
+    Do_btnDcCen_Click
+End Sub
+
+Private Sub btnDcPen_Click()
+    Do_btnDcPen_Click
+End Sub
+
+Private Sub btnDcReg_Click()
+    Do_btnDcReg_Click
+End Sub
+
+Private Sub btnRcAdd_Click()
+    Do_btnRcAdd_Click
+End Sub
+
+Private Sub btnRcDel_Click()
+    Do_btnRcDel_Click
+End Sub
+
+Private Sub cboFmt_Change()
+    Do_cboFmt_Change
+End Sub
+
+Private Sub cboFmt2_Change()
+    Do_cboFmt2_Change
+End Sub
+
+' ---------------- interfata ----------------
+
+Private Sub BuildPers(ByVal pg As Object)
+    Dim i As Long, c As Object, sb As Variant
+    sb = Array("Angajati", "Functii / fise post", "Pontaj", "Stat de plata", "Contracte", "Adeverinte")
+    For i = 0 To 5
+        Set c = MkBtn(Me, "btnPs" & CStr(i + 1), CStr(sb(i)), 6 + i * 138, 36, 136, 22)
+        c.Font.Bold = True
+        c.Visible = False
+        Select Case i
+            Case 0: Set btnPs1 = c
+            Case 1: Set btnPs2 = c
+            Case 2: Set btnPs3 = c
+            Case 3: Set btnPs4 = c
+            Case 4: Set btnPs5 = c
+            Case 5: Set btnPs6 = c
+        End Select
+    Next i
+    BuildPe pg
+    BuildPf pg
+    BuildPo pg
+    BuildPs pg
+    BuildPc pg
+    BuildPa pg
+    Ctl("frPe").Visible = True
+End Sub
+
+Private Sub BuildPe(ByVal pg As Object)
+    Dim f As Object, c As Object
+    Set f = FrameOver(pg, "frPe")
+    PTitle f, "lblPeTitle", "Angajati"
+    PFld f, "txtPeNume", "Nume", 10, 26, 148
+    PFld f, "txtPePren", "Prenume", 162, 26, 148
+    PFld f, "txtPeCnp", "CNP", 10, 59, 148
+    PFld f, "txtPeTel", "Telefon", 162, 59, 148
+    PFld f, "txtPeAdr", "Domiciliul", 10, 92, 300
+    PFld f, "txtPeAct", "Act identitate (ex.: CI seria XX nr. 123456, eliberata de ...)", 10, 125, 300
+    PFld f, "txtPeIban", "IBAN (pentru plata salariului)", 10, 158, 300
+    MkLbl f, "lbPeFn", "Functia (se defineste in sectiunea Functii)", 10, 191, 300, 12
+    Set c = MkCbo(f, "cboPeFn", 10, 203, 300, 18, False)
+    PFld f, "txtPeDa", "Data angajarii", 10, 224, 96
+    PFld f, "txtPeSal", "Salar baza brut (lei)", 110, 224, 92
+    MkLbl f, "lbPeNorma", "Norma (h/zi)", 206, 224, 50, 12
+    Set c = MkCbo(f, "cboPeNorma", 206, 236, 50, 18, False)
+    c.AddItem "8"
+    c.AddItem "6"
+    c.AddItem "4"
+    c.AddItem "2"
+    MkLbl f, "lbPePi", "Pers. int.", 260, 224, 50, 12
+    Set c = MkCbo(f, "cboPePi", 260, 236, 50, 18, False)
+    c.AddItem "0"
+    c.AddItem "1"
+    c.AddItem "2"
+    c.AddItem "3"
+    c.AddItem "4+"
+    MkChk f, "chkPeFb", "Functie de baza (deducere personala / scutire salariu minim)", 10, 260, 300, 16
+    MkLbl f, "lbPeSt", "Stare", 10, 280, 96, 12
+    Set c = MkCbo(f, "cboPeSt", 10, 292, 96, 18, False)
+    c.AddItem "Activ"
+    c.AddItem "Incetat"
+    PFld f, "txtPeDi", "Data incetarii", 110, 280, 96
+    PFld f, "txtPeObs", "Observatii", 10, 316, 300
+    Set c = MkLbl(f, "lblPeMsg", "", 10, 350, 300, 26)
+    c.WordWrap = True
+    Set btnPeAdd = MkBtn(f, "btnPeAdd", "Adauga", 10, 380, 96, 24)
+    Set btnPeUpd = MkBtn(f, "btnPeUpd", "Salveaza modif.", 110, 380, 96, 24)
+    Set btnPeDel = MkBtn(f, "btnPeDel", "Sterge", 210, 380, 100, 24)
+    ColHead f, "hE", 28, 332, "Angajat", 150
+    ColHead f, "hE", 28, 484, "Functia", 120
+    ColHead f, "hE", 28, 606, "Angajat din", 66
+    ColHead f, "hE", 28, 674, "Salar brut", 60
+    ColHead f, "hE", 28, 736, "Stare", 60
+    Set lstPe = PList(f, "lstPe", 330, 42, 496, 330, 5, "152;122;68;62;60")
+    PNote f, "lblPeNote", "Salariul de baza nu poate fi sub salariul minim brut pe tara (proportional cu norma). Functia de baza = locul unde se acorda deducerea personala.", 330, 376, 496, 28
+    f.Visible = False
+End Sub
+
+Private Sub BuildPf(ByVal pg As Object)
+    Dim f As Object, c As Object
+    Set f = FrameOver(pg, "frPf")
+    PTitle f, "lblPfTitle", "Functii si fisa postului (specifice asociatiei)"
+    MkLbl f, "lbPf1", "Functia (alege una existenta sau scrie o functie noua)", 10, 28, 300, 12
+    Set cboPfFn = MkCbo(f, "cboPfFn", 10, 40, 300, 18, True)
+    PFld f, "txtPfCor", "Cod COR", 10, 66, 100
+    PFld f, "txtPfSub", "Subordonat fata de", 116, 66, 194
+    PMemo f, "txtPfScop", "Scopul postului", 10, 104, 300, 56
+    PMemo f, "txtPfCond", "Conditii de munca", 10, 178, 300, 56
+    Set c = MkLbl(f, "lblPfMsg", "", 10, 248, 300, 40)
+    c.WordWrap = True
+    Set btnPfSave = MkBtn(f, "btnPfSave", "Salveaza functia", 10, 300, 146, 24)
+    Set btnPfDel = MkBtn(f, "btnPfDel", "Sterge functia", 164, 300, 146, 24)
+    Set btnPfDef = MkBtn(f, "btnPfDef", "Reia modelul implicit", 10, 330, 146, 24)
+    Set btnPfDoc = MkBtn(f, "btnPfDoc", "Fisa postului (model)", 164, 330, 146, 24)
+    PMemo f, "txtPfAtr", "Atributii si responsabilitati (cate una pe rand)", 330, 28, 496, 200
+    PMemo f, "txtPfCer", "Cerinte (studii, experienta, aptitudini)", 330, 246, 496, 100
+    PNote f, "lblPfNote", "Textele sunt un model orientativ, se adapteaza fiecarei asociatii. Codul COR este completat doar acolo unde a fost verificat; pentru celelalte functii il completezi tu din COR.", 330, 362, 496, 36
+    f.Visible = False
+End Sub
+
+Private Sub BuildPo(ByVal pg As Object)
+    Dim f As Object, c As Object
+    Set f = FrameOver(pg, "frPo")
+    PTitle f, "lblPoTitle", "Pontaj (foaie colectiva de prezenta)"
+    MkLbl f, "lbPo1", "Luna", 10, 28, 100, 12
+    Set cboPoLuna = MkCbo(f, "cboPoLuna", 10, 40, 100, 18, False)
+    Set btnPoGen = MkBtn(f, "btnPoGen", "Genereaza / completeaza pontajul", 116, 39, 194, 20)
+    MkLbl f, "lbPo2", "Angajat selectat (alege din lista)", 10, 70, 300, 12
+    Set c = MkLbl(f, "lblPoEmp", "-", 10, 83, 300, 14)
+    c.Font.Bold = True
+    MkLbl f, "lbPo3", "Cod de aplicat", 10, 104, 300, 12
+    Set c = MkCbo(f, "cboPoCod", 10, 116, 300, 18, False)
+    c.AddItem "P - prezent"
+    c.AddItem "CO - concediu de odihna"
+    c.AddItem "CM - concediu medical"
+    c.AddItem "N - absent nemotivat"
+    c.AddItem "CFS - concediu fara salariu"
+    c.ListIndex = 1
+    PFld f, "txtPoDe", "De la ziua", 10, 142, 96
+    PFld f, "txtPoPana", "Pana la ziua", 114, 142, 96
+    Set btnPoAp = MkBtn(f, "btnPoAp", "Aplica codul (doar zilele lucratoare)", 10, 178, 300, 24)
+    Set btnPoTip = MkBtn(f, "btnPoTip", "Tipareste foaia de pontaj", 10, 208, 300, 24)
+    PNote f, "lblPoLeg", "P = prezent, CO = concediu de odihna, CM = concediu medical, N = absent nemotivat, CFS = concediu fara salariu, S = sarbatoare legala, L = sambata / duminica, - = neangajat. Pontajul este baza statului de plata. Indemnizatia de CM se suporta din FNUASS si nu este calculata aici.", 10, 240, 300, 64
+    Set c = MkLbl(f, "lblPoMsg", "", 10, 310, 300, 60)
+    c.WordWrap = True
+    ColHead f, "hO", 28, 332, "Angajat", 150
+    ColHead f, "hO", 28, 504, "P", 26
+    ColHead f, "hO", 28, 548, "CO", 26
+    ColHead f, "hO", 28, 592, "CM", 26
+    ColHead f, "hO", 28, 636, "N", 26
+    ColHead f, "hO", 28, 680, "CFS", 26
+    ColHead f, "hO", 28, 724, "Zile lucrate / norma", 100
+    Set lstPo = PList(f, "lstPo", 330, 42, 496, 330, 7, "172;44;44;44;44;44;104")
+    PNote f, "lblPoNote", "Zilele se pot modifica si direct in foaia PONTAJ (un rand / angajat / luna).", 330, 376, 496, 20
+    f.Visible = False
+End Sub
+
+Private Sub BuildPs(ByVal pg As Object)
+    Dim f As Object, c As Object
+    Set f = FrameOver(pg, "frPs")
+    PTitle f, "lblPsTitle", "Stat de plata"
+    MkLbl f, "lbPs1", "Luna", 10, 28, 100, 12
+    Set cboPsLuna = MkCbo(f, "cboPsLuna", 10, 40, 100, 18, False)
+    Set btnPsCalc = MkBtn(f, "btnPsCalc", "Calculeaza si salveaza statul", 116, 39, 194, 20)
+    Set c = MkLbl(f, "lbPs2", "Parametri de calcul", 10, 68, 300, 12)
+    c.Font.Bold = True
+    PFld f, "txtPsCas", "CAS %", 10, 82, 72
+    PFld f, "txtPsCass", "CASS %", 86, 82, 72
+    PFld f, "txtPsImp", "Impozit %", 162, 82, 72
+    PFld f, "txtPsCam", "CAM %", 238, 82, 72
+    PFld f, "txtPsMin", "Salariu minim brut", 10, 118, 100
+    PFld f, "txtPsScut", "Scutire (lei)", 116, 118, 90
+    PFld f, "txtPsPlaf", "Plafon venit", 212, 118, 98
+    Set btnPsPrm = MkBtn(f, "btnPsPrm", "Salveaza parametrii", 10, 156, 148, 22)
+    Set btnPsDef = MkBtn(f, "btnPsDef", "Valori implicite", 162, 156, 148, 22)
+    PNote f, "lblPsNote", "Cotele (CAS, CASS, impozit, CAM) se pastreaza pentru asociatie; salariul minim, scutirea si plafonul se salveaza pentru luna aleasa. Scutirea (OUG 89/2025: 300 lei ian-iun 2026, 200 lei iul-dec 2026) se acorda doar la functia de baza, cu salariul de baza egal cu minimul pe tara si venit brut sub plafon (4300 / 4600 lei). Deducerea personala: 20% din salariul minim, 25 / 30 / 35 / 45% cu 1 / 2 / 3 / 4+ persoane in intretinere, scazand pe trepte de 50 lei intre minim si minim + 2000 lei.", 10, 184, 300, 104
+    Set btnPsTip = MkBtn(f, "btnPsTip", "Tipareste statul de plata", 10, 296, 300, 24)
+    Set btnPsFl = MkBtn(f, "btnPsFl", "Fluturasi de salariu (toti angajatii)", 10, 326, 300, 24)
+    Set c = MkLbl(f, "lblPsMsg", "", 10, 356, 300, 50)
+    c.WordWrap = True
+    ColHead f, "hS", 28, 332, "Angajat", 150
+    ColHead f, "hS", 28, 484, "Brut", 52
+    ColHead f, "hS", 28, 538, "CAS", 46
+    ColHead f, "hS", 28, 590, "CASS", 46
+    ColHead f, "hS", 28, 642, "Impozit", 46
+    ColHead f, "hS", 28, 694, "Net", 56
+    ColHead f, "hS", 28, 756, "CAM", 50
+    PList f, "lstPs", 330, 42, 496, 300, 7, "152;54;52;52;52;62;56"
+    Set c = MkLbl(f, "lblPsTot", "", 330, 346, 496, 56)
+    c.Font.Bold = True
+    c.WordWrap = True
+    f.Visible = False
+End Sub
+
+Private Sub BuildPc(ByVal pg As Object)
+    Dim f As Object, c As Object
+    Set f = FrameOver(pg, "frPc")
+    PTitle f, "lblPcTitle", "Contracte de munca si de mandat - evidenta"
+    MkLbl f, "lbPc1", "Angajat (activ)", 10, 28, 300, 12
+    Set cboPcAng = MkCbo(f, "cboPcAng", 10, 40, 300, 18, False)
+    cboPcAng.ColumnCount = 2
+    cboPcAng.ColumnWidths = "300;0"
+    PFld f, "txtPcData", "Data contractului", 10, 64, 96
+    PFld f, "txtPcIni", "Data inceperii", 110, 64, 96
+    PFld f, "txtPcSf", "Pana la (determinat)", 210, 64, 100
+    MkLbl f, "lbPc2", "Durata", 10, 100, 140, 12
+    Set c = MkCbo(f, "cboPcDur", 10, 112, 140, 18, False)
+    c.AddItem "Nedeterminata"
+    c.AddItem "Determinata"
+    c.ListIndex = 0
+    PFld f, "txtPcProba", "Perioada de proba (zile calend.)", 156, 100, 154
+    PFld f, "txtPcLoc", "Locul muncii", 10, 136, 300
+    PFld f, "txtPcCo", "Zile CO / an", 10, 172, 90
+    PFld f, "txtPcZi", "Plata salariului (ziua)", 104, 172, 100
+    PFld f, "txtPcReges", "REGES transmis la", 208, 172, 102
+    PFld f, "txtPcAgNr", "Hotarare AG nr. (mandat)", 10, 208, 140
+    PFld f, "txtPcAgDt", "din data (zz.ll.aaaa)", 156, 208, 154
+    Set c = MkLbl(f, "lblPcMsg", "", 10, 246, 300, 40)
+    c.WordWrap = True
+    Set btnPcEmit = MkBtn(f, "btnPcEmit", "Emite contract de MUNCA + fisa postului", 10, 286, 300, 26)
+    Set btnPcMd = MkBtn(f, "btnPcMd", "Emite contract de MANDAT (presedinte / comitet / cenzor)", 10, 314, 300, 26)
+    Set btnPcRe = MkBtn(f, "btnPcRe", "Reimprima contractul selectat", 10, 344, 148, 24)
+    Set btnPcFp = MkBtn(f, "btnPcFp", "Fisa postului selectat", 162, 344, 148, 24)
+    Set btnPcReg = MkBtn(f, "btnPcReg", "Marcheaza REGES transmis", 10, 370, 148, 24)
+    Set btnPcInc = MkBtn(f, "btnPcInc", "Incetare contract", 162, 370, 148, 24)
+    Set btnPcDel = MkBtn(f, "btnPcDel", "Sterge inregistrarea", 10, 396, 148, 24)
+    ColHead f, "hC", 28, 332, "Nr / an", 52
+    ColHead f, "hC", 28, 386, "Angajat", 130
+    ColHead f, "hC", 28, 518, "Functia", 110
+    ColHead f, "hC", 28, 630, "Data", 62
+    ColHead f, "hC", 28, 694, "Durata", 66
+    ColHead f, "hC", 28, 762, "Stare", 60
+    Set lstPc = PList(f, "lstPc", 330, 42, 496, 330, 6, "54;132;112;64;68;62")
+    PNote f, "lblPcNote", "Contractul se inregistreaza in REGES inainte de inceperea activitatii (HG 905/2017); data transmiterii se noteaza aici.", 330, 376, 496, 28
+    f.Visible = False
+End Sub
+
+Private Sub BuildPa(ByVal pg As Object)
+    Dim f As Object, c As Object
+    Set f = FrameOver(pg, "frPa")
+    PTitle f, "lblPaTitle", "Adeverinte"
+    MkLbl f, "lbPa1", "Angajat", 10, 28, 300, 12
+    Set c = MkCbo(f, "cboPaAng", 10, 40, 300, 18, False)
+    c.ColumnCount = 2
+    c.ColumnWidths = "300;0"
+    MkLbl f, "lbPa2", "Tip adeverinta", 10, 64, 300, 12
+    Set c = MkCbo(f, "cboPaTip", 10, 76, 300, 18, False)
+    c.AddItem "Adeverinta de salariat"
+    c.AddItem "Adeverinta de venit (ultimele luni)"
+    c.AddItem "Adeverinta de vechime la asociatie"
+    c.ListIndex = 0
+    PFld f, "txtPaLuni", "Nr. luni (pentru adeverinta de venit)", 10, 100, 190
+    PFld f, "txtPaData", "Data eliberarii", 206, 100, 104
+    PFld f, "txtPaScop", "Se elibereaza pentru (ex.: banca, institutie)", 10, 136, 300
+    Set c = MkLbl(f, "lblPaMsg", "", 10, 176, 300, 40)
+    c.WordWrap = True
+    Set btnPaEmit = MkBtn(f, "btnPaEmit", "Emite adeverinta si inregistreaza", 10, 222, 300, 26)
+    Set btnPaRe = MkBtn(f, "btnPaRe", "Reimprima adeverinta selectata", 10, 254, 148, 24)
+    Set btnPaAn = MkBtn(f, "btnPaAn", "Anuleaza adeverinta", 162, 254, 148, 24)
+    ColHead f, "hA2", 28, 332, "Nr / an", 52
+    ColHead f, "hA2", 28, 386, "Data", 62
+    ColHead f, "hA2", 28, 450, "Angajat", 130
+    ColHead f, "hA2", 28, 582, "Tip", 130
+    ColHead f, "hA2", 28, 714, "Scop", 100
+    Set lstPa = PList(f, "lstPa", 330, 42, 496, 330, 5, "54;64;132;132;110")
+    PNote f, "lblPaNote", "Adeverintele se numeroteaza pe an, separat pentru fiecare asociatie, si sunt semnate de presedinte si administrator.", 330, 376, 496, 28
+    f.Visible = False
+End Sub
+
+Private Sub PsNav(ByVal k As Long)
+    Dim old As Boolean
+    psSub = k
+    PsHideAll
+    GoTab 5
+    Select Case k
+        Case 1
+            Ctl("frPe").Visible = True
+            Ctl("frPe").ZOrder 0
+            RefreshPe
+        Case 2
+            Ctl("frPf").Visible = True
+            Ctl("frPf").ZOrder 0
+            RefreshPf
+        Case 3
+            Ctl("frPo").Visible = True
+            Ctl("frPo").ZOrder 0
+            RefreshPo
+        Case 4
+            Ctl("frPs").Visible = True
+            Ctl("frPs").ZOrder 0
+            RefreshPs
+        Case 5
+            Ctl("frPc").Visible = True
+            Ctl("frPc").ZOrder 0
+            RefreshPc
+        Case 6
+            Ctl("frPa").Visible = True
+            Ctl("frPa").ZOrder 0
+            RefreshPa
+    End Select
+    RefreshSteps
+End Sub
+
+Private Sub PsOnAs()
+    If psSub < 1 Then Exit Sub
+    If mp.Value <> 5 Then Exit Sub
+    PsNav psSub
+End Sub
+
+Private Sub btnTab5_Click()
+    If mp.Value = 5 Then Exit Sub
+    If psSub < 1 Then psSub = 1
+    PsNav psSub
+End Sub
+
+Private Sub btnPs1_Click()
+    PsNav 1
+End Sub
+
+Private Sub btnPs2_Click()
+    PsNav 2
+End Sub
+
+Private Sub btnPs3_Click()
+    PsNav 3
+End Sub
+
+Private Sub btnPs4_Click()
+    PsNav 4
+End Sub
+
+Private Sub btnPs5_Click()
+    PsNav 5
+End Sub
+
+Private Sub btnPs6_Click()
+    PsNav 6
+End Sub
+
+Private Sub lstPe_Click()
+    Do_lstPe_Click
+End Sub
+
+Private Sub btnPeAdd_Click()
+    Do_btnPeAdd_Click
+End Sub
+
+Private Sub btnPeUpd_Click()
+    Do_btnPeUpd_Click
+End Sub
+
+Private Sub btnPeDel_Click()
+    Do_btnPeDel_Click
+End Sub
+
+Private Sub cboPfFn_Change()
+    Do_cboPfFn_Change
+End Sub
+
+Private Sub btnPfSave_Click()
+    Do_btnPfSave_Click
+End Sub
+
+Private Sub btnPfDel_Click()
+    Do_btnPfDel_Click
+End Sub
+
+Private Sub btnPfDef_Click()
+    Do_btnPfDef_Click
+End Sub
+
+Private Sub btnPfDoc_Click()
+    Do_btnPfDoc_Click
+End Sub
+
+Private Sub cboPoLuna_Change()
+    Do_cboPoLuna_Change
+End Sub
+
+Private Sub lstPo_Click()
+    Do_lstPo_Click
+End Sub
+
+Private Sub btnPoGen_Click()
+    Do_btnPoGen_Click
+End Sub
+
+Private Sub btnPoAp_Click()
+    Do_btnPoAp_Click
+End Sub
+
+Private Sub btnPoTip_Click()
+    Do_btnPoTip_Click
+End Sub
+
+Private Sub btnPsPrm_Click()
+    Do_btnPsPrm_Click
+End Sub
+
+Private Sub btnPsDef_Click()
+    Do_btnPsDef_Click
+End Sub
+
+Private Sub cboPsLuna_Change()
+    Do_cboPsLuna_Change
+End Sub
+
+Private Sub btnPsCalc_Click()
+    Do_btnPsCalc_Click
+End Sub
+
+Private Sub btnPsTip_Click()
+    Do_btnPsTip_Click
+End Sub
+
+Private Sub btnPsFl_Click()
+    Do_btnPsFl_Click
+End Sub
+
+Private Sub cboPcAng_Change()
+    Do_cboPcAng_Change
+End Sub
+
+Private Sub lstPc_Click()
+    Do_lstPc_Click
+End Sub
+
+Private Sub btnPcEmit_Click()
+    Do_btnPcEmit_Click
+End Sub
+
+Private Sub btnPcMd_Click()
+    Do_btnPcMd_Click
+End Sub
+
+Private Sub btnPcRe_Click()
+    Do_btnPcRe_Click
+End Sub
+
+Private Sub btnPcFp_Click()
+    Do_btnPcFp_Click
+End Sub
+
+Private Sub btnPcReg_Click()
+    Do_btnPcReg_Click
+End Sub
+
+Private Sub btnPcInc_Click()
+    Do_btnPcInc_Click
+End Sub
+
+Private Sub btnPcDel_Click()
+    Do_btnPcDel_Click
+End Sub
+
+Private Sub lstPa_Click()
+    Do_lstPa_Click
+End Sub
+
+Private Sub btnPaEmit_Click()
+    Do_btnPaEmit_Click
+End Sub
+
+Private Sub btnPaRe_Click()
+    Do_btnPaRe_Click
+End Sub
+
+Private Sub btnPaAn_Click()
+    Do_btnPaAn_Click
+End Sub
+
+Private Sub BuildRg(ByVal pg As Object)
+    Dim c As Object, p As Object, i As Long
+    Set frRg = FrameOver(pg, "frRg")
+    Set c = MkLbl(frRg, "lblRgTitle", "Conducerea asociatiei, procese-verbale si corespondenta", 10, 6, 620, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    Set btnRgBack = MkBtn(frRg, "btnRgBack", "<< Inapoi la Documente", 640, 3, 184, 22)
+    Set btnRgN1 = MkBtn(frRg, "btnRgN1", "1. Conducere si mandate", 10, 30, 190, 26)
+    Set btnRgN2 = MkBtn(frRg, "btnRgN2", "2. Procese-verbale si sedinte", 206, 30, 200, 26)
+    Set btnRgN3 = MkBtn(frRg, "btnRgN3", "3. Corespondenta", 412, 30, 160, 26)
+    Set btnRgN4 = MkBtn(frRg, "btnRgN4", "4. Documente de adus pe functii", 578, 30, 246, 26)
+
+    ' ----- panou 1: conducere si mandate
+    Set pnMd = frRg.Controls.Add("Forms.Frame.1", "pnMd", True)
+    Set p = pnMd
+    p.Left = 0
+    p.Top = 62
+    p.Width = 832
+    p.Height = 350
+    p.Caption = ""
+    p.BackColor = &H8000000F
+    p.SpecialEffect = 0
+    p.BorderStyle = 0
+    reg.Add p, "pnMd"
+    MkLbl p, "lbMd1", "Persoana (nume si prenume)", 10, 4, 300, 12
+    MkTxt p, "txtMdPers", 10, 17, 300, 18
+    MkLbl p, "lbMd2", "Functia", 320, 4, 200, 12
+    Set c = MkCbo(p, "cboMdFunc", 320, 17, 200, 18, False)
+    c.AddItem "Presedinte"
+    c.AddItem "Membru comitet executiv"
+    c.AddItem "Cenzor"
+    c.AddItem "Administrator"
+    MkLbl p, "lbMd3", "Inceput mandat (zz.ll.aaaa)", 530, 4, 140, 12
+    MkTxt p, "txtMdIn", 530, 17, 140, 18
+    MkLbl p, "lbMd4", "Sfarsit mandat (zz.ll.aaaa)", 680, 4, 140, 12
+    MkTxt p, "txtMdSf", 680, 17, 140, 18
+    MkLbl p, "lbMd5", "Cazier judiciar depus la", 10, 44, 150, 12
+    MkTxt p, "txtMdCaz", 10, 57, 150, 18
+    MkLbl p, "lbMd6", "Atestat administrator valabil pana la", 170, 44, 210, 12
+    MkTxt p, "txtMdAt", 170, 57, 150, 18
+    MkLbl p, "lbMd7", "Garantie cenzor (lei)", 330, 44, 140, 12
+    MkTxt p, "txtMdGar", 330, 57, 130, 18
+    MkLbl p, "lbMd8", "Observatii", 470, 44, 350, 12
+    MkTxt p, "txtMdObs", 470, 57, 350, 18
+    Set btnMdNew = MkBtn(p, "btnMdNew", "Inregistrare noua", 10, 84, 140, 20)
+    Set btnMdDel = MkBtn(p, "btnMdDel", "Sterge inregistrarea", 156, 84, 150, 20)
+    MkLbl p, "lblMdMsg", "", 316, 87, 504, 14
+    Set c = MkLbl(p, "lblMdSum", "", 10, 112, 810, 14)
+    c.Font.Bold = True
+    ColHead p, "hM", 140, 12, "Persoana", 186
+    ColHead p, "hM", 140, 202, "Functia", 146
+    ColHead p, "hM", 140, 352, "Inceput mandat", 76
+    ColHead p, "hM", 140, 432, "Sfarsit mandat", 76
+    ColHead p, "hM", 140, 512, "Atestat valabil pana la", 96
+    ColHead p, "hM", 140, 612, "Stare documente", 200
+    Set lstMd = p.Controls.Add("Forms.ListBox.1", "lstMd", True)
+    lstMd.Left = 10
+    lstMd.Top = 154
+    lstMd.Width = 812
+    lstMd.Height = 186
+    lstMd.ColumnCount = 6
+    lstMd.ColumnWidths = "190;150;80;80;100;190"
+    reg.Add lstMd, "lstMd"
+
+    ' ----- panou 2: procese-verbale
+    Set pnPv = frRg.Controls.Add("Forms.Frame.1", "pnPv", True)
+    Set p = pnPv
+    p.Left = 0
+    p.Top = 62
+    p.Width = 832
+    p.Height = 350
+    p.Caption = ""
+    p.BackColor = &H8000000F
+    p.SpecialEffect = 0
+    p.BorderStyle = 0
+    reg.Add p, "pnPv"
+    MkLbl p, "lbPv1", "Data sedintei", 10, 4, 110, 12
+    MkTxt p, "txtPvData", 10, 17, 110, 18
+    MkLbl p, "lbPv2", "Organul", 130, 4, 200, 12
+    Set c = MkCbo(p, "cboPvOrgan", 130, 17, 200, 18, False)
+    c.AddItem "AG ordinara"
+    c.AddItem "AG extraordinara"
+    c.AddItem "Comitet executiv"
+    c.AddItem "Cenzori"
+    c.AddItem "Control inopinat"
+    MkLbl p, "lbPv3", "Convocare afisata la", 340, 4, 150, 12
+    MkTxt p, "txtPvConv", 340, 17, 150, 18
+    MkLbl p, "lbPv4", "Prezenta / cvorum (%)", 500, 4, 140, 12
+    MkTxt p, "txtPvPrez", 500, 17, 140, 18
+    MkLbl p, "lbPv5", "Semnat de presedinte si cenzori", 650, 4, 172, 12
+    Set c = MkCbo(p, "cboPvSem", 650, 17, 170, 18, False)
+    c.AddItem "Da"
+    c.AddItem "Nu"
+    MkLbl p, "lbPv6", "Ordinea de zi si hotararile adoptate", 10, 44, 480, 12
+    Set c = MkTxt(p, "txtPvOrd", 10, 57, 480, 50)
+    c.MultiLine = True
+    c.EnterKeyBehavior = True
+    c.ScrollBars = 2
+    MkLbl p, "lbPv7", "Hotarari afisate la", 500, 44, 150, 12
+    MkTxt p, "txtPvHot", 500, 57, 150, 18
+    MkLbl p, "lbPv8", "Observatii", 660, 44, 160, 12
+    MkTxt p, "txtPvObs", 660, 57, 160, 18
+    Set btnPvNew = MkBtn(p, "btnPvNew", "Inregistrare noua", 500, 84, 140, 20)
+    Set btnPvDel = MkBtn(p, "btnPvDel", "Sterge inregistrarea", 646, 84, 150, 20)
+    Set c = MkLbl(p, "lblPvMsg", "", 10, 112, 810, 14)
+    Set c = MkLbl(p, "lblPvAg", "", 10, 126, 810, 14)
+    c.Font.Bold = True
+    ColHead p, "hP", 156, 12, "Nr.", 34
+    ColHead p, "hP", 156, 48, "Data sedintei", 78
+    ColHead p, "hP", 156, 128, "Organul", 148
+    ColHead p, "hP", 156, 278, "Convocare afisata la", 94
+    ColHead p, "hP", 156, 374, "Hotarari afisate la", 98
+    ColHead p, "hP", 156, 474, "Semnat", 68
+    ColHead p, "hP", 156, 544, "Ordinea de zi si hotararile", 270
+    Set lstPv = p.Controls.Add("Forms.ListBox.1", "lstPv", True)
+    lstPv.Left = 10
+    lstPv.Top = 168
+    lstPv.Width = 812
+    lstPv.Height = 172
+    lstPv.ColumnCount = 7
+    lstPv.ColumnWidths = "36;80;150;96;100;70;270"
+    reg.Add lstPv, "lstPv"
+
+    ' ----- panou 3: corespondenta
+    Set pnCo = frRg.Controls.Add("Forms.Frame.1", "pnCo", True)
+    Set p = pnCo
+    p.Left = 0
+    p.Top = 62
+    p.Width = 832
+    p.Height = 350
+    p.Caption = ""
+    p.BackColor = &H8000000F
+    p.SpecialEffect = 0
+    p.BorderStyle = 0
+    reg.Add p, "pnCo"
+    MkLbl p, "lbCo1", "Nr. inregistrare (automat)", 10, 4, 130, 12
+    Set c = MkTxt(p, "txtCoNr", 10, 17, 130, 18)
+    c.Locked = True
+    MkLbl p, "lbCo2", "Data", 150, 4, 110, 12
+    MkTxt p, "txtCoData", 150, 17, 110, 18
+    MkLbl p, "lbCo3", "Sens", 270, 4, 100, 12
+    Set c = MkCbo(p, "cboCoSens", 270, 17, 100, 18, False)
+    c.AddItem "Intrare"
+    c.AddItem "Iesire"
+    MkLbl p, "lbCo4", "Expeditor / destinatar", 380, 4, 300, 12
+    MkTxt p, "txtCoPart", 380, 17, 290, 18
+    MkLbl p, "lbCo5", "Data raspunsului", 680, 4, 140, 12
+    MkTxt p, "txtCoDr", 680, 17, 140, 18
+    MkLbl p, "lbCo6", "Obiectul", 10, 44, 400, 12
+    MkTxt p, "txtCoObj", 10, 57, 400, 18
+    MkLbl p, "lbCo7", "Rezolvare / raspuns trimis", 420, 44, 400, 12
+    MkTxt p, "txtCoRez", 420, 57, 400, 18
+    MkLbl p, "lbCo8", "Observatii", 10, 84, 400, 12
+    MkTxt p, "txtCoObs", 10, 97, 810, 18
+    Set btnCoNew = MkBtn(p, "btnCoNew", "Inregistrare noua", 10, 124, 140, 20)
+    Set btnCoDel = MkBtn(p, "btnCoDel", "Sterge inregistrarea", 156, 124, 150, 20)
+    MkLbl p, "lblCoMsg", "", 316, 127, 504, 14
+    ColHead p, "hC", 164, 12, "Nr. inregistrare", 56
+    ColHead p, "hC", 164, 72, "Data", 76
+    ColHead p, "hC", 164, 152, "Sens", 66
+    ColHead p, "hC", 164, 222, "Expeditor / destinatar", 186
+    ColHead p, "hC", 164, 412, "Obiectul", 216
+    ColHead p, "hC", 164, 632, "Data raspunsului", 86
+    ColHead p, "hC", 164, 722, "Stare", 96
+    Set lstCo = p.Controls.Add("Forms.ListBox.1", "lstCo", True)
+    lstCo.Left = 10
+    lstCo.Top = 178
+    lstCo.Width = 812
+    lstCo.Height = 162
+    lstCo.ColumnCount = 7
+    lstCo.ColumnWidths = "60;80;70;190;220;90;96"
+    reg.Add lstCo, "lstCo"
+
+    ' ----- panou 4: documente de adus
+    Set pnNt = frRg.Controls.Add("Forms.Frame.1", "pnNt", True)
+    Set p = pnNt
+    p.Left = 0
+    p.Top = 62
+    p.Width = 832
+    p.Height = 350
+    p.Caption = ""
+    p.BackColor = &H8000000F
+    p.SpecialEffect = 0
+    p.BorderStyle = 0
+    reg.Add p, "pnNt"
+    MkLbl p, "lbNt1", "Functia", 10, 4, 260, 12
+    Set cboNtF = MkCbo(p, "cboNtF", 10, 17, 260, 18, False)
+    cboNtF.AddItem "Presedinte"
+    cboNtF.AddItem "Comitet executiv (membri)"
+    cboNtF.AddItem "Cenzor"
+    cboNtF.AddItem "Administrator"
+    Set c = MkTxt(p, "txtNtText", 10, 44, 812, 296)
+    c.MultiLine = True
+    c.ScrollBars = 2
+    c.Locked = True
+    c.WordWrap = True
+    c.BackColor = RGB(255, 255, 240)
+    frRg.Visible = False
+End Sub
+
+Private Sub OpenCond()
+    Dim aid As Long
+    aid = SelAsId()
+    If aid = 0 Then
+        InMsg "Selecteaza mai intai asociatia (alege asociatia din bara de sus).", False
+        Exit Sub
+    End If
+    RgSheet 2
+    RgSheet 3
+    SeedMandate RgSheet(1), aid
+    Ctl("lblRgTitle").Caption = "Conducerea asociatiei, procese-verbale si corespondenta - " & CellS(WsA(), AsRowOf(aid), 2)
+    frDc.Visible = False
+    frRg.Visible = True
+    frRg.ZOrder 0
+    mdSel = 0
+    pvSel = 0
+    coSel = 0
+    RgShow 1
+End Sub
+
+Private Sub RgShow(ByVal k As Long)
+    Dim i As Long, c As Object
+    rgSub = k
+    pnMd.Visible = (k = 1)
+    pnPv.Visible = (k = 2)
+    pnCo.Visible = (k = 3)
+    pnNt.Visible = (k = 4)
+    For i = 1 To 4
+        Set c = Ctl("btnRgN" & CStr(i))
+        If i = k Then
+            c.BackColor = RGB(31, 78, 121)
+            c.ForeColor = RGB(255, 255, 255)
+        Else
+            c.BackColor = RGB(217, 217, 217)
+            c.ForeColor = RGB(0, 0, 0)
+        End If
+    Next i
+    Select Case k
+        Case 1: RgLoadMd
+        Case 2: RgLoadPv
+        Case 3: RgLoadCo
+        Case 4: NtShow
+    End Select
+    ApplyAsUi
+End Sub
+
+Private Sub btnDcCond_Click()
+    OpenCond
+End Sub
+
+Private Sub btnRgBack_Click()
+    frRg.Visible = False
+    frDc.Visible = True
+    frDc.ZOrder 0
+    ApplyAsUi
+End Sub
+
+Private Sub btnRgN1_Click()
+    RgShow 1
+End Sub
+
+Private Sub btnRgN2_Click()
+    RgShow 2
+End Sub
+
+Private Sub btnRgN3_Click()
+    RgShow 3
+End Sub
+
+Private Sub btnRgN4_Click()
+    RgShow 4
+End Sub
+
+Private Sub btnRgSalv_Click()
+    Do_btnRgSalv_Click
+End Sub
+
+Private Sub btnMdNew_Click()
+    Do_btnMdNew_Click
+End Sub
+
+Private Sub lstMd_Click()
+    Do_lstMd_Click
+End Sub
+
+Private Sub btnMdDel_Click()
+    Do_btnMdDel_Click
+End Sub
+
+Private Sub btnPvNew_Click()
+    Do_btnPvNew_Click
+End Sub
+
+Private Sub lstPv_Click()
+    Do_lstPv_Click
+End Sub
+
+Private Sub btnPvDel_Click()
+    Do_btnPvDel_Click
+End Sub
+
+Private Sub btnCoNew_Click()
+    Do_btnCoNew_Click
+End Sub
+
+Private Sub lstCo_Click()
+    Do_lstCo_Click
+End Sub
+
+Private Sub btnCoDel_Click()
+    Do_btnCoDel_Click
+End Sub
+
+' ---------- documente de adus pe functii ----------
+
+Private Sub cboNtF_Change()
+    Do_cboNtF_Change
+End Sub
+
+Private Sub BuildLp(ByVal pg As Object)
+    Dim c As Object, i As Long, mn As Variant
+    mn = Array("Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie")
+    Set frLp = FrameOver(pg, "frLp")
+    Set c = MkLbl(frLp, "lblLpTitle", "Lista de plata - generarea proprietatilor", 10, 6, 620, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    Set btnLpBack = MkBtn(frLp, "btnLpBack", "<< Inapoi la proprietari", 640, 3, 184, 22)
+    Set c = MkLbl(frLp, "lbLp0", "Din structura asociatiei (blocuri, scari, numar de apartamente, spatii comerciale si garaje) se creeaza proprietatile, inca fara nume, si lista de plata a lunii alese. Dupa generare completezi numele proprietarilor.", 10, 40, 560, 40)
+    c.WordWrap = True
+    MkLbl frLp, "lbSt1", "Luna cu care incepe lista de plata", 10, 96, 264, 12
+    Set c = MkCbo(frLp, "cboLuna", 10, 110, 150, 20, False)
+    For i = 0 To 11
+        c.AddItem CStr(mn(i))
+    Next i
+    MkTxt frLp, "txtAn", 168, 110, 70, 20
+    Set btnGen = MkBtn(frLp, "btnGen", "Genereaza lista de plata", 10, 144, 264, 30)
+    Set c = MkLbl(frLp, "lblStInfo", "Se creeaza proprietatile (fara nume) in foaia APARTAMENTE si foaia LP_<numar> cu lista de plata a lunii alese. Poti adauga oricand alte scari si regenera: proprietatile existente nu se modifica.", 10, 184, 560, 36)
+    c.ForeColor = RGB(89, 89, 89)
+    c.WordWrap = True
+    Set c = MkLbl(frLp, "lblLpMsg", "", 10, 230, 800, 30)
+    c.WordWrap = True
+    frLp.Visible = False
+End Sub
+
+' ============================================================
+'  Tab 5: Avizier si lista de plata
+' ============================================================
+
+Private Sub BuildAv(ByVal pg As Object)
+    Dim c As Object, l As Object, fr As Object
+    Set frAv = FrameOver(pg, "frAv")
+    Set fr = frAv
+    Set c = MkLbl(fr, "lblAvAs", "", 10, 6, 810, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    Set c = MkLbl(fr, "lbAvHint", "Documentele lunare ale asociatiei. Alege luna, bifeaza documentele dorite, apoi Vizualizeaza (previzualizare) sau Tipareste (trimite la imprimanta, dupa confirmare). Contul bancar apare in subsolul fiecarui document.", 10, 24, 810, 28)
+    c.ForeColor = RGB(0, 0, 160)
+    c.WordWrap = True
+    MkLbl fr, "lbAv1", "Luna cheltuielilor (ll.aaaa)", 10, 58, 150, 12
+    Set cboAvLuna = MkCbo(fr, "cboAvLuna", 10, 71, 110, 18, False)
+    MkLbl fr, "lbAv2", "Raport pe perioada: pana in luna (ll.aaaa, gol = doar luna aleasa)", 550, 58, 280, 12
+    MkTxt fr, "txtAvLuna2", 550, 71, 90, 18
+    MkChk fr, "chkAvFin", "Cu situatia financiara la sfarsitul perioadei", 650, 71, 176, 18
+    Set c = MkLbl(fr, "lblAvStat", "", 140, 58, 400, 30)
+    c.Font.Bold = True
+    c.WordWrap = True
+    ColHead fr, "hV", 104, 10, "Furnizor", 150
+    ColHead fr, "hV", 104, 160, "Nr. factura", 80
+    ColHead fr, "hV", 104, 240, "Categorie", 130
+    ColHead fr, "hV", 104, 370, "Suma (lei)", 70
+    ColHead fr, "hV", 104, 440, "Mod de repartizare", 160
+    ColHead fr, "hV", 104, 600, "Stare", 220
+    Set l = fr.Controls.Add("Forms.ListBox.1", "lstAvF", True)
+    l.Left = 10
+    l.Top = 118
+    l.Width = 816
+    l.Height = 92
+    l.ColumnCount = 6
+    l.ColumnWidths = "150;80;130;70;160;210"
+    reg.Add l, "lstAvF"
+    Set c = MkLbl(fr, "lbAvD0", "Documente lunare (bifeaza ce vrei sa vizualizezi sau sa tiparesti)", 10, 216, 600, 12)
+    c.Font.Bold = True
+    Set l = fr.Controls.Add("Forms.ListBox.1", "lstAvD", True)
+    l.Left = 10
+    l.Top = 230
+    l.Width = 816
+    l.Height = 108
+    l.ColumnCount = 3
+    l.ColumnWidths = "330;200;280"
+    l.ListStyle = 1
+    l.MultiSelect = 1
+    reg.Add l, "lstAvD"
+    Set c = MkLbl(fr, "lblAvMsg", "", 10, 342, 816, 38)
+    c.WordWrap = True
+    Set btnAvRep = MkBtn(fr, "btnAvRep", "Repartizeaza luna >>", 10, 384, 190, 26)
+    Set btnAvView = MkBtn(fr, "btnAvView", "Vizualizeaza documentele bifate >>", 206, 384, 250, 26)
+    Set btnAvOut = MkBtn(fr, "btnAvOut", "Tipareste documentele bifate >>", 462, 384, 250, 26)
+    btnAvOut.Font.Bold = True
+    fr.Visible = False
+End Sub
+
+Private Sub AvGo(ByVal k As Long)
+    avSub = k
+    frAv.Visible = (k = 2)
+    frMj.Visible = (k = 3)
+    frCt.Visible = (k = 4)
+    frMl.Visible = (k = 5)
+    If k = 5 Then
+        frMl.ZOrder 0
+        MlInit
+    ElseIf k = 4 Then
+        frCt.ZOrder 0
+        CtInit
+    ElseIf k = 2 Then
+        frAv.ZOrder 0
+        RefreshAv
+    ElseIf k = 3 Then
+        frMj.ZOrder 0
+        MjLuniDefault
+        MjRefresh
+    Else
+        RefreshFa
+    End If
+    RefreshSteps
+End Sub
+
+Private Sub btnAvS3_Click()
+    AvGo 3
+End Sub
+
+Private Sub btnAvS4_Click()
+    AvGo 4
+End Sub
+
+' ---------------- sub-tab "3. Citire index lunar" (in Avizier) ----------------
+
+Private Sub BuildCt(ByVal pg As Object)
+    Dim c As Object, fr As Object
+    Set frCt = FrameOver(pg, "frCt")
+    Set fr = frCt
+    Set c = MkLbl(fr, "lblCtAs", "", 10, 6, 810, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    Set c = MkLbl(fr, "lbCtHint", "Indexurile contoarelor (apa rece, apa calda, contor general, repartitoare) se citesc lunar. Alege luna, apoi deschide foaia de citire pentru a scrie indexurile sau importa citirile dintr-un fisier Excel / CSV primit de la furnizorul de citiri. Dupa citire, mergi la Facturi lunare si repartizeaza luna.", 10, 26, 810, 40)
+    c.ForeColor = RGB(0, 0, 160)
+    c.WordWrap = True
+    MkLbl fr, "lbCtLuna", "Luna cheltuielilor (ll.aaaa)", 10, 80, 150, 12
+    MkCbo fr, "cboCtLuna", 10, 93, 110, 18, True
+    Set btnFaCt = MkBtn(fr, "btnFaCt", "Citire index lunar >>", 140, 90, 190, 26)
+    btnFaCt.Font.Bold = True
+    Set btnFaIm = MkBtn(fr, "btnFaIm", "Importa citiri >>", 336, 90, 190, 26)
+    btnFaIm.Font.Bold = True
+    Set c = MkLbl(fr, "lblCtMsg", "", 10, 130, 816, 60)
+    c.WordWrap = True
+    fr.Visible = False
+End Sub
+
+Private Sub btnAvS1_Click()
+    AvGo 1
+End Sub
+
+Private Sub btnAvS2_Click()
+    AvGo 2
+End Sub
+
+Private Sub cboAvLuna_Change()
+    Do_cboAvLuna_Change
+End Sub
+
+Private Sub btnAvRep_Click()
+    Dim d As Date
+    If Not AvSync(d) Then Exit Sub
+    FaMsg "", True
+    btnFaCh_Click
+    RefreshAv
+    AvMsg Ctl("lblFaMsg").Caption, (Ctl("lblFaMsg").ForeColor <> RGB(160, 0, 0))
+End Sub
+
+Private Sub btnAvView_Click()
+    AvRun False
+End Sub
+
+Private Sub btnAvOut_Click()
+    AvRun True
+End Sub
+
+Private Sub AvRun(ByVal doPrint As Boolean)
+    Dim d As Date, aid As Long, i As Long, nSel As Long, ws(1 To 9) As Worksheet, lst As Object, nm As String
+    Dim names As String, bad As String, ok As Boolean, df As Double, nOk As Long, pr As String, pe As String
+    If Not AvSync(d) Then Exit Sub
+    aid = SelAsId()
+    Set lst = Ctl("lstAvD")
+    For i = 0 To lst.ListCount - 1
+        If lst.Selected(i) Then nSel = nSel + 1
+    Next i
+    If nSel = 0 Then
+        AvMsg "Bifeaza cel putin un document din lista.", False
+        Exit Sub
+    End If
+    If lst.Selected(0) Or lst.Selected(1) Or lst.Selected(2) Then
+        FaMsg "", True
+        btnFaCh_Click
+        If Not SheetExists("CH_" & aid) Then
+            RefreshAv
+            AvMsg Ctl("lblFaMsg").Caption, False
+            Exit Sub
+        End If
+    End If
+    noPrev = True
+    On Error GoTo eh
+    For i = 0 To 8
+        If lst.Selected(i) Then
+            Select Case i
+                Case 0: Set ws(1) = DbWb.Worksheets("CH_" & aid)
+                Case 1: Set ws(2) = AvizierMake(aid)
+                Case 2: Set ws(3) = CentrBuild(aid, d)
+                Case 3: Set ws(4) = MakeVenCh(aid, d)
+                Case 4
+                    df = MakeActivPasiv(aid, d, False, ok)
+                    If SheetExists("ACTIVPASIV_" & aid) Then Set ws(5) = DbWb.Worksheets("ACTIVPASIV_" & aid)
+                Case 5
+                    DoBuget
+                    If SheetExists("BUGET_" & aid) Then Set ws(6) = DbWb.Worksheets("BUGET_" & aid)
+                Case 6
+                    DoSemestrial
+                    If SheetExists("RAPORT_SEMESTRIAL_" & aid) Then Set ws(7) = DbWb.Worksheets("RAPORT_SEMESTRIAL_" & aid)
+                Case 7: Set ws(8) = ExplicBuild(aid, d)
+                Case 8: Set ws(9) = MakeVenChPer(aid, d)
+            End Select
+            If ws(i + 1) Is Nothing Then bad = bad & lst.List(i, 0) & "; "
+        End If
+    Next i
+    noPrev = False
+    On Error GoTo 0
+    For i = 1 To 9
+        If Not ws(i) Is Nothing Then
+            nOk = nOk + 1
+            names = names & vbCr & " - " & ws(i).Name
+        End If
+    Next i
+    If nOk = 0 Then
+        RefreshAv
+        AvMsg "Niciun document nu s-a putut intocmi: " & bad & "(pentru activ-pasiv, deschiderea trebuie validata in Setari contabile).", False
+        Exit Sub
+    End If
+    If doPrint Then
+        On Error Resume Next
+        pr = Application.ActivePrinter
+        On Error GoTo 0
+        If MsgBox("Trimit la imprimanta (" & pr & "):" & names, vbYesNo + vbQuestion, "Tiparire documente lunare") = vbNo Then
+            RefreshAv
+            AvMsg "Tiparire anulata. Documentele sunt intocmite in foile: " & Replace(Mid$(names, 2), vbCr, ""), True
+            Exit Sub
+        End If
+    End If
+    RefreshAv
+    AvMsg IIf(doPrint, "Trimise la imprimanta: ", "Previzualizate: ") & nOk & " document(e)" & IIf(bad <> "", ". Nu s-au putut intocmi: " & bad, "") & ". Contul bancar este in subsolul paginilor.", (bad = "")
+    For i = 1 To 9
+        If Not ws(i) Is Nothing Then
+            If doPrint Then
+                AvOut ws(i)
+            Else
+                PrintDirect ws(i)
+            End If
+        End If
+    Next i
+    Exit Sub
+eh:
+    noPrev = False
+    FastReset
+    AvMsg "Eroare la intocmirea documentelor: " & Err.Description, False
+End Sub
+
+' ============================================================
+'  Trimitere email (server SMTP): notificari de restanta, lista de plata, calculul facturilor
+' ============================================================
+
+Private Sub btnAvS5_Click()
+    AvGo 5
+End Sub
+
+Private Sub BuildMl(ByVal pg As Object)
+    Dim c As Object, fr As Object, l As Object
+    Set frMl = FrameOver(pg, "frMl")
+    Set fr = frMl
+    Set c = MkLbl(fr, "lblMlAs", "", 10, 6, 810, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    Set c = MkLbl(fr, "lbMlHint", "Trimite proprietarilor, prin serverul de email setat mai jos, notificari de restanta, lista de plata a apartamentului sau calculul facturilor (PDF atasat si detaliul in corpul mesajului). Alege tipul, apasa 'Pregateste lista', bifeaza apartamentele, fa o proba la adresa ta, apoi trimite. Parola nu se salveaza.", 10, 22, 810, 30)
+    c.ForeColor = RGB(0, 0, 160)
+    c.WordWrap = True
+    MkLbl fr, "lbMlTip", "Ce trimiti", 10, 56, 200, 12
+    MkCbo fr, "cboMlTip", 10, 69, 300, 18, False
+    MkLbl fr, "lbMlLuna", "Luna listei (ll.aaaa)", 320, 56, 100, 12
+    MkCbo fr, "cboMlLuna", 320, 69, 90, 18, False
+    MkLbl fr, "lbMlPL", "Restanta: luni minim", 420, 56, 100, 12
+    MkTxt fr, "txtMlPL", 420, 69, 60, 18
+    MkLbl fr, "lbMlPS", "Suma minima (lei)", 490, 56, 90, 12
+    MkTxt fr, "txtMlPS", 490, 69, 70, 18
+    MkLbl fr, "lbMlTm", "Termen plata (zile)", 570, 56, 100, 12
+    MkTxt fr, "txtMlTm", 570, 69, 60, 18
+    Set c = MkLbl(fr, "lbMlPN", "Pragul se aplica la notificarile de restanta (ambele conditii).", 640, 62, 180, 26)
+    c.WordWrap = True
+    c.ForeColor = RGB(90, 90, 90)
+    MkLbl fr, "lbMlSv", "Server SMTP", 10, 96, 150, 12
+    MkTxt fr, "txtMlSrv", 10, 109, 150, 18
+    MkLbl fr, "lbMlPt", "Port", 166, 96, 46, 12
+    MkTxt fr, "txtMlPort", 166, 109, 46, 18
+    MkLbl fr, "lbMlUs", "Utilizator (cont email)", 218, 96, 170, 12
+    MkTxt fr, "txtMlUser", 218, 109, 170, 18
+    MkLbl fr, "lbMlPw", "Parola (nu se salveaza)", 394, 96, 126, 12
+    Set c = MkTxt(fr, "txtMlPar", 394, 109, 120, 18)
+    c.PasswordChar = "*"
+    MkLbl fr, "lbMlFr", "Adresa expeditor", 520, 96, 170, 12
+    MkTxt fr, "txtMlFrom", 520, 109, 170, 18
+    MkChk fr, "chkMlSsl", "SSL (port 465)", 698, 109, 118, 18
+    MkLbl fr, "lbMlNm", "Nume expeditor", 10, 136, 200, 12
+    MkTxt fr, "txtMlNume", 10, 149, 200, 18
+    MkLbl fr, "lbMlTs", "Adresa pentru proba", 220, 136, 200, 12
+    MkTxt fr, "txtMlTest", 220, 149, 200, 18
+    Set btnMlSave = MkBtn(fr, "btnMlSave", "Salveaza setarile (fara parola)", 430, 147, 200, 22)
+    ColHead fr, "hMl", 186, 10, "Apartament", 110
+    ColHead fr, "hMl", 186, 120, "Proprietar", 170
+    ColHead fr, "hMl", 186, 290, "Email", 190
+    ColHead fr, "hMl", 186, 480, "Suma (lei)", 80
+    ColHead fr, "hMl", 186, 560, "Observatii", 260
+    Set l = fr.Controls.Add("Forms.ListBox.1", "lstMl", True)
+    l.Left = 10
+    l.Top = 200
+    l.Width = 816
+    l.Height = 140
+    l.ColumnCount = 5
+    l.ColumnWidths = "110;170;190;80;260"
+    l.ListStyle = 1
+    l.MultiSelect = 1
+    reg.Add l, "lstMl"
+    Set c = MkLbl(fr, "lblMlMsg", "", 10, 344, 816, 38)
+    c.WordWrap = True
+    Set btnMlList = MkBtn(fr, "btnMlList", "Pregateste lista >>", 10, 384, 190, 26)
+    Set btnMlTst = MkBtn(fr, "btnMlTst", "Trimite proba la adresa de proba >>", 206, 384, 250, 26)
+    Set btnMlSnd = MkBtn(fr, "btnMlSnd", "Trimite mesajele bifate >>", 462, 384, 250, 26)
+    btnMlSnd.Font.Bold = True
+    fr.Visible = False
+End Sub
+
+Private Sub btnMlSave_Click()
+    Do_btnMlSave_Click
+End Sub
+
+Private Sub btnMlList_Click()
+    Do_btnMlList_Click
+End Sub
+
+Private Sub btnMlTst_Click()
+    Do_btnMlTst_Click
+End Sub
+
+Private Sub btnMlSnd_Click()
+    Do_btnMlSnd_Click
+End Sub
+
+Private Sub BuildMj(ByVal pg As Object)
+    Dim c As Object, fr As Object, l As Object, i As Long
+    Set frMj = FrameOver(pg, "frMj")
+    Set fr = frMj
+    Set c = MkLbl(fr, "lblMjTitle", "Majorari de fonduri - suma fixa pe apartament, dupa numarul de camere", 10, 6, 810, 16)
+    c.Font.Bold = True
+    c.Font.Size = 11
+    Set c = MkLbl(fr, "lbMjHint", "Stabilesti suma pentru fiecare numar de camere existent in asociatie (ex. 1 camera = 100 lei, 2 camere = 200 lei) si, daca exista, pentru spatiile comerciale; plata integrala (numar de rate = 1) sau in rate egale. Rata lunii intra automat in lista de plata, iar plata se face pe chitanta, la Fond rulment / Fond reparatii. Ratele neplatite raman restante si se aduna cu rata urmatoare.", 10, 24, 810, 28)
+    c.ForeColor = RGB(0, 0, 160)
+    c.WordWrap = True
+    MkLbl fr, "lbMj1", "Fond", 10, 56, 230, 12
+    Set cboMjFond = MkCbo(fr, "cboMjFond", 10, 68, 230, 18, False)
+    cboMjFond.AddItem "Fond rulment"
+    cboMjFond.AddItem "Fond reparatii"
+    cboMjFond.ListIndex = 0
+    MkLbl fr, "lbMj2", "Denumire / scop", 10, 92, 230, 12
+    MkTxt fr, "txtMjDen", 10, 104, 230, 18
+    MkLbl fr, "lbMj3", "Hotararea adunarii generale (nr. / data)", 10, 128, 230, 12
+    MkTxt fr, "txtMjAg", 10, 140, 230, 18
+    MkLbl fr, "lbMj4", "Prima luna de plata", 10, 164, 230, 12
+    MkCbo fr, "cboMjLuna", 10, 176, 160, 18, False
+    MkLbl fr, "lbMj5", "Numar de rate", 260, 56, 100, 12
+    MkTxt fr, "txtMjNr", 260, 68, 100, 18
+    MkLbl fr, "lbMj5b", "sau suma unei rate (lei)", 372, 56, 118, 12
+    MkTxt fr, "txtMjRata", 372, 68, 118, 18
+    MkLbl fr, "lbMj7", "Se aplica la", 260, 92, 230, 12
+    Set cboMjDom = MkCbo(fr, "cboMjDom", 260, 104, 230, 18, False)
+    cboMjDom.AddItem "Toata asociatia"
+    cboMjDom.AddItem "Scari alese"
+    cboMjDom.AddItem "Apartamente alese"
+    cboMjDom.ListIndex = 0
+    Set c = MkLbl(fr, "lbMj6", "", 260, 128, 230, 12)
+    Set l = fr.Controls.Add("Forms.ListBox.1", "lstMjSc", True)
+    l.Left = 260
+    l.Top = 140
+    l.Width = 230
+    l.Height = 56
+    l.MultiSelect = 1
+    l.ListStyle = 1
+    l.Visible = False
+    reg.Add l, "lstMjSc"
+    Set c = MkLbl(fr, "lbMjT0", "Suma pe apartament, dupa numarul de camere (lei)", 510, 56, 310, 12)
+    c.Font.Bold = True
+    For i = 1 To 7
+        MkLbl fr, "lbMjT" & CStr(i), MjTarName(i), 510, 74 + (i - 1) * 21, 140, 12
+        MkTxt fr, "txtMjT" & CStr(i), 650, 71 + (i - 1) * 21, 90, 18
+    Next i
+    Set c = MkLbl(fr, "lbMj8", "Majorari existente", 10, 204, 600, 12)
+    c.Font.Bold = True
+    Set l = fr.Controls.Add("Forms.ListBox.1", "lstMj", True)
+    l.Left = 10
+    l.Top = 218
+    l.Width = 816
+    l.Height = 96
+    l.ColumnCount = 8
+    l.ColumnWidths = "90;190;70;80;100;90;90;100"
+    reg.Add l, "lstMj"
+    Set c = MkLbl(fr, "lblMjMsg", "", 10, 318, 816, 60)
+    c.WordWrap = True
+    Set btnMjSave = MkBtn(fr, "btnMjSave", "Salveaza majorarea >>", 10, 384, 170, 26)
+    Set btnMjCan = MkBtn(fr, "btnMjCan", "Anuleaza majorarea selectata", 186, 384, 200, 26)
+    Set btnMjRoom = MkBtn(fr, "btnMjRoom", "Completeaza camerele deduse", 392, 384, 210, 26)
+    Set btnMjRep = MkBtn(fr, "btnMjRep", "Situatia majorarilor >>", 608, 384, 200, 26)
+    fr.Visible = False
+End Sub
+
+Private Sub cboMjDom_Change()
+    Do_cboMjDom_Change
+End Sub
+
+Private Sub btnMjSave_Click()
+    Do_btnMjSave_Click
+End Sub
+
+Private Sub btnMjCan_Click()
+    Do_btnMjCan_Click
+End Sub
+
+Private Sub btnMjRoom_Click()
+    Do_btnMjRoom_Click
+End Sub
+
+Private Sub btnMjRep_Click()
+    Do_btnMjRep_Click
+End Sub

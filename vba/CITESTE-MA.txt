@@ -1,0 +1,76 @@
+REGISTRU CENTRAL - refactorizare (impartire formular in module)
+================================================================
+
+CE S-A SCHIMBAT
+---------------
+Inainte: tot codul (884 KB, 22.142 linii, 755 proceduri) era in formularul frmProprietari.
+Acum:    formularul are 174 KB (4.621 linii) - doar constructia interfetei, navigarea si
+         evenimentele. Restul e in 10 module standard:
+
+  modStare      variabilele de date, constantele (SH_*), API Windows, ResetState
+  modUtil       functii ajutatoare (CellS, VS, LoadBlk, FastOn/Off, Ctl, Mk*...), validari
+  modAsociatie  asociatii, apartamente, CNP/CUI, ANAF
+  modStructura  blocuri, scari, IBAN, contoare, apometre
+  modFacturi    facturi, furnizori, plati, repartizare, citiri, import
+  modIncasari   coloane lista, incasari, restante, penalizari, chitante, dispozitii
+  modDocumente  documente, registre, rapoarte contabile
+  modPersonal   angajati, pontaj, salarii, contracte, adeverinte
+  modRegistre   mandate, procese-verbale, contracte
+  modAvizier    avizier, email, majorari fonduri
+
+Reguli folosite (logica NU s-a schimbat):
+  * procedurile s-au mutat neschimbate; in modul, controalele se acceseaza prin
+    registrul existent: lstFa.Clear  ->  Ctl("lstFa").Clear
+  * un handler de eveniment mutat ramane in formular ca un singur rand:
+        Private Sub btnFaAdd_Click()
+            Do_btnFaAdd_Click
+        End Sub
+    iar corpul lui e "Public Sub Do_btnFaAdd_Click()" intr-un modul
+  * "Me" din codul mutat a devenit "frmProprietari"
+  * variabilele formularului sunt acum Public in modStare; ResetState (apelat primul
+    in UserForm_Initialize) le goleste, exact cum se intampla la fiecare Unload
+  * toate modulele au "Option Private Module" (nu apar in Alt+F8, nu se vad din alte fisiere)
+
+Corecturi mici incluse:
+  1. AsRowOf citeste coloana A o singura data (era un apel Excel pe fiecare rand; e apelata
+     de 82 de ori in cod).
+  2. Chitanta, dispozitia de plata si o adeverinta foloseau CDate(celula) - daca data
+     lipsea sau era text ne-recunoscut, aparea "Type mismatch". Acum folosesc DtTxt.
+  3. Sterse 4 declaratii WithEvents nefolosite (btnInRap, btnInDsp, btnInReg, btnInDoc -
+     butoanele nu erau niciodata create; subrutinele lor sunt apelate direct si raman).
+  4. Stearsa constanta nefolosita MAXN.
+
+INSTALARE (aprox. 5 minute)
+---------------------------
+ 0. Pastreaza o copie a Registru_Central.xlam (macro-ul face si el una automat).
+ 1. Excel > File > Options > Trust Center > Trust Center Settings > Macro Settings >
+    bifeaza "Trust access to the VBA project object model".
+ 2. Deschide Registru_Central.xlam (sau verifica sa fie incarcat). Inchide formularul.
+ 3. Deschide un registru NOU, gol. Alt+F11 > File > Import File > modInstalare.bas
+    (in registrul gol, NU in add-in).
+ 4. Ruleaza InstaleazaRefactorizarea (F5) si alege acest folder.
+ 5. In VBE selecteaza proiectul add-in-ului > Debug > Compile VBAProject.
+    Daca apare o eroare: noteaza modulul + linia si trimite-mi-le.
+ 6. Testeaza: deschide un registru, treci prin fiecare tab, salveaza un apartament,
+    o factura, o incasare, genereaza un document, tipareste o chitanta.
+ 7. Dupa test, poti debifa optiunea de la pasul 1. Registrul gol nu trebuie salvat.
+
+Daca dupa reimportare apar module cu nume ca "modStare1", sterge duplicatele vechi.
+
+REVENIRE
+--------
+Inchide Excel si inlocuieste add-in-ul cu Registru_Central_backup_<data>.xlam
+(creat automat langa add-in la pasul 4).
+
+REGULI PENTRU CE CONSTRUIESTI DE ACUM
+-------------------------------------
+  * Cod nou de logica (calcule, documente, lucru cu foi) -> in modulul domeniului, ca
+    Public Sub/Function. In formular raman doar Build*, navigarea si handlerele scurte.
+  * Un modul sa nu depaseasca ~150-200 KB; cand creste, deschide unul nou (ex. modFacturi2).
+  * O procedura sa nu depaseasca ~300 de linii (limita dura e 64 KB compilat / procedura).
+  * Nu folosi niciodata "Cells(" fara foaie in fata: CellS (functia ta) are acelasi nume
+    pentru VBA (nu tine cont de majuscule) si acum e publica. Scrie mereu ws.Cells(...).
+  * Nu folosi nume publice duplicate intre module (eroare "Ambiguous name detected").
+  * Exporta regulat modulele (File > Export) - sunt copia ta de siguranta.
+
+Folderul "original" contine codul extras din versiunea primita, nemodificat.
