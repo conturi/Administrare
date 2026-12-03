@@ -158,8 +158,6 @@ Private WithEvents btnDaX As MSForms.CommandButton
 Private WithEvents btnDcNot As MSForms.CommandButton
 Private WithEvents btnDcNotAll As MSForms.CommandButton
 Private WithEvents btnRrSit As MSForms.CommandButton
-Private WithEvents btnSpGo As MSForms.CommandButton
-Private WithEvents btnSpClose As MSForms.CommandButton
 Private WithEvents btnDcRap As MSForms.CommandButton
 Private WithEvents btnDcCen As MSForms.CommandButton
 Private WithEvents btnDcPen As MSForms.CommandButton
@@ -207,10 +205,6 @@ Private WithEvents cboFmt As MSForms.ComboBox
 Private WithEvents btnChSer As MSForms.CommandButton
 Private WithEvents btnRrChq As MSForms.CommandButton
 Private WithEvents cboFmt2 As MSForms.ComboBox
-Private WithEvents btnDcSitVal As MSForms.CommandButton
-Private WithEvents btnOpChk As MSForms.CommandButton
-Private WithEvents btnOpLock As MSForms.CommandButton
-Private WithEvents btnOpMore As MSForms.CommandButton
 Private WithEvents btnOpSave As MSForms.CommandButton
 Private WithEvents btnOpClose As MSForms.CommandButton
 Private WithEvents lstOpDeb As MSForms.ListBox
@@ -362,8 +356,7 @@ Private WithEvents btnMcUpd As MSForms.CommandButton
 Private WithEvents btnMcDel As MSForms.CommandButton
 Private WithEvents cboMcTip As MSForms.ComboBox
 Private WithEvents lstMc As MSForms.ListBox
-Private WithEvents btnCtSum As MSForms.CommandButton
-Private WithEvents btnCasa As MSForms.CommandButton
+Private WithEvents btnStSit As MSForms.CommandButton
 Private WithEvents txtAsCui As MSForms.TextBox
 Private WithEvents txtIban As MSForms.TextBox
 Private WithEvents lstIb As MSForms.ListBox
@@ -1210,29 +1203,12 @@ Private Sub BuildPageSt(ByVal pg As Object)
     Set btnIbAdd = MkBtn(frCs, "btnIbAdd", "Adauga", 10, 257, 66, 20)
     Set btnIbUpd = MkBtn(frCs, "btnIbUpd", "Salveaza", 80, 257, 66, 20)
     Set btnIbDel = MkBtn(frCs, "btnIbDel", "Sterge", 150, 257, 66, 20)
-    Set c = MkLbl(frCs, "lbSt5m", "2. Mijloace banesti la luna de inceput", 10, 284, 206, 12)
+    Set c = MkLbl(frCs, "lbSt5m", "2. Mijloace banesti si 4. Bilant de deschidere", 10, 284, 206, 12)
     c.Font.Bold = True
-    MkLbl frCs, "lbCt1", "Suma in contul selectat (lei)", 10, 298, 206, 12
-    MkTxt frCs, "txtCtSum", 10, 310, 108, 18
-    Set btnCtSum = MkBtn(frCs, "btnCtSum", "Salveaza suma", 124, 309, 92, 20)
-    MkLbl frCs, "lbCs1", "Bani in casa (lei)", 10, 334, 206, 12
-    MkTxt frCs, "txtCasa", 10, 346, 108, 18
-    Set btnCasa = MkBtn(frCs, "btnCasa", "Salveaza casa", 124, 345, 92, 20)
-    Set c = MkLbl(frCs, "lblMb", "", 10, 370, 206, 28)
-    c.Font.Bold = True
-    Set c = MkLbl(frCs, "lbOp0", "4. Bilant de deschidere (Activ = Pasiv)", 560, 44, 260, 12)
-    c.Font.Bold = True
-    Set c = MkLbl(frCs, "lblOpVal", "", 560, 58, 262, 102)
+    Set c = MkLbl(frCs, "lbSt5n", TextC("BuildPageSt_006"), 10, 298, 206, 50)
     c.WordWrap = True
-    Set btnOpChk = MkBtn(frCs, "btnOpChk", "Verifica", 560, 162, 70, 22)
-    Set btnOpLock = MkBtn(frCs, "btnOpLock", "Valideaza si blocheaza", 636, 162, 150, 22)
-    Set btnOpMore = MkBtn(frCs, "btnOpMore", "Alte solduri de deschidere >>", 560, 188, 226, 22)
-    Set c = MkLbl(frCs, "lblOpMsg", "", 560, 214, 262, 38)
-    c.WordWrap = True
-    Set c = MkLbl(frCs, "lbOp1", TextC("BuildPageSt_003"), 560, 254, 262, 52)
-    c.WordWrap = True
-    c.Font.Size = 7
     c.ForeColor = RGB(89, 89, 89)
+    Set btnStSit = MkBtn(frCs, "btnStSit", "Deschide situatia soldurilor >>", 10, 352, 206, 22)
     Set c = MkLbl(frCs, "lbSt4b", "3. Penalitati si verificari apometre (ani)", 240, 44, 294, 12)
     c.Font.Bold = True
     MkLbl frCs, "lbT2", "Zile de gratie", 240, 60, 96, 12
@@ -1270,7 +1246,6 @@ Private Sub BuildPageSt(ByVal pg As Object)
     Set btnChSer = MkBtn(frCs, "btnChSer", "Salveaza seria", 722, 340, 100, 20)
     MkChk frCs, "chkChRes", "Reia numerotarea de la primul numar in fiecare an", 560, 362, 262, 16
     Set c = MkLbl(frCs, "lblChSerInf", "", 560, 379, 262, 12)
-    BuildOpX frCs
     c.ForeColor = RGB(89, 89, 89)
     Set c = MkLbl(pg, "lblStMsg", "", 6, 392, 616, 26)
     c.ForeColor = RGB(160, 0, 0)
@@ -1464,12 +1439,11 @@ Private Sub btnIbDel_Click()
     Do_btnIbDel_Click
 End Sub
 
-Private Sub btnCtSum_Click()
-    Do_btnCtSum_Click
-End Sub
 
-Private Sub btnCasa_Click()
-    Do_btnCasa_Click
+Private Sub btnStSit_Click()
+    ' punctele 2 si 4 s-au mutat in Registre contabile > Situatia soldurilor
+    AcctNav 4
+    If frRr.Visible Then Do_btnRrSit_Click
 End Sub
 
 Private Sub BuildMeters(ByVal pg As Object)
@@ -3349,7 +3323,7 @@ nxtInv:
             End If
         End If
     Else
-        apTxt = " Activ-Pasiv nu s-a generat: valideaza deschiderea (Setari contabile)."
+        apTxt = " Activ-Pasiv nu s-a generat: valideaza deschiderea (Registre contabile > Situatia soldurilor)."
     End If
     If warn <> "" Then
         FaMsg "Foaia " & nm & TextC("btnFaCh_Click_004") & apTxt, False
@@ -3896,7 +3870,7 @@ Private Sub BuildIn(ByVal pg As Object)
     reg.Add lstInPl, "lstInPl"
     SnapNames pg, ncIn
     Set frCs = FrameOver(pg, "frCs")
-    Set c = MkLbl(frCs, "lblCsTitle", "Setari contabile ale asociatiei (conturi, bani in casa, penalitati)", 10, 6, 800, 16)
+    Set c = MkLbl(frCs, "lblCsTitle", "Setari contabile ale asociatiei (conturi, penalitati, chitante)", 10, 6, 800, 16)
     c.Font.Bold = True
     c.Font.Size = 11
     Set btnCsClose = MkBtn(frCs, "btnCsClose", "<< Inapoi la incasari", 240, 392, 150, 20)
@@ -4773,41 +4747,12 @@ Private Sub BuildRr(ByVal pg As Object)
     Set btnRrChq = MkBtn(frRr, "btnRrChq", "Plaja chitantelor folosite (pe serii) >>", 10, 286, 266, 28)
     Set c = MkLbl(frRr, "lblRrMsg", "", 10, 324, 816, 40)
     c.WordWrap = True
-    BuildSp frRr
+    SpBuild frRr
+    BuildOpX frRr
     BuildRx frRr
     frRr.Visible = False
 End Sub
 
-' fereastra Situatia soldurilor (apare la apasarea butonului, langa el)
-Private Sub BuildSp(ByVal host As Object)
-    Dim f As Object, c As Object
-    Set f = host.Controls.Add("Forms.Frame.1", "frSp", True)
-    f.Left = 284
-    f.Top = 252
-    f.Width = 540
-    f.Height = 78
-    f.Caption = ""
-    f.BackColor = RGB(248, 248, 240)
-    f.SpecialEffect = 0
-    f.BorderStyle = 1
-    reg.Add f, "frSp"
-    Set c = MkLbl(f, "lbSpT", "Situatia soldurilor activ / pasiv (cod 14-6-30/d)", 8, 6, 420, 14)
-    c.Font.Bold = True
-    Set btnSpClose = MkBtn(f, "btnSpClose", "Inchide", 446, 3, 86, 20)
-    Set c = MkLbl(f, "lbDc2", "Data situatiei (zz.ll.aaaa)", 8, 31, 120, 12)
-    c.Font.Bold = True
-    MkTxt f, "txtDcSitD", 130, 28, 80, 18
-    Set btnSpGo = MkBtn(f, "btnSpGo", "Genereaza situatia >>", 218, 26, 154, 22)
-    btnSpGo.Font.Bold = True
-    Set btnDcSitVal = MkBtn(f, "btnDcSitVal", "Valideaza situatia >>", 378, 26, 154, 22)
-    Set c = MkLbl(f, "lbDc3", "", 8, 54, 524, 20)
-    c.WordWrap = True
-    c.ForeColor = RGB(89, 89, 89)
-    ' mesajele apar in randul de mesaje al paginii (lblRrMsg); eticheta ramane ascunsa
-    Set c = MkLbl(f, "lblSpMsg", "", 8, 54, 10, 10)
-    c.Visible = False
-    f.Visible = False
-End Sub
 
 Private Sub btnRrSit_Click()
     Do_btnRrSit_Click
@@ -4878,13 +4823,7 @@ Private Sub btnRxX_Click()
 End Sub
 
 
-Private Sub btnSpGo_Click()
-    Do_btnSpGo_Click
-End Sub
 
-Private Sub btnSpClose_Click()
-    Ctl("frSp").Visible = False
-End Sub
 
 Private Sub btnInReg_Click()
     Do_btnInReg_Click
@@ -5056,9 +4995,6 @@ Private Sub btnRrExc_Click()
 End Sub
 
 
-Private Sub btnDcSitVal_Click()
-    Do_btnDcSitVal_Click
-End Sub
 
 ' fereastra Alte solduri de deschidere (furnizori, sume speciale, penalizari, debitori, diferenta la preluare)
 Private Sub BuildOpX(ByVal host As Object)
@@ -5123,9 +5059,6 @@ Private Sub BuildOpX(ByVal host As Object)
     f.Visible = False
 End Sub
 
-Private Sub btnOpMore_Click()
-    Do_btnOpMore_Click
-End Sub
 
 Private Sub btnOpSave_Click()
     Do_btnOpSave_Click
@@ -5133,6 +5066,7 @@ End Sub
 
 Private Sub btnOpClose_Click()
     Ctl("frOp").Visible = False
+    OpRefresh
 End Sub
 
 Private Sub lstOpDeb_Click()
@@ -5231,13 +5165,7 @@ Private Sub BuildDbt(ByVal host As Object)
     f.Visible = False
 End Sub
 
-Private Sub btnOpChk_Click()
-    Do_btnOpChk_Click
-End Sub
 
-Private Sub btnOpLock_Click()
-    Do_btnOpLock_Click
-End Sub
 
 Private Sub btnDcRap_Click()
     Do_btnDcRap_Click
@@ -6359,7 +6287,7 @@ Private Sub AvRun(ByVal doPrint As Boolean)
     Next i
     If nOk = 0 Then
         RefreshAv
-        AvMsg "Niciun document nu s-a putut intocmi: " & bad & "(pentru activ-pasiv, deschiderea trebuie validata in Setari contabile).", False
+        AvMsg "Niciun document nu s-a putut intocmi: " & bad & "(pentru activ-pasiv, deschiderea trebuie validata in Registre contabile > Situatia soldurilor).", False
         Exit Sub
     End If
     If doPrint Then

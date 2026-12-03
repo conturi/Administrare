@@ -313,6 +313,31 @@ Corecturi dupa testul complet pe o asociatie noua (7 AB, o luna de activitate):
  * Conturi: eticheta nu mai repeta "Banca Banca ...".
  * Trimitere email: etichetele de sus nu se mai suprapun.
 
+VERSIUNEA 3.56 (03.12.2026)
+----------------------------
+ * Situatia soldurilor activ / pasiv (cod 14-6-30/d) are fereastra proprie pe ecran, in Registre contabile:
+   modul nou modSituatie (SpBuild, SpGo, SpPaint, SpDet, SpOpArr, Do_btnRrSit_Click, Do_btnDcSitVal_Click, OpRefresh)
+   si clasa clsSitEv (evenimentele butoanelor, ale randurilor si ale casutelor, dupa Tag: "D:A1" = detalii, "C:GO" = comanda).
+   frSp acopera tot frRr: Ziua (txtDcSitD, cu calendar), Verifica, Valideaza si blocheaza, Tipareste,
+   Alte solduri de deschidere, Optiuni..., Inchide; grila Activ 1-7 / Pasiv 1-6 cu Detalii... pe fiecare rand,
+   totalurile, corelatia; jos casa si conturile (txtSpCv0 = casa, txtSpCv1..6 = conturile), detaliile randului ales
+   (lstSpDet) si mesajele (lblSpMsg).
+ * Doua moduri, dupa Ziua: <= prima zi a lunii de inceput (OpStart) = bilant de deschidere (SpOpArr pune soldurile
+   preluate pe rubricile formularului; casutele scriu ASOCIATII col. 21 si IBANURI col. 5; Valideaza = open_lock);
+   alta zi = situatia la acea zi (SitCalc; casutele primesc soldul din extrase, comparat cu registrul; Valideaza =
+   sit_lock + rand in SITUATII_SOLDURI, ca inainte, fara ferestrele InputRo, cu exceptia conturilor peste al 6-lea).
+   Cat timp deschiderea nu e validata, fereastra se deschide pe bilantul de deschidere.
+ * Optiuni (setarile sit_o1, sit_o2, implicit 1): 1 = datoriile la fonduri si penalizarile in A4 / P1, P2, P4;
+   2 = facturile nerepartizate si neachitate deloc in A6 / P5 (si A7 pentru penalitati). Debifate, suma iese din
+   ambele parti; echilibrul nu se schimba.
+ * Setari contabile: punctele 2 (Mijloace banesti) si 4 (Bilant de deschidere) eliminate (txtCtSum, btnCtSum, txtCasa,
+   btnCasa, lblMb, lblOpVal, btnOpChk, btnOpLock, btnOpMore, lblOpMsg, lbOp1; ShowMb, Do_btnCtSum_Click, Do_btnCasa_Click,
+   Do_btnOpChk_Click, Do_btnOpLock_Click, BuildSp, DoSolduri, Do_btnSpGo_Click). In locul lor: nota lbSt5n si butonul
+   btnStSit "Deschide situatia soldurilor >>". frOp (Alte solduri de deschidere) se construieste acum in frRr.
+ * SitBuild(..., Optional opening) tipareste si bilantul de deschidere; cheile de control sunt in SitKeys (comune
+   foii si ferestrei). Etichetele rubricilor: SitLabA / SitLabP. Texte noi in TEXTE: SpBuild_001-004, BuildPageSt_006;
+   OpRefresh_001 modificat.
+
 VERSIUNEA 3.55 (03.12.2026)
 ----------------------------
  * Proprietari: sumarul de sus (lblTot, UpdateTot in modAsociatie) are al treilea rand "Incalzire": numarul de

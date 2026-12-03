@@ -4,7 +4,7 @@ Option Private Module
 
 ' ============================================================
 '  Debitorii asociatiei (Activ, randul 5 al situatiei soldurilor)
-'  - se preiau la deschidere (Setari contabile > Alte solduri de deschidere)
+'  - se preiau la deschidere (Situatia soldurilor, bilantul de deschidere > Alte solduri de deschidere)
 '  - scad prin recuperare (Dispozitii > Recuperare de la debitor)
 '  - sau prin scoatere din evidenta, cu hotararea adunarii generale,
 '    acoperita dintr-un fond ales
@@ -221,7 +221,7 @@ Public Sub Do_btnOpDebAdd_Click()
     SetT "txtOpDeb", ""
     SetT "txtOpDebX", ""
     OpRefresh
-    OpXMsg IIf(id > 0, "Debitor modificat. ", "Debitor adaugat. ") & Replace(Ctl("lblOpVal").Caption, vbCr, "  "), True
+    OpXMsg IIf(id > 0, "Debitor modificat. ", "Debitor adaugat. ") & "Bilantul de deschidere a fost recalculat.", True
 End Sub
 
 Public Sub Do_btnOpDebDel_Click()
@@ -237,7 +237,7 @@ Public Sub Do_btnOpDebDel_Click()
     DbtDel dbtId(i + 1)
     DbtOpFill aid
     OpRefresh
-    OpXMsg "Debitor sters. " & Replace(Ctl("lblOpVal").Caption, vbCr, "  "), True
+    OpXMsg "Debitor sters. Bilantul de deschidere a fost recalculat.", True
 End Sub
 
 Public Sub OpXMsg(ByVal t As String, ByVal ok As Boolean)

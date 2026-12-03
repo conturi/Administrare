@@ -705,22 +705,6 @@ End Sub
 
 ' ---------------- Situatia soldurilor ----------------
 
-Public Sub DoSolduri()
-    Dim aid As Long, dSit As Date, ok As Boolean, df As Double
-    aid = SelAsId()
-    If aid = 0 Then
-        InMsg "Selecteaza mai intai asociatia (alege asociatia in tabul 1. Asociatie).", False
-        Exit Sub
-    End If
-    If Gt("txtDcSitD") = "" Then
-        dSit = Date
-    ElseIf Not ParseDt(Gt("txtDcSitD"), dSit) Then
-        InMsg "Data situatiei: foloseste formatul zz.ll.aaaa.", False
-        Exit Sub
-    End If
-    df = SitBuild(aid, dSit, True, ok)
-    If ok Then InMsg "Situatia soldurilor la " & Format$(dSit, "dd.mm.yyyy") & " este in foaia ACTIVPASIV_" & aid & IIf(gSitBad = "", " (toate cheile de control se verifica).", IIf(UBound(Split(gSitBad, vbCrLf)) = 1, " (o cheie de control nu se verifica", " (" & CStr(UBound(Split(gSitBad, vbCrLf))) & " chei de control nu se verifica") & " - vezi mesajul si detaliile din foaie)."), (gSitBad = "")
-End Sub
 
 ' ---------------- Notificari de restanta ----------------
 
@@ -1727,21 +1711,7 @@ Public Sub Do_btnRrExc_Click()
 End Sub
 
 ' Contabilitate > Registre contabile > Situatia soldurilor: fereastra cu data si validarea
-Public Sub Do_btnRrSit_Click()
-    If SelAsId() = 0 Then
-        RrMsg "Selecteaza mai intai asociatia (alege asociatia in tabul 1. Asociatie).", False
-        Exit Sub
-    End If
-    If Gt("txtDcSitD") = "" Then SetT "txtDcSitD", Format$(Date, "dd.mm.yyyy")
-    SitLockLbl
-    Ctl("lblSpMsg").Caption = ""
-    Ctl("frSp").Visible = True
-    Ctl("frSp").ZOrder 0
-End Sub
 
-Public Sub Do_btnSpGo_Click()
-    DoSolduri
-End Sub
 
 
 ' situatia soldurilor la sfarsitul lunii d (folosita dupa repartizarea lunii si la setul de documente)
@@ -1762,7 +1732,7 @@ Public Function OpLockText(ByVal aid As Long) As String
     Dim s As String
     s = SetFrom(SetAll(aid), "open_lock", "")
     If s = "" Then
-        OpLockText = "Deschiderea NU este validata (Contabilitate > Setari contabile, punctul 4)."
+        OpLockText = "Deschiderea NU este validata (Registre contabile > Situatia soldurilor, Ziua = prima zi a lunii de inceput)."
     Else
         OpLockText = "Deschidere validata la " & s & "."
     End If
@@ -1868,36 +1838,8 @@ Public Function OpCalc(ByVal aid As Long, ByRef casa As Double, ByRef banca As D
     OpCalc = Round(casa + banca + rest + gOpDeb - (fr + frep + alte + gOpFurn + gOpSs + gOpFpen + gOpDif), 2)
 End Function
 
-Public Sub OpRefresh()
-    Dim aid As Long, casa As Double, banca As Double, rest As Double, fr As Double, frep As Double, alte As Double, dif As Double, s As String
-    aid = SelAsId()
-    If aid = 0 Then Exit Sub
-    Dim opA As Double, opP As Double
-    dif = OpCalc(aid, casa, banca, rest, fr, frep, alte)
-    opA = casa + banca + rest + gOpDeb
-    opP = fr + frep + alte + gOpFurn + gOpSs + gOpFpen
-    s = "ACTIV: casa " & Format$(casa, "0.00") & " + banca " & Format$(banca, "0.00") & " + restante (cu luna curenta si fondurile restante) " & Format$(rest, "0.00") & _
-        IIf(Abs(gOpDeb) > 0.005, " + debitori " & Format$(gOpDeb, "0.00"), "") & IIf(gOpDif < -0.005, " + bani lipsa la preluare " & Format$(-gOpDif, "0.00"), "") & _
-        " = " & Format$(opA + IIf(gOpDif < 0, -gOpDif, 0), "0.00") & vbCr & _
-        "PASIV: fond rulment " & Format$(fr, "0.00") & " + fond reparatii " & Format$(frep, "0.00") & " + alte fonduri " & Format$(alte, "0.00") & _
-        IIf(Abs(gOpFurn) > 0.005, " + furnizori " & Format$(gOpFurn, "0.00"), "") & IIf(Abs(gOpSs) > 0.005, " + sume speciale " & Format$(gOpSs, "0.00"), "") & _
-        IIf(Abs(gOpFpen) > 0.005, " + fond penalizari " & Format$(gOpFpen, "0.00"), "") & IIf(gOpDif > 0.005, " + bani in plus la preluare " & Format$(gOpDif, "0.00"), "") & _
-        " = " & Format$(opP + IIf(gOpDif > 0, gOpDif, 0), "0.00") & vbCr & _
-        "DIFERENTA: " & Format$(dif, "0.00") & " lei"
-    Ctl("lblOpVal").Caption = s
-    If OpLocked(aid) Then
-        Ctl("lblOpMsg").Caption = OpLockText(aid) & " Soldurile de deschidere nu mai pot fi modificate."
-        Ctl("lblOpMsg").ForeColor = RGB(0, 110, 0)
-    ElseIf Abs(dif) < 0.005 Then
-        Ctl("lblOpMsg").Caption = "Echilibrat. Apasa 'Valideaza si blocheaza' ca sa fixezi deschiderea."
-        Ctl("lblOpMsg").ForeColor = RGB(0, 110, 0)
-    Else
-        Ctl("lblOpMsg").Caption = TextC("OpRefresh_001")
-        Ctl("lblOpMsg").ForeColor = RGB(160, 0, 0)
-    End If
-End Sub
 
-' ---- Alte solduri de deschidere (fereastra din Setari contabile, pct. 4) ----
+' ---- Alte solduri de deschidere (fereastra din Situatia soldurilor, bilantul de deschidere) ----
 Public Sub Do_btnOpMore_Click()
     Dim aid As Long, lk As Boolean, n As Long, f As Double, dSt As Date, nm As Variant, i As Long
     aid = SelAsId()
@@ -1996,34 +1938,11 @@ Public Sub Do_btnOpSave_Click()
     SaveData
     DbtOpFill aid
     OpRefresh
-    Ctl("lblOpXMsg").Caption = "Salvat. " & Replace(Ctl("lblOpVal").Caption, vbCr, "  ")
+    Ctl("lblOpXMsg").Caption = "Salvat. Bilantul de deschidere a fost recalculat in grila situatiei."
     Ctl("lblOpXMsg").ForeColor = RGB(0, 110, 0)
 End Sub
 
-Public Sub Do_btnOpChk_Click()
-    If SelAsId() = 0 Then Exit Sub
-    OpRefresh
-End Sub
 
-Public Sub Do_btnOpLock_Click()
-    Dim aid As Long, casa As Double, banca As Double, rest As Double, fr As Double, frep As Double, alte As Double, dif As Double
-    aid = SelAsId()
-    If aid = 0 Then Exit Sub
-    If OpLocked(aid) Then
-        OpRefresh
-        Exit Sub
-    End If
-    dif = OpCalc(aid, casa, banca, rest, fr, frep, alte)
-    If Abs(dif) >= 0.005 Then
-        OpRefresh
-        Ctl("lblOpMsg").Caption = "Nu se poate valida: Activ difera de Pasiv cu " & Format$(dif, "0.00") & " lei. Corecteaza sumele mai intai."
-        Exit Sub
-    End If
-    If MsgRo(TextC("Do_btnOpLock_Click_001"), vbYesNo + vbQuestion, "Valideaza deschiderea") = vbNo Then Exit Sub
-    SetPut aid, "open_lock", Format$(Date, "dd.mm.yyyy")
-    OpRefresh
-    RefreshSt
-End Sub
 
 Public Sub Do_btnDcRap_Click()
     DcBack
@@ -2608,6 +2527,10 @@ Public Function SitCalc(ByVal aid As Long, ByVal dSit As Date, ByRef sA() As Dou
     Dim pFnd As String, penF As Double, penU As Double
     Dim dpv As Variant, nd As Long, casa0 As Double, banca0 As Double, r0 As Double, f0a As Double, f0b As Double, alte0 As Double, dPre As Double
     Dim fn As Collection, fz As String, difL As Double, mMon As Date, hasRep As Boolean, fnd As String, dSt As Date, pvT As String
+    Dim o1 As Boolean, o2 As Boolean, isCur As Boolean, nrp As Boolean
+    ' optiunile situatiei (fereastra Optiuni): nu schimba echilibrul, doar rubricile
+    o1 = SitOpt(aid, 1)
+    o2 = SitOpt(aid, 2)
     ReDim sA(1 To 7)
     ReDim sP(1 To 6)
     ReDim dE(1 To 3000)
@@ -2725,6 +2648,12 @@ Public Function SitCalc(ByVal aid As Long, ByVal dSit As Date, ByRef sA() As Dou
             Next k
             u1 = Round(due1 - pf1(i), 2)
             u2 = Round(due2 - pf2(i), 2)
+            ' optiunea 1 debifata: datoriile la fonduri si penalizarile nu apar (nici in activ, nici in pasiv)
+            If Not o1 Then
+                u1 = 0
+                u2 = 0
+                pen(i) = 0
+            End If
             If u1 > 0.005 Then
                 sA(4) = sA(4) + u1
                 sP(1) = sP(1) + u1
@@ -2802,7 +2731,17 @@ Public Function SitCalc(ByVal aid As Long, ByVal dSit As Date, ByRef sA() As Dou
                         ' penalitatile din factura achitate din fond nu intra in lista: platile le acopera intai pe ele
                         penF = 0
                         If fnd = "" And pFnd <> "" Then penF = FaPenV(fv, r)
-                        If sd > 0.005 Then
+                        ' facturile de repartizat (nu din fonduri, nu de la preluare): repartizate deja intr-o lista emisa?
+                        isCur = (fnd = "" And Not OpInvIs(fv, r, dSt))
+                        hasRep = False
+                        If isCur And VS(fv, r, 12) <> "" Then
+                            If ParseMon(VS(fv, r, 12), dm) Then hasRep = (ListIssue(aid, dm) <= dSit And hasL)
+                        End If
+                        ' optiunea 2 debifata: factura nerepartizata si neachitata deloc nu apare (nici la 6 activ, nici la 5 pasiv)
+                        nrp = (Not o2 And isCur And Not hasRep And pdA(r) < 0.005 And sd > 0.005)
+                        If nrp Then
+                            ' nimic: activ si pasiv scad cu aceeasi suma
+                        ElseIf sd > 0.005 Then
                             sP(5) = sP(5) + sd
                             SitDet dE, dT, dV, nDt, "P5", fz, sd
                             If fnd <> "" Then
@@ -2820,12 +2759,8 @@ Public Function SitCalc(ByVal aid As Long, ByVal dSit As Date, ByRef sA() As Dou
                             sA(5) = sA(5) - sd
                             SitDet dE, dT, dV, nDt, "A5", fz & " - de primit inapoi de la furnizor", -sd
                         End If
-                        If fnd = "" And Not OpInvIs(fv, r, dSt) Then
+                        If isCur And Not nrp Then
                             ' facturile de la preluare au fost acoperite din listele vechi: nu sunt de repartizat
-                            hasRep = False
-                            If VS(fv, r, 12) <> "" Then
-                                If ParseMon(VS(fv, r, 12), dm) Then hasRep = (ListIssue(aid, dm) <= dSit And hasL)
-                            End If
                             If hasRep Then
                                 invRep = invRep + Round(VD(fv, r, 9) - penF, 2)
                             ElseIf Round(VD(fv, r, 9) - penF, 2) <> 0 Then
@@ -2892,7 +2827,8 @@ Public Sub SitDet(ByRef dE() As String, ByRef dT() As String, ByRef dV() As Doub
 End Sub
 
 ' foaia ACTIVPASIV_<id>: formularul 14-6-30/d, cheile de control si detaliile fiecarui rand
-Public Function SitBuild(ByVal aid As Long, ByVal dSit As Date, ByVal show As Boolean, ByRef ok As Boolean) As Double
+' opening = True: bilantul de deschidere (dSit = prima zi a lunii de inceput), pe aceleasi rubrici
+Public Function SitBuild(ByVal aid As Long, ByVal dSit As Date, ByVal show As Boolean, ByRef ok As Boolean, Optional ByVal opening As Boolean = False) As Double
     Dim sA() As Double, sP() As Double, dE() As String, dT() As String, dV() As Double, nDt As Long, dif As Double
     Dim wt As Worksheet, rw As Long, i As Long, k As Long, prev As Object, la As Variant, lp As Variant, e As String, s As Double
     Dim kOk As Boolean, kt As String, lk As String, j As Long, bad As String, rEnd As Long, rDet As Long, ans As VbMsgBoxResult
@@ -2901,22 +2837,25 @@ Public Function SitBuild(ByVal aid As Long, ByVal dSit As Date, ByVal show As Bo
     On Error GoTo eh
     DbWb.Activate
     Set prev = ActiveSheet
-    dif = SitCalc(aid, dSit, sA, sP, dE, dT, dV, nDt)
+    If opening Then
+        dif = SpOpArr(aid, sA, sP, dE, dT, dV, nDt)
+    Else
+        dif = SitCalc(aid, dSit, sA, sP, dE, dT, dV, nDt)
+    End If
     Set wt = DocSheet("ACTIVPASIV_" & aid, True)
-    DocHead wt, aid, "SITUATIA SOLDURILOR ELEMENTELOR DE ACTIV SI DE PASIV", "(cod 14-6-30/d)  la data de " & Format$(dSit, "dd.mm.yyyy")
+    If opening Then
+        DocHead wt, aid, "SITUATIA SOLDURILOR ELEMENTELOR DE ACTIV SI DE PASIV", "(cod 14-6-30/d)  bilant de deschidere - inceputul lunii " & LCase$(MonthNameRo(Month(dSit))) & " " & Year(dSit)
+    Else
+        DocHead wt, aid, "SITUATIA SOLDURILOR ELEMENTELOR DE ACTIV SI DE PASIV", "(cod 14-6-30/d)  la data de " & Format$(dSit, "dd.mm.yyyy")
+    End If
     wt.Columns(1).ColumnWidth = 6
     wt.Columns(2).ColumnWidth = 52
     wt.Columns(3).ColumnWidth = 15
     wt.Columns(4).ColumnWidth = 6
     wt.Columns(5).ColumnWidth = 52
     wt.Columns(6).ColumnWidth = 15
-    la = Array("Sold in casa", "Sold conturi la banci", "Sume neachitate de proprietarii din asociatie pentru lista de plata curenta", _
-               "Restante existente la data intocmirii acestei situatii", "Debitori, altii decat membrii asociatiei", _
-               "Actele de plata pe luna in curs, nerepartizate proprietarilor (facturi de apa, gaze, energie electrica sau termica, reparatii neprevazute, salarii, indemnizatii, prime)", _
-               "Acte de plati pentru cheltuielile aferente fondurilor de reparatii, speciale, de penalizari care nu au fost inca scazute din fondurile respective")
-    lp = Array("Sold fond de rulment", "Sold fond de reparatii", "Sold fond sume speciale", _
-               "Soldul altor fonduri legal stabilite (de penalizari, de cheltuieli administrative, de recuperari debite etc.)", _
-               "Furnizori pentru facturi neachitate (utilitati, servicii, livrari, prestatii, lucrari etc.)", "Creditori diversi")
+    la = SitLabA()
+    lp = SitLabP()
     wt.Range("A8:C8").Merge
     wt.Cells(8, 1).Value = "Partea I"
     wt.Range("D8:F8").Merge
@@ -2957,16 +2896,7 @@ Public Function SitBuild(ByVal aid As Long, ByVal dSit As Date, ByVal show As Bo
     rw = SignBlock(wt, 20, aid)
     rEnd = rw
     ' ---- chei de control: nu se tiparesc; cele care nu trec apar pe ecran ----
-    SitKey bad, Abs(dif) < 0.005, "Total activ nu este egal cu total pasiv: diferenta " & Format$(dif, "0.00") & " lei."
-    SitKey bad, sA(1) >= -0.005, "Soldul casei este negativ: " & Format$(sA(1), "0.00") & " lei."
-    For k = 0 To mvNb - 1
-        SitKey bad, gBk(k) >= -0.005, "Contul " & mvLb(k) & " are sold negativ: " & Format$(gBk(k), "0.00") & " lei."
-    Next k
-    SitKey bad, gFr >= -0.005, "Fondul de rulment (fara datoriile proprietarilor) este negativ: " & Format$(gFr, "0.00") & " lei."
-    SitKey bad, gFrep >= -0.005, "Fondul de reparatii (fara datoriile proprietarilor) este negativ: " & Format$(gFrep, "0.00") & " lei."
-    SitKey bad, gSs >= -0.005, "Fondul de sume speciale este negativ: " & Format$(gSs, "0.00") & " lei."
-    SitKey bad, gFpen >= -0.005, "Fondul de penalizari este negativ: " & Format$(gFpen, "0.00") & " lei."
-    SitKey bad, OpLocked(aid), "Soldurile de deschidere nu sunt validate (Contabilitate > Setari contabile, punctul 4)."
+    bad = SitKeys(aid, dif, sA(1), opening)
     gSitBad = bad
     rw = rw + 2
     ' ---- detalii (pe pagina urmatoare; se tiparesc doar daca vrei) ----
@@ -3051,6 +2981,25 @@ Private Sub SitKey(ByRef bad As String, ByVal good As Boolean, ByVal t As String
     If Not good Then bad = bad & "- " & t & vbCrLf
 End Sub
 
+' cheile de control ale situatiei ("" = toate se verifica); la situatia la o zi se apeleaza imediat dupa SitCalc
+' (soldurile conturilor si ale fondurilor sunt cele calculate la data situatiei)
+Public Function SitKeys(ByVal aid As Long, ByVal dif As Double, ByVal casa As Double, ByVal opening As Boolean) As String
+    Dim bad As String, k As Long
+    SitKey bad, Abs(dif) < 0.005, "Total activ nu este egal cu total pasiv: diferenta " & Format$(dif, "0.00") & " lei."
+    SitKey bad, casa >= -0.005, "Soldul casei este negativ: " & Format$(casa, "0.00") & " lei."
+    If Not opening Then
+        For k = 0 To mvNb - 1
+            SitKey bad, gBk(k) >= -0.005, "Contul " & mvLb(k) & " are sold negativ: " & Format$(gBk(k), "0.00") & " lei."
+        Next k
+        SitKey bad, gFr >= -0.005, "Fondul de rulment (fara datoriile proprietarilor) este negativ: " & Format$(gFr, "0.00") & " lei."
+        SitKey bad, gFrep >= -0.005, "Fondul de reparatii (fara datoriile proprietarilor) este negativ: " & Format$(gFrep, "0.00") & " lei."
+        SitKey bad, gSs >= -0.005, "Fondul de sume speciale este negativ: " & Format$(gSs, "0.00") & " lei."
+        SitKey bad, gFpen >= -0.005, "Fondul de penalizari este negativ: " & Format$(gFpen, "0.00") & " lei."
+        SitKey bad, OpLocked(aid), "Bilantul de deschidere nu este validat (Ziua = prima zi a lunii de inceput, apoi Valideaza si blocheaza)."
+    End If
+    SitKeys = bad
+End Function
+
 ' zona de tiparire a situatiei: doar formularul (o pagina, landscape) sau si detaliile
 Private Sub SitPrintArea(ByVal wt As Worksheet, ByVal lastR As Long, ByVal withDet As Boolean)
     On Error Resume Next
@@ -3097,82 +3046,6 @@ Public Function PerLockMsg(ByVal aid As Long, ByVal dt As Date) As String
     End If
 End Function
 
-Public Sub Do_btnDcSitVal_Click()
-    Dim aid As Long, dSit As Date, sA() As Double, sP() As Double, dE() As String, dT() As String, dV() As Double, nDt As Long, dif As Double
-    Dim ok As Boolean, k As Long, t As String, ex As Double, bad As String, ws As Worksheet, rr As Long, lk As Date, extr As String
-    aid = SelAsId()
-    If aid = 0 Then
-        InMsg "Selecteaza mai intai asociatia (alege asociatia in tabul 1. Asociatie).", False
-        Exit Sub
-    End If
-    If Not ParseDt(Gt("txtDcSitD"), dSit) Then
-        InMsg "Scrie data situatiei (zz.ll.aaaa).", False
-        Exit Sub
-    End If
-    If dSit > Date Then
-        InMsg "Data situatiei nu poate fi in viitor.", False
-        Exit Sub
-    End If
-    If SitLockDate(aid, lk) Then
-        If dSit <= lk Then
-            InMsg "Exista deja o situatie validata la " & Format$(lk, "dd.mm.yyyy") & ". Alege o data ulterioara.", False
-            Exit Sub
-        End If
-    End If
-    If Not OpLocked(aid) Then
-        InMsg "Valideaza intai soldurile de deschidere (Contabilitate > Setari contabile).", False
-        Exit Sub
-    End If
-    dif = SitBuild(aid, dSit, False, ok)
-    If Not ok Then Exit Sub
-    If Abs(dif) >= 0.005 Then bad = bad & "total activ <> total pasiv (diferenta " & Format$(dif, "0.00") & " lei); "
-    dif = SitCalc(aid, dSit, sA, sP, dE, dT, dV, nDt)
-    If gCasa < -0.005 Then bad = bad & "casa are sold negativ; "
-    If gFr < -0.005 Or gFrep < -0.005 Or gSs < -0.005 Or gFpen < -0.005 Then bad = bad & "un fond are sold negativ; "
-    ' extrasele de cont: soldul fiecarui cont la data D
-    For k = 0 To mvNb - 1
-        If gBk(k) < -0.005 Then bad = bad & mvLb(k) & " are sold negativ; "
-        t = InputRo("Soldul din extrasul de cont la " & Format$(dSit, "dd.mm.yyyy") & " pentru:" & vbCrLf & mvLb(k) & vbCrLf & vbCrLf & _
-                     "Soldul din registru: " & Format$(gBk(k), "0.00") & " lei", "Extras de cont", Format$(gBk(k), "0.00"))
-        If t = "" Then
-            BuildRegistre aid
-            InMsg "Validarea a fost oprita: nu ai scris soldul din extras.", False
-            Exit Sub
-        End If
-        ex = ToD(t)
-        If Abs(ex - gBk(k)) >= 0.005 Then bad = bad & mvLb(k) & ": extrasul (" & Format$(ex, "0.00") & ") difera de registru (" & Format$(gBk(k), "0.00") & "); "
-        extr = extr & mvIb(k) & "=" & Format$(ex, "0.00") & ";"
-    Next k
-    If bad <> "" Then
-        BuildRegistre aid
-        InMsg "Situatia NU poate fi validata: " & bad & "vezi detaliile din foaia ACTIVPASIV_" & aid & ".", False
-        DbWb.Worksheets("ACTIVPASIV_" & aid).Activate
-        Exit Sub
-    End If
-    If MsgRo("Situatia soldurilor la " & Format$(dSit, "dd.mm.yyyy") & " este echilibrata: " & Format$(sA(1) + sA(2) + sA(3) + sA(4) + sA(5) + sA(6) + sA(7), "#,##0.00") & " lei." & vbCrLf & vbCrLf & _
-              "Dupa validare, chitantele, dispozitiile, platile, facturile si listele cu data pana la " & Format$(dSit, "dd.mm.yyyy") & _
-              " NU mai pot fi modificate sau anulate. Validezi?", vbYesNo + vbExclamation, "Validare situatie") = vbNo Then
-        BuildRegistre aid
-        Exit Sub
-    End If
-    Set ws = DbWb.Worksheets(SH_SL)
-    rr = LastRow(ws) + 1
-    ws.Cells(rr, 1).Value = aid
-    ws.Cells(rr, 2).Value = dSit
-    ws.Cells(rr, 2).NumberFormat = "dd.mm.yyyy"
-    For k = 1 To 7
-        ws.Cells(rr, 2 + k).Value = sA(k)
-    Next k
-    For k = 1 To 6
-        ws.Cells(rr, 9 + k).Value = sP(k)
-    Next k
-    ws.Cells(rr, 16).Value = Format$(Now, "dd.mm.yyyy hh:nn")
-    ws.Cells(rr, 17).Value = extr
-    SetPut aid, "sit_lock", Format$(dSit, "dd.mm.yyyy")
-    SitBuild aid, dSit, True, ok
-    SitLockLbl
-    InMsg "Situatia soldurilor la " & Format$(dSit, "dd.mm.yyyy") & " a fost validata. Operatiile pana la aceasta data sunt blocate.", True
-End Sub
 
 Public Sub SitLockLbl()
     Dim d As Date

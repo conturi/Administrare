@@ -26,7 +26,7 @@ Public Declare Function GetKeyState Lib "user32" (ByVal nVirtKey As Long) As Int
 
 Public Const SH_A As String = "ASOCIATII"
 ' Versiunea programului (se afiseaza in formular, dreapta jos, sub "Inchide"). Se mareste la fiecare livrare.
-Public Const APP_VER As String = "3.55"
+Public Const APP_VER As String = "3.56"
 Public Const APP_DATA As String = "28.11.2026"
 Public Const SH_P As String = "APARTAMENTE"
 Public Const SH_B As String = "BLOCURI"

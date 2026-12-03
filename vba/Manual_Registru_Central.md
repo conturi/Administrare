@@ -1,10 +1,10 @@
 ---
 title: "Manual de utilizare – Registru Central"
-subtitle: "Versiunea programului: 3.55 · actualizat la 03.12.2026"
+subtitle: "Versiunea programului: 3.56 · actualizat la 03.12.2026"
 lang: ro-RO
 ---
 
-Manualul descrie versiunea 3.55 a programului și se actualizează la fiecare versiune nouă.
+Manualul descrie versiunea 3.56 a programului și se actualizează la fiecare versiune nouă.
 
 **Cuprins**
 
@@ -38,7 +38,7 @@ Registru Central ține evidența asociațiilor de proprietari: structura, propri
 1. Deschide fișierul asociației (de exemplu Sablon_Asociatie.xlsm).
 2. Dacă Excel cere, apasă Enable Content (activare macro-uri).
 3. Formularul se deschide singur, pe tot ecranul. Dacă nu, apasă butonul albastru **DESCHIDE FORMULAR** din foaia START.
-4. Verifică versiunea în colțul din dreapta jos, sub butonul **Închide** (acum: Versiunea 3.55).
+4. Verifică versiunea în colțul din dreapta jos, sub butonul **Închide** (acum: Versiunea 3.56).
 
 **Închidere:** apasă **Închide** în formular. Programul salvează datele, închide fișierul asociației și Registrul central. Celelalte fișiere Excel deschise rămân deschise; Excel se închide doar dacă nu mai e deschis niciun alt fișier.
 
@@ -192,7 +192,7 @@ Contabilitatea are șase subtaburi; facturile introduse aici alimentează lista 
 | Emite chitanțe / Încasări | Alegi apartamentul, data și modalitatea (Numerar sau unul din conturile bancare ale asociației), apoi **Încasează**. Suma acoperă întâi cea mai veche datorie; surplusul devine avans. La numerar, **Emite și tipărește** salvează chitanța și deschide previzualizarea (apeși Print acolo); **Emite fără tipărire** doar o salvează. **Tipărește chitanța** rămâne pentru retipărire, iar **Anulează chitanța** pentru anulare. Formatul se alege în Setări contabile → Format tipărire chitanțe / dispoziții; implicit este **3 exemplare pe A4 orizontal** (aceeași chitanță de trei ori, una lângă alta, cu linie punctată de tăiere și „Exemplarul 1/2/3”; cu acest format dispozițiile se tipăresc pe A4). Celelalte formate (A4, A5, imprimantă termică) rămân disponibile; prin bancă nu se emite chitanță, ci scrii **Document bancă** (extras sau ordin de plată), care apare în registre. |
 | Dispoziții de plată / încasare | Plățile și încasările asociației, depunerea și ridicarea de numerar, transferul între conturi și recuperarea de la debitori; butonul **Debitori** pentru situația debitorilor și scoaterea din evidență (vezi 6.5). |
 | Registre contabile | Toate registrele contabile, pentru vizualizare și tipărire (vezi 6.2), și situația soldurilor activ / pasiv (vezi 6.3). Se actualizează singure la deschiderea ecranului. |
-| Setări contabile | Conturile bancare (IBAN) și sumele de la început, banii din casă, perioada de grație și penalitățile (implicit 0 zile, 0,02 % pe zi; scadența se setează în Avizier → Setări listă de plată), bilanțul de deschidere și alte solduri de deschidere ale asociației (vezi 6.4). La **6. Seria și numărul chitanțelor** stabilești seria (litere, cifre, cratimă), primul număr și dacă numerotarea reîncepe în fiecare an (bifat implicit), apoi **Salvează seria**; dedesubt apare următoarea chitanță. Numărul este cel mai mare număr folosit în aceeași serie și perioadă plus 1, dar nu mai mic decât primul număr (pentru un chitanțier nou). Cu reluare anuală numărul arată „SERIE nr/an”, fără reluare „SERIE nr”. |
+| Setări contabile | Conturile bancare (IBAN), perioada de grație și penalitățile (implicit 0 zile, 0,02 % pe zi; scadența se setează în Avizier → Setări listă de plată). Banii din casă, sumele din conturi la început și bilanțul de deschidere s-au mutat în Registre contabile → Situația soldurilor activ / pasiv (vezi 6.3 și 6.4); butonul **Deschide situația soldurilor >>** duce acolo. La **6. Seria și numărul chitanțelor** stabilești seria (litere, cifre, cratimă), primul număr și dacă numerotarea reîncepe în fiecare an (bifat implicit), apoi **Salvează seria**; dedesubt apare următoarea chitanță. Numărul este cel mai mare număr folosit în aceeași serie și perioadă plus 1, dar nu mai mic decât primul număr (pentru un chitanțier nou). Cu reluare anuală numărul arată „SERIE nr/an”, fără reluare „SERIE nr”. |
 
 ## 6.1 Cum se leagă încasările și plățile
 
@@ -275,7 +275,26 @@ Foile tipărite se păstrează în fișierul asociației (TIPAR_JURNAL_…, TIPA
 
 ## 6.3 Situația soldurilor elementelor de activ și de pasiv (14-6-30/d)
 
-Se face din Contabilitate → **Registre contabile**: apeși **Situația soldurilor activ / pasiv (cod 14-6-30/d)** și lângă buton se deschide o fereastră mică. Acolo scrii data în căsuța **Data situației (zz.ll.aaaa)** (implicit azi) și apeși **Generează situația**; tot acolo sunt **Validează situația** și data ultimei situații validate. **Închide** ascunde fereastra. Programul face foaia ACTIVPASIV_<asociație> cu formularul oficial și, de la pagina a doua, detaliile fiecărui rând. Dacă o cheie de control nu se verifică, apare un mesaj pe ecran cu cheile care nu se verifică (de exemplu „Total activ nu este egal cu total pasiv: diferența -100.00 lei”). Apoi programul întreabă **Tipărești și detaliile?**: **Da** = formularul și detaliile, **Nu** = doar formularul, pe o pagină, **Anulează** = fără tipărire (foaia rămâne deschisă). Formularul se tipărește pe orizontală (landscape), încadrat pe o pagină; cheile de control nu se mai tipăresc. Toate soldurile se iau **la data situației**.
+Se face din Contabilitate → **Registre contabile**: apeși **Situația soldurilor activ / pasiv (cod 14-6-30/d)** și se deschide fereastra situației, pe tot ecranul:
+
+- sus: **Ziua** (scrii data zz.ll.aaaa sau dublu clic pentru calendar; la o dată completă situația se recalculează singură), **Verifică**, **Validează și blochează**, **Tipărește**, **Alte solduri de deschidere** (doar la bilanțul de deschidere), **Opțiuni...** și **Închide**; în dreapta scrie ce arată fereastra (bilanț de deschidere sau situația la ziua aleasă);
+- la mijloc: formularul 14-6-30/d, cu **Activul** în stânga (rândurile 1–7) și **Pasivul** în dreapta (rândurile 1–6), totalurile și corelația (total partea I = total partea a II-a, sau diferența în roșu);
+- clic pe un rând sau pe **Detalii...** arată jos, în dreapta, de unde vine suma (fiecare apartament, factură, cont sau dispoziție);
+- jos, în stânga: **casa și fiecare cont bancar**, cu soldul din registre și o căsuță; jos, în dreapta: mesajele și ultima situație validată.
+
+Fereastra are **două moduri, după Ziua**:
+
+- **Ziua = prima zi a lunii de început** (sau o dată mai veche): **bilanțul de deschidere** (vezi 6.4). În căsuțe scrii banii din casă și suma din fiecare cont la început și apeși **Salvează casa și conturile**. Cât timp deschiderea nu este validată, fereastra se deschide singură aici.
+- **Orice altă zi** (nu în viitor): **situația la acea zi**. Casa și conturile vin din registre; în căsuța fiecărui cont scrii **soldul din extrasul de cont**, iar coloana **Diferența** arată „egal” sau diferența față de registru.
+
+**Tipărește** face foaia ACTIVPASIV_<asociație> cu formularul oficial și, de la pagina a doua, detaliile fiecărui rând. Dacă o cheie de control nu se verifică, apare un mesaj pe ecran cu cheile care nu se verifică (de exemplu „Total activ nu este egal cu total pasiv: diferența -100.00 lei”). Apoi programul întreabă **Tipărești și detaliile?**: **Da** = formularul și detaliile, **Nu** = doar formularul, pe o pagină, **Anulează** = fără tipărire (foaia rămâne deschisă). Formularul se tipărește pe orizontală (landscape), încadrat pe o pagină; cheile de control nu se tipăresc. Toate soldurile se iau **la data situației**.
+
+**Opțiuni...** (setate pe asociație, implicit ambele bifate, ca în formularul oficial):
+
+- **Include datoriile proprietarilor la fonduri și penalizările de încasat** în rubricile 4 activ și 1–4 pasiv. Debifat, ele nu apar deloc (rubricile 1–4 pasiv se numesc „Sold fond...”, nu „Sold și datorii”).
+- **Include facturile nerepartizate și neachitate deloc** în rubricile 6 activ și 5 pasiv.
+
+Opțiunile nu schimbă echilibrul: aceeași sumă iese și din activ, și din pasiv.
 
 | Rând | De unde ia suma |
 | --- | --- |
@@ -292,9 +311,9 @@ Se face din Contabilitate → **Registre contabile**: apeși **Situația solduri
 | Pasiv 5. Furnizori | Facturile neachitate la data situației |
 | Pasiv 6. Creditori diverși | Avansurile proprietarilor, diferențele pozitive de rotunjire, încasări fără destinație |
 
-**Cheile de control** (verificate la generare, afișate pe ecran doar dacă nu se verifică): total activ = total pasiv; rândul 1 = registrul de casă; casa și conturile nu sunt negative; banii din fonduri nu sunt negativi; soldurile de deschidere sunt validate.
+**Cheile de control** (verificate la fiecare calcul; cele care nu se verifică apar jos, în fereastră): total activ = total pasiv; rândul 1 = registrul de casă; casa și conturile nu sunt negative; banii din fonduri nu sunt negativi; soldurile de deschidere sunt validate.
 
-**Validarea:** butonul **Validează situația** cere, pentru fiecare cont, soldul din extrasul de cont la data situației și validează doar dacă toate cheile de control se verifică și extrasele sunt egale cu registrele. Situația validată se păstrează în foaia SITUATII_SOLDURI.
+**Validarea:** butonul **Validează și blochează** ia soldurile din extrase din căsuțele conturilor și validează doar dacă toate cheile de control se verifică și extrasele sunt egale cu registrele (altfel spune ce lipsește sau ce diferă). Situația validată se păstrează în foaia SITUATII_SOLDURI; dacă alegi din nou aceeași zi, căsuțele arată extrasele salvate.
 
 **Atenție:** după validare, chitanțele, dispozițiile, plățile, facturile și listele cu data până la data situației **nu mai pot fi adăugate, modificate, anulate sau șterse**. O greșeală descoperită ulterior se corectează cu o operație cu dată mai nouă. Situația lunii se face automat și la repartizarea lunii (la sfârșitul lunii).
 
@@ -303,18 +322,18 @@ Se face din Contabilitate → **Registre contabile**: apeși **Situația solduri
 Se fac o singură dată, la preluarea asociației, înainte de generarea primei luni. La deschidere Activul trebuie să fie egal cu Pasivul; fiecare sumă se pune pe rândul ei, doar dacă are o cauză dovedită.
 
 1. **Setări contabile → 1. Conturi bancare (IBAN):** adaugi fiecare cont.
-2. **Setări contabile → 2. Mijloace bănești la luna de început:** selectezi contul și scrii **Suma în contul selectat** (**Salvează suma**); scrii **Bani în casă** (**Salvează casa**).
+2. **Registre contabile → Situația soldurilor activ / pasiv**, cu **Ziua** = prima zi a lunii de început (fereastra se deschide singură așa până la validare): în căsuțele de jos scrii **banii din casă** și **suma din fiecare cont**, apoi **Salvează casa și conturile**.
 3. **Proprietari → Preluare solduri:** alegi **Luna soldurilor** și completezi pe fiecare apartament datoria lunii curente, restanța (datorie și penalități), fondurile de rulment și de reparații (achitat și restant) și alte fonduri achitate; **Salvează soldurile**.
 4. **Facturile furnizorilor neachitate la preluare:** le introduci în Contabilitate → **Facturi / Bon fiscal**, cu luna cheltuielilor dinaintea lunii de început. Programul le adună singur la Pasiv – Furnizori; le plătești apoi normal, din casă sau din bancă. Nu intră în listele de plată noi (au fost acoperite din listele vechi).
-5. **Setări contabile → 4. Bilanț de deschidere → Alte solduri de deschidere:** se deschide o fereastră cu sumele la nivelul asociației:
+5. **Alte solduri de deschidere** (butonul de sus din fereastra situației, la bilanțul de deschidere): se deschide o fereastră cu sumele la nivelul asociației:
    - **Sume speciale (Pasiv)** – banii din venituri din părți comune; intră ca sold la început în registrul sumelor speciale;
    - **Fond de penalizări (Pasiv)** – intră ca sold la început în registrul fondului de penalizări;
    - **Debitori (Activ)** – fiecare debitor separat: nume, sumă și de ce datorează (**Salvează**, **Șterge**);
    - **Diferența la preluare** – suma, sensul și procesul-verbal de predare-primire (număr și dată). **Pasiv – bani în plus** apare ca rând separat în fiecare situație a soldurilor; **Activ – bani lipsă** devine debitorul „Lipsa la preluare”, care se recuperează sau se scoate din evidență ca orice debitor (vezi 6.5).
 
-   Apeși **Salvează**; fereastra arată bilanțul recalculat. **Închide** o ascunde.
-6. **Verifică:** Activ = casa + băncile + restanțele (cu luna curentă și fondurile restante) + debitori (+ bani lipsă); Pasiv = fondurile + alte fonduri + furnizori + sume speciale + fond de penalizări (+ bani în plus). **Diferența** trebuie să fie 0,00.
-7. **Validează și blochează:** după validare, soldurile de deschidere, sumele din fereastră și operațiile cu data dinaintea lunii de început nu se mai pot adăuga sau modifica.
+   Apeși **Salvează**; **Închide** o ascunde, iar grila arată bilanțul recalculat.
+6. **Verifică:** grila arată bilanțul pe rubricile formularului: Activ 1 casa, 2 băncile, 4 restanțele (cu luna curentă și fondurile restante), 5 debitorii (+ bani lipsă); Pasiv 1–2 fondurile (achitat + restant), 3 sume speciale, 4 alte fonduri și fondul de penalizări (+ bani în plus), 5 furnizorii. Corelația trebuie să se verifice (diferența 0,00); clic pe un rând arată sumele pe apartamente.
+7. **Validează și blochează** (salvează întâi căsuțele de casă și conturi): după validare, soldurile de deschidere, sumele din fereastră și operațiile cu data dinaintea lunii de început nu se mai pot adăuga sau modifica. **Tipărește** face și foaia bilanțului de deschidere. Pentru situațiile următoare schimbi **Ziua**.
 
 ## 6.5 Debitorii: recuperare și scoatere din evidență
 
@@ -516,6 +535,7 @@ Aceste două taburi vor fi detaliate pe măsură ce lucrăm la ele.
 
 | Versiune | Data | Ce s-a schimbat |
 | --- | --- | --- |
+| 3.56 | 03.12.2026 | Contabilitate: Situația soldurilor activ / pasiv are fereastră pe ecran, în Registre contabile: Ziua, grila Activ / Pasiv cu Detalii... pe fiecare rând, totaluri și corelație, căsuțe pentru casă și conturi, Verifică, Validează și blochează, Tipărește, Opțiuni. Cu Ziua = prima zi a lunii de început arată bilanțul de deschidere (casa și conturile se scriu aici, Alte solduri de deschidere, validare); la altă zi, soldurile din extrase se scriu în căsuțe în loc de ferestre de întrebare. Punctele 2 și 4 din Setări contabile s-au mutat aici. |
 | 3.55 | 03.12.2026 | Proprietari: sumarul de sus are un rând nou cu tipurile de încălzire (câte proprietăți sunt branșate, debranșate, parțial debranșate, cu centrală proprie, cu contract furnizor), actualizat după fiecare salvare. |
 | 3.54 | 28.11.2026 | Documente: butoanele pe trei coloane (Apartament, Restanțe, Alte documente); document nou **Fișa apometre** (istoricul indexurilor fiecărui apometru al apartamentului); butonul „Înapoi la Contabilitate” a fost scos. |
 | 3.53 | 28.11.2026 | Butonul **Întocmește Lista de Plată** (fost Repartizează luna); în listă intră doar facturile repartizate; **Anulează repartizarea** pentru factura aleasă. Categoria nouă **Garaj / Boxă**: modul ei (cum plătesc garajele curentul) e același pentru toate garajele; facturile puse pe ea se împart egal la garaje. Setări listă de plată primește zilele până la scadență, termenele legale, programul de încasare și Cheltuieli Garaj / Boxă (sumă fixă, procent, hotărâre); Setări contabile le pierde (secțiunile renumerotate). |

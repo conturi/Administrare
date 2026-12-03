@@ -98,7 +98,7 @@ Private Function TrFond(ByVal aid As Long, ByVal fund As String) As Double
         On Error GoTo 0
         If opCol > 0 And (pApK = "" Or pApK = k) Then op = op + VD(apv, r, opCol)
     Next i
-    ' sumele speciale si fondul de penalizari preluate la nivelul asociatiei (Setari contabile, pct. 4)
+    ' sumele speciale si fondul de penalizari preluate la nivelul asociatiei (Alte solduri de deschidere)
     If pApK = "" Then
         If fund = "Sume speciale" Then op = op + OpVal(aid, "op_ss")
         If fund = "Fond penalizari" Then op = op + OpVal(aid, "op_fpen")
@@ -629,7 +629,7 @@ Private Sub TrFondGo(ByVal fund As String, ByVal titlu As String, ByVal shn As S
     ElseIf pApK <> "" Then
         note = "Pentru un apartament apar doar incasarile si restituirile apartamentului; cheltuielile din fond ale asociatiei apar in registrul intregii asociatii."
     Else
-        note = "Sold la inceput = soldurile preluate (din fisa apartamentelor sau din Setari contabile, punctul 4); se adauga incasarile si se scad platile din fond."
+        note = "Sold la inceput = soldurile preluate (din fisa apartamentelor sau din Alte solduri de deschidere); se adauga incasarile si se scad platile din fond."
     End If
     op = TrFond(aid, fund)
     TrLedger aid, shn & "_" & aid, titlu, hIn, hOut, op, True, note

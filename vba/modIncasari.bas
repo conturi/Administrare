@@ -3250,7 +3250,7 @@ Public Sub SsSheet(ByVal aid As Long)
     bal = OpVal(aid, "op_ss")
     If Abs(bal) > 0.005 Then
         rw = rw + 1
-        ws.Cells(rw, 4).Value = "Sold preluat la deschidere (Setari contabile, punctul 4)"
+        ws.Cells(rw, 4).Value = "Sold preluat la deschidere (bilantul de deschidere)"
         ws.Cells(rw, 7).Value = Round(bal, 2)
     End If
     For i = 1 To n

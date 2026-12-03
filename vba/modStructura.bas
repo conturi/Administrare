@@ -132,7 +132,7 @@ End Sub
 Public Sub RefreshSt()
     Dim aid As Long, ar As Long, i As Long, nb As Long, ns As Long, ws As Worksheet
     Dim tAp As Long, tSc As Long, tGar As Long, d As Date, old As Boolean, keep As String, hint As String
-    Dim hasLuna As Boolean, hasSet As Boolean, hasCasa As Boolean, nbIb As Long
+    Dim hasLuna As Boolean, hasSet As Boolean
     old = busy
     busy = True
     keep = Trim$(Ctl("cboStBloc").Text)
@@ -145,7 +145,6 @@ Public Sub RefreshSt()
         Ctl("lblStHint").Caption = ""
         Ctl("lblStTot").Caption = ""
         RefreshIban
-        Ctl("lblMb").Caption = ""
         busy = old
         Exit Sub
     End If
@@ -225,14 +224,6 @@ Public Sub RefreshSt()
         "Apartamente: " & tAp & "  |  Spatii comerciale: " & tSc & vbCr & _
         "Garaje / boxe: " & tGar & "  |  Total proprietati: " & (tAp + tSc + tGar)
     RefreshIban
-    nbIb = Ctl("lstIb").ListCount
-    hasCasa = (CellS(WsA(), ar, 21) <> "")
-    If hasCasa Then
-        SetT "txtCasa", Format$(CellD(WsA(), ar, 21), "0.00")
-    Else
-        SetT "txtCasa", ""
-    End If
-    ShowMb
     If nb = 0 Then
         hint = "Pasul 1: scrie blocurile asociatiei (de exemplu A1, A2, A3) si apasa Adauga bloc."
     ElseIf ns = 0 Then
@@ -973,7 +964,6 @@ Public Sub RefreshIban()
     SetT "txtIban", ""
     SetT "txtIbBanca", ""
     SetT "txtIbDesc", ""
-    SetT "txtCtSum", ""
     ibAuto = ""
     Ctl("lblIbSt").Caption = ""
     aid = AsIdCur()
@@ -991,28 +981,9 @@ Public Sub RefreshIban()
             End If
         Next r
     End If
-    ShowMb
     busy = old
 End Sub
 
-Public Sub ShowMb()
-    Dim aid As String, ws As Worksheet, r As Long, n As Long, b As Double, c As Double, ar As Long
-    aid = AsIdCur()
-    If aid = "" Then
-        Ctl("lblMb").Caption = ""
-        Exit Sub
-    End If
-    Set ws = DbWb.Worksheets(SH_I)
-    n = LastRow(ws)
-    For r = 2 To n
-        If CellS(ws, r, 1) = aid Then b = b + CellD(ws, r, 5)
-    Next r
-    ar = AsRowOf(SelAsId())
-    If ar > 0 Then c = CellD(WsA(), ar, 21)
-    Ctl("lblMb").Caption = "Banca: " & Format$(b, "0.00") & " | Casa: " & Format$(c, "0.00") & vbCr & _
-        "TOTAL: " & Format$(b + c, "0.00") & " lei"
-    OpRefresh
-End Sub
 
 Public Function MbText(ByVal aid As Long) As String
     Dim ws As Worksheet, r As Long, n As Long, b As Double, c As Double, ar As Long
@@ -1090,11 +1061,6 @@ Public Sub Do_lstIb_Click()
     SetT "txtIban", CellS(ws, r, 2)
     SetT "txtIbBanca", CellS(ws, r, 3)
     SetT "txtIbDesc", CellS(ws, r, 4)
-    If CellS(ws, r, 5) <> "" Then
-        SetT "txtCtSum", Format$(CellD(ws, r, 5), "0.00")
-    Else
-        SetT "txtCtSum", ""
-    End If
     ibAuto = BancaOf(CellS(ws, r, 2))
     busy = False
     ShowIbSt
@@ -1174,60 +1140,7 @@ Public Sub Do_btnIbDel_Click()
     IbMsg "Cont sters.", True
 End Sub
 
-Public Sub Do_btnCtSum_Click()
-    Dim ws As Worksheet, r As Long
-    If curIb = 0 Then
-        IbMsg "Selecteaza mai intai un cont din lista.", False
-        Exit Sub
-    End If
-    If Gt("txtCtSum") <> "" Then
-        If Not IsNum(Gt("txtCtSum")) Then
-            IbMsg "Introdu o suma (numar pozitiv, de exemplu 1250.50).", False
-            Exit Sub
-        End If
-    End If
-    If OpLocked(SelAsId()) Then
-        IbMsg "Deschiderea este validata: sumele din conturi nu mai pot fi modificate.", False
-        Exit Sub
-    End If
-    Set ws = DbWb.Worksheets(SH_I)
-    If Gt("txtCtSum") = "" Then
-        ws.Cells(curIb, 5).ClearContents
-    Else
-        ws.Cells(curIb, 5).Value = ToD(Gt("txtCtSum"))
-        ws.Cells(curIb, 5).NumberFormat = "0.00"
-    End If
-    r = curIb
-    RefreshIban
-    SelIbRow r
-    IbMsg "Suma salvata pentru contul selectat.", True
-    RebuildIfAny SelAsId()
-End Sub
 
-Public Sub Do_btnCasa_Click()
-    Dim aid As Long, ar As Long
-    aid = SelAsId()
-    If aid = 0 Then
-        StMsg "Selecteaza mai intai asociatia (tabul 1, Asociatie).", False
-        Exit Sub
-    End If
-    If Gt("txtCasa") <> "" Then
-        If Not IsNum(Gt("txtCasa")) Then
-            StMsg "Banii din casa: introdu o suma (numar pozitiv, 0 daca nu exista).", False
-            Exit Sub
-        End If
-    End If
-    If OpLocked(aid) Then
-        StMsg "Deschiderea este validata: banii din casa nu mai pot fi modificati.", False
-        Exit Sub
-    End If
-    ar = AsRowOf(aid)
-    WsA().Cells(ar, 21).Value = ToD(Gt("txtCasa"))
-    WsA().Cells(ar, 21).NumberFormat = "0.00"
-    RebuildIfAny aid
-    RefreshSt
-    StMsg "Mijloace banesti salvate. Banii din casa: " & Format$(ToD(Gt("txtCasa")), "0.00") & " lei.", True
-End Sub
 
 ' ------------------------------------------------------------
 '  Contoare generale (panou in pagina Structura)
