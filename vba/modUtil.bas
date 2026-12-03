@@ -16,7 +16,31 @@ End Sub
 
 Public Sub QuitExcel()
     On Error Resume Next
-    Application.OnTime Now + TimeSerial(0, 0, 1), "'" & ThisWorkbook.Name & "'!QuitNow"
+    Application.OnTime Now + TimeSerial(0, 0, 1), "'" & ThisWorkbook.Name & "'!InchideRegistrul"
+End Sub
+
+' la Inchide: salveaza si inchide fisierul asociatiei si Registrul central; celelalte fisiere deschise raman.
+' Excel se inchide doar daca nu mai ramane niciun alt fisier deschis.
+Public Sub InchideRegistrul()
+    Dim wb As Workbook, n As Long, nm As String
+    On Error Resume Next
+    nm = ""
+    If Not DbWb Is Nothing Then
+        nm = DbWb.Name
+        DbWb.Save
+    End If
+    For Each wb In Application.Workbooks
+        If Not wb.IsAddin And wb.Name <> nm And wb.Name <> ThisWorkbook.Name And UCase$(Left$(wb.Name, 8)) <> "PERSONAL" Then n = n + 1
+    Next wb
+    Application.DisplayAlerts = False
+    If n = 0 Then
+        Application.Quit
+        Exit Sub
+    End If
+    If nm <> "" Then Workbooks(nm).Close False
+    Set DbWb = Nothing
+    Application.DisplayAlerts = True
+    ThisWorkbook.Close False
 End Sub
 
 ' ------------------------------------------------------------
@@ -79,12 +103,44 @@ Public Function CellD(ByVal ws As Worksheet, ByVal r As Long, ByVal c As Long) A
     CellD = 0
     If IsError(v) Then Exit Function
     If IsEmpty(v) Then Exit Function
-    If IsNumeric(v) Then CellD = CDbl(v)
+    CellD = NumV(v)
+End Function
+
+' Valoare numerica dintr-o celula sau dintr-un text: textul "12,5" sau "12.5" inseamna 12.5
+' (virgula si punctul sunt zecimale, oricare ar fi setarile Windows)
+Public Function NumV(ByVal v As Variant) As Double
+    Dim x As Double
+    If NumOf(v, x) Then NumV = x
+End Function
+
+Public Function NumOf(ByVal v As Variant, ByRef x As Double) As Boolean
+    Dim s As String, neg As Boolean
+    x = 0
+    If IsError(v) Then Exit Function
+    If IsEmpty(v) Then Exit Function
+    If VarType(v) = vbString Then
+        s = NumNorm(CStr(v))
+        If s = "" Then Exit Function
+        If Left$(s, 1) = "-" Then
+            neg = True
+            s = Mid$(s, 2)
+        End If
+        If IsNum(s) Then
+            x = Val(s)
+            If neg Then x = -x
+            NumOf = True
+        End If
+    ElseIf VarType(v) = vbBoolean Then
+        Exit Function
+    ElseIf IsNumeric(v) Then
+        x = CDbl(v)
+        NumOf = True
+    End If
 End Function
 
 Public Function IsNum(ByVal s As String) As Boolean
     Dim i As Long, ch As String, dots As Long, digs As Long
-    s = Replace(Trim$(s), ",", ".")
+    s = NumNorm(s)
     If Len(s) = 0 Then Exit Function
     For i = 1 To Len(s)
         ch = Mid$(s, i, 1)
@@ -99,8 +155,36 @@ Public Function IsNum(ByVal s As String) As Boolean
     IsNum = (dots <= 1 And digs > 0)
 End Function
 
+' Suma scrisa de utilizator -> text cu punct zecimal.
+' Virgula si punctul inseamna ambele zecimale; daca apar amandoua (ex. 1.234,56 sau 1,234.56),
+' ultimul semn este cel zecimal, celelalte sunt separatori de mii si se elimina.
+Public Function NumNorm(ByVal s As String) As String
+    Dim pc As Long, pd As Long, p As Long
+    s = Replace(Replace(Trim$(s), Chr$(160), ""), " ", "")
+    s = Replace(LCase$(s), "lei", "")
+    pc = InStrRev(s, ",")
+    pd = InStrRev(s, ".")
+    If pc > 0 And pd > 0 Then
+        If pc > pd Then p = pc Else p = pd
+        s = Replace(Replace(Left$(s, p - 1), ",", ""), ".", "") & "." & Mid$(s, p + 1)
+    Else
+        s = Replace(s, ",", ".")
+    End If
+    NumNorm = s
+End Function
+
+' Luna afisata in litere: "Decembrie 2026" (niciodata 12.2026)
+Public Function LunaTxt(ByVal d As Date) As String
+    LunaTxt = MonRo(Month(d)) & " " & CStr(Year(d))
+End Function
+
 Public Function ToD(ByVal s As String) As Double
-    ToD = Val(Replace(Trim$(s), ",", "."))
+    ToD = Val(NumNorm(s))
+End Function
+
+'  Suma afisata intr-o casuta: mereu cu punct zecimal, indiferent de setarile Windows
+Public Function NumTxt(ByVal x As Double, Optional ByVal fmt As String = "0.00") As String
+    NumTxt = Replace(Format$(x, fmt), ",", ".")
 End Function
 
 Public Function PadNum(ByVal s As String) As String
@@ -117,7 +201,7 @@ Public Function PadNum(ByVal s As String) As String
 End Function
 
 Public Function Blk(ByVal ws As Worksheet, ByVal n As Long) As Variant
-    Blk = ws.Range(ws.Cells(1, 1), ws.Cells(n, 26)).Value
+    Blk = ws.Range(ws.Cells(1, 1), ws.Cells(n, 30)).Value
 End Function
 
 Public Function VS(ByRef v As Variant, ByVal r As Long, ByVal c As Long) As String
@@ -133,7 +217,7 @@ Public Function VD(ByRef v As Variant, ByVal r As Long, ByVal c As Long) As Doub
     x = v(r, c)
     If IsError(x) Then Exit Function
     If IsEmpty(x) Then Exit Function
-    If IsNumeric(x) Then VD = CDbl(x)
+    VD = NumV(x)
 End Function
 
 Public Function SortKeyV(ByRef v As Variant, ByVal r As Long) As String
@@ -323,4 +407,142 @@ Public Sub ReloadAsCombo(ByVal filt As String, ByVal keepId As Long)
     ElseIf asN = 1 Then
         Ctl("cboAs").ListIndex = 0
     End If
+    AsInfoRefresh
 End Sub
+
+' numele asociatiei in lucru, afisat jos in mijloc (doar informare)
+Public Sub AsInfoRefresh()
+    Dim s As String
+    On Error Resume Next
+    s = Trim$(CStr(Ctl("cboAs").Text))
+    If s = "" Then s = "nicio asociatie aleasa"
+    Ctl("lblAsLucru").Caption = "Asociatia in lucru: " & s
+    On Error GoTo 0
+End Sub
+
+' ============================================================
+'  Citirea fisierelor externe (Excel / CSV) - comuna pentru importuri
+' ============================================================
+
+' text curat dintr-o celula citita (numerele intregi fara zecimale, spatii multiple reduse)
+Public Function FiTxt(ByRef v As Variant, ByVal nr As Long, ByVal nc As Long, ByVal r As Long, ByVal c As Long) As String
+    Dim x As Variant, s As String
+    If c <= 0 Or c > nc Or r <= 0 Or r > nr Then Exit Function
+    x = v(r, c)
+    If IsError(x) Then Exit Function
+    If IsEmpty(x) Then Exit Function
+    Select Case VarType(x)
+        Case vbDouble, vbInteger, vbLong, vbSingle, vbCurrency, vbDecimal
+            If Abs(CDbl(x) - Int(CDbl(x))) < 0.0000001 Then
+                s = Format$(CDbl(x), "0")
+            Else
+                s = Replace(CStr(x), ",", ".")
+            End If
+        Case vbDate
+            s = Format$(x, "dd.mm.yyyy")
+        Case Else
+            s = CStr(x)
+    End Select
+    s = Replace(s, Chr$(160), " ")
+    s = Replace(s, vbLf, " ")
+    s = Replace(s, vbCr, " ")
+    s = Replace(s, vbTab, " ")
+    s = Trim$(s)
+    Do While InStr(s, "  ") > 0
+        s = Replace(s, "  ", " ")
+    Loop
+    FiTxt = s
+End Function
+
+' 0 = gol, 1 = numar, 2 = nu e numar ("lei" si "mc" se ignora)
+Public Function FiNum(ByRef v As Variant, ByVal nr As Long, ByVal nc As Long, ByVal r As Long, ByVal c As Long, ByRef x As Double) As Long
+    Dim y As Variant, s As String, neg As Boolean
+    x = 0
+    If c <= 0 Or c > nc Or r <= 0 Or r > nr Then Exit Function
+    y = v(r, c)
+    If IsError(y) Then
+        FiNum = 2
+        Exit Function
+    End If
+    If IsEmpty(y) Then Exit Function
+    Select Case VarType(y)
+        Case vbDouble, vbInteger, vbLong, vbSingle, vbCurrency, vbDecimal
+            x = CDbl(y)
+            FiNum = 1
+            Exit Function
+    End Select
+    s = FiTxt(v, nr, nc, r, c)
+    If s = "" Then Exit Function
+    neg = (Left$(s, 1) = "-")
+    If neg Then s = Mid$(s, 2)
+    s = Replace(LCase$(s), "lei", "")
+    s = Replace(s, "mc", "")
+    s = Replace(s, " ", "")
+    If IsNum(s) Then
+        x = ToD(s)
+        If neg Then x = -x
+        FiNum = 1
+    Else
+        FiNum = 2
+    End If
+End Function
+
+' litera coloanei (1 = A, 27 = AA)
+Public Function FiCol(ByVal c As Long) As String
+    Dim s As String, n As Long
+    n = c
+    Do While n > 0
+        s = Chr$(65 + (n - 1) Mod 26) & s
+        n = (n - 1) \ 26
+    Loop
+    FiCol = s
+End Function
+
+' titlu normalizat, cu spatii la capete: " suma incasata lei "
+Public Function FiTn(ByVal s As String) As String
+    Dim ch As Variant
+    s = Norm(s)
+    For Each ch In Array(".", ",", "[", "]", "(", ")", "/", ":", "_", "-")
+        s = Replace(s, CStr(ch), " ")
+    Next ch
+    Do While InStr(s, "  ") > 0
+        s = Replace(s, "  ", " ")
+    Loop
+    FiTn = " " & Trim$(s) & " "
+End Function
+
+' citeste o foaie dintr-un fisier extern (doar citire, fara macrocomenzi); intoarce "" sau eroarea
+Public Function FiRead(ByVal fl As String, ByVal shn As String, ByRef v As Variant, ByRef nr As Long, ByRef nc As Long) As String
+    Dim wb As Workbook, ws As Worksheet, ev As Boolean, sec As Long
+    ev = Application.EnableEvents
+    sec = Application.AutomationSecurity
+    Application.EnableEvents = False
+    Application.AutomationSecurity = 3
+    Application.ScreenUpdating = False
+    On Error GoTo eh
+    Set wb = Workbooks.Open(fl, 0, True)
+    Set ws = wb.Worksheets(shn)
+    nr = ws.UsedRange.Row + ws.UsedRange.Rows.Count - 1
+    nc = ws.UsedRange.Column + ws.UsedRange.Columns.Count - 1
+    If nr > 3000 Then nr = 3000
+    If nc > 80 Then nc = 80
+    If nr < 2 Then nr = 2
+    If nc < 2 Then nc = 2
+    v = ws.Range(ws.Cells(1, 1), ws.Cells(nr, nc)).Value
+    wb.Close False
+    Set wb = Nothing
+    GoTo fin
+eh:
+    FiRead = Err.Description
+    If FiRead = "" Then FiRead = "eroare necunoscuta"
+    On Error Resume Next
+    If Not wb Is Nothing Then wb.Close False
+fin:
+    On Error Resume Next
+    Application.EnableEvents = ev
+    Application.AutomationSecurity = sec
+    Application.ScreenUpdating = True
+    DbWb.Activate
+    On Error GoTo 0
+    If FiRead <> "" Then nr = 0
+End Function

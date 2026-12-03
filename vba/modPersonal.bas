@@ -143,7 +143,7 @@ Public Function PAsAdr(ByVal aid As Long) As String
     End If
     If CellS(WsA(), ar, 6) <> "" Then
         If s <> "" Then s = s & ", "
-        s = s & "jud. " & CellS(WsA(), ar, 6)
+        s = s & "judetul " & CellS(WsA(), ar, 6)
     End If
     PAsAdr = s
 End Function
@@ -433,7 +433,7 @@ Public Sub RefreshPe()
     peN = 0
     ReDim peRw(0 To 0)
     If aid = 0 Then
-        Ctl("lblPeTitle").Caption = "Angajati - selecteaza mai intai asociatia (bara de sus)"
+        Ctl("lblPeTitle").Caption = "Angajati - selecteaza mai intai asociatia (in tabul 1. Asociatie)"
         busy = old
         Exit Sub
     End If
@@ -499,7 +499,7 @@ Public Function PeCheck(ByVal exceptRow As Long) As Boolean
     Dim d As Date, x As Double, aid As Long, sm As Double, nrm As Double, ws As Worksheet, n As Long, r As Long
     aid = SelAsId()
     If aid = 0 Then
-        PMsg "Pe", "Selecteaza mai intai asociatia (bara de sus).", False
+        PMsg "Pe", "Selecteaza mai intai asociatia (in tabul 1. Asociatie).", False
         Exit Function
     End If
     If Gt("txtPeNume") = "" Or Gt("txtPePren") = "" Then
@@ -508,7 +508,7 @@ Public Function PeCheck(ByVal exceptRow As Long) As Boolean
     End If
     If Gt("txtPeCnp") <> "" Then
         If Not CnpOk(Gt("txtPeCnp")) Then
-            If MsgBox("CNP-ul pare invalid (cifra de control). Il salvezi oricum?", vbYesNo + vbQuestion, "CNP") = vbNo Then Exit Function
+            If MsgRo("CNP-ul pare invalid (cifra de control). Il salvezi oricum?", vbYesNo + vbQuestion, "CNP") = vbNo Then Exit Function
         End If
     End If
     If Ctl("cboPeFn").Text = "" Then
@@ -531,7 +531,7 @@ Public Function PeCheck(ByVal exceptRow As Long) As Boolean
     If nrm <= 0 Then nrm = 8
     sm = PsPrmOne(aid, Date, 5) * nrm / 8
     If x + 0.005 < sm Then
-        If MsgBox("Salariul de baza (" & Format$(x, "0.00") & " lei) este sub salariul minim brut proportional cu norma (" & Format$(sm, "0.00") & " lei). Il salvezi oricum?", vbYesNo + vbExclamation, "Salariu minim") = vbNo Then Exit Function
+        If MsgRo("Salariul de baza (" & Format$(x, "0.00") & " lei) este sub salariul minim brut proportional cu norma (" & Format$(sm, "0.00") & " lei). Il salvezi oricum?", vbYesNo + vbExclamation, "Salariu minim") = vbNo Then Exit Function
     End If
     If Ctl("cboPeSt").Text = "Incetat" Then
         If Not ParseDt(Gt("txtPeDi"), d) Then
@@ -630,7 +630,7 @@ Public Sub Do_btnPeDel_Click()
         PMsg "Pe", TextC("Do_btnPeDel_Click_001"), False
         Exit Sub
     End If
-    If MsgBox("Stergi angajatul selectat?", vbYesNo + vbQuestion, "Stergere angajat") = vbNo Then Exit Sub
+    If MsgRo("Stergi angajatul selectat?", vbYesNo + vbQuestion, "Stergere angajat") = vbNo Then Exit Sub
     DbWb.Worksheets(SH_AN).Rows(curPe).Delete
     RefreshPe
     PMsg "Pe", "Angajat sters.", True
@@ -674,7 +674,7 @@ Public Sub RefreshPf()
     Ctl("cboPfFn").Clear
     PfClear
     If aid = 0 Then
-        Ctl("lblPfTitle").Caption = "Functii si fisa postului - selecteaza mai intai asociatia (bara de sus)"
+        Ctl("lblPfTitle").Caption = "Functii si fisa postului - selecteaza mai intai asociatia (in tabul 1. Asociatie)"
         busy = old
         Exit Sub
     End If
@@ -707,7 +707,7 @@ Public Sub Do_btnPfSave_Click()
     Dim aid As Long, ws As Worksheet, r As Long, nm As String, s As String
     aid = SelAsId()
     If aid = 0 Then
-        PMsg "Pf", "Selecteaza mai intai asociatia (bara de sus).", False
+        PMsg "Pf", "Selecteaza mai intai asociatia (in tabul 1. Asociatie).", False
         Exit Sub
     End If
     nm = Trim$(Ctl("cboPfFn").Text)
@@ -761,7 +761,7 @@ Public Sub Do_btnPfDel_Click()
             End If
         End If
     Next i
-    If MsgBox("Stergi functia selectata?", vbYesNo + vbQuestion, "Stergere functie") = vbNo Then Exit Sub
+    If MsgRo("Stergi functia selectata?", vbYesNo + vbQuestion, "Stergere functie") = vbNo Then Exit Sub
     DbWb.Worksheets(SH_FU).Rows(r).Delete
     RefreshPf
     PMsg "Pf", "Functia a fost stearsa.", True
@@ -792,7 +792,7 @@ Public Sub Do_btnPfDoc_Click()
     Dim aid As Long, r As Long
     aid = SelAsId()
     If aid = 0 Then
-        PMsg "Pf", "Selecteaza mai intai asociatia (bara de sus).", False
+        PMsg "Pf", "Selecteaza mai intai asociatia (in tabul 1. Asociatie).", False
         Exit Sub
     End If
     r = FnRow(aid, Ctl("cboPfFn").Text)
@@ -814,9 +814,9 @@ Public Sub PFillLuni(ByVal nm As String)
     Ctl(nm).Clear
     b = DateSerial(Year(Date), Month(Date), 1)
     For i = -24 To 3
-        Ctl(nm).AddItem Format$(DateAdd("m", i, b), "mm.yyyy")
+        Ctl(nm).AddItem LunaTxt(DateAdd("m", i, b))
     Next i
-    If keep = "" Then keep = Format$(b, "mm.yyyy")
+    If keep = "" Then keep = LunaTxt(b)
     SelCombo nm, keep, True
     busy = old
 End Sub
@@ -925,7 +925,7 @@ Public Sub RefreshPo()
     ReDim poRw(0 To 0)
     Ctl("lblPoEmp").Caption = "-"
     If aid = 0 Then
-        Ctl("lblPoTitle").Caption = "Pontaj - selecteaza mai intai asociatia (bara de sus)"
+        Ctl("lblPoTitle").Caption = "Pontaj - selecteaza mai intai asociatia (in tabul 1. Asociatie)"
         busy = old
         Exit Sub
     End If
@@ -993,7 +993,7 @@ Public Sub Do_btnPoGen_Click()
     Dim eid As String, nd As Long, dd As Date
     aid = SelAsId()
     If aid = 0 Then
-        PMsg "Po", "Selecteaza mai intai asociatia (bara de sus).", False
+        PMsg "Po", "Selecteaza mai intai asociatia (in tabul 1. Asociatie).", False
         Exit Sub
     End If
     If Not PLuna("cboPoLuna", d) Then
@@ -1019,7 +1019,7 @@ Public Sub Do_btnPoGen_Click()
                     nr = LastRow(wp) + 1
                     wp.Cells(nr, 1).Value = aid
                     wp.Cells(nr, 2).Value = DateSerial(Year(d), Month(d), 1)
-                    wp.Cells(nr, 2).NumberFormat = "mm.yyyy"
+                    wp.Cells(nr, 2).NumberFormat = "[$-418]mmmm yyyy"
                     wp.Cells(nr, 3).Value = CLng(eid)
                     For k = 1 To 31
                         If k <= nd Then
@@ -1082,7 +1082,7 @@ Public Sub Do_btnPoTip_Click()
     Dim aid As Long, d As Date
     aid = SelAsId()
     If aid = 0 Then
-        PMsg "Po", "Selecteaza mai intai asociatia (bara de sus).", False
+        PMsg "Po", "Selecteaza mai intai asociatia (in tabul 1. Asociatie).", False
         Exit Sub
     End If
     If Not PLuna("cboPoLuna", d) Then
@@ -1179,7 +1179,7 @@ Public Sub Do_btnPsPrm_Click()
     Dim aid As Long, d As Date, nm As Variant, a As Variant, x As Double, i As Long, ym As String
     aid = SelAsId()
     If aid = 0 Then
-        PMsg "Ps", "Selecteaza mai intai asociatia (bara de sus).", False
+        PMsg "Ps", "Selecteaza mai intai asociatia (in tabul 1. Asociatie).", False
         Exit Sub
     End If
     If Not PLuna("cboPsLuna", d) Then Exit Sub
@@ -1288,7 +1288,7 @@ Public Sub RefreshPs()
     Ctl("lstPs").Clear
     Ctl("lblPsTot").Caption = ""
     If aid = 0 Then
-        Ctl("lblPsTitle").Caption = "Stat de plata - selecteaza mai intai asociatia (bara de sus)"
+        Ctl("lblPsTitle").Caption = "Stat de plata - selecteaza mai intai asociatia (in tabul 1. Asociatie)"
         busy = old
         Exit Sub
     End If
@@ -1325,7 +1325,7 @@ Public Sub RefreshPs()
     Next r
     busy = old
     If cnt = 0 Then
-        Ctl("lblPsTot").Caption = "Statul lunii " & Format$(d, "mm.yyyy") & " nu a fost calculat inca."
+        Ctl("lblPsTot").Caption = "Statul lunii " & LunaTxt(d) & " nu a fost calculat inca."
     Else
         Ctl("lblPsTot").Caption = "TOTAL (" & CStr(cnt) & " angajati): brut " & Format$(tb, "0") & " lei | net " & Format$(tn, "0") & " lei" & vbCr & _
             "De virat (D112): CAS " & Format$(tc, "0") & " + CASS " & Format$(tcs, "0") & " + impozit " & Format$(ti, "0") & " + CAM " & Format$(tm, "0") & " = " & Format$(tc + tcs + ti + tm, "0") & " lei"
@@ -1363,7 +1363,7 @@ Public Sub PsToFactura(ByVal aid As Long, ByVal d As Date)
     End If
     fid = FzIdOf("Personal asociatie - salarii", True)
     wf.Cells(rr, 2).Value = aid
-    wf.Cells(rr, 3).NumberFormat = "mm.yyyy"
+    wf.Cells(rr, 3).NumberFormat = "[$-418]mmmm yyyy"
     wf.Cells(rr, 3).Value = DateSerial(Year(d), Month(d), 1)
     If fid > 0 Then wf.Cells(rr, 4).Value = fid
     wf.Cells(rr, 5).NumberFormat = "@"
@@ -1382,7 +1382,7 @@ Public Sub Do_btnPsCalc_Click()
     Dim o() As Double, sal As Double, fb As Boolean, ok As Long, miss As String, nrm As Double, pi As Long
     aid = SelAsId()
     If aid = 0 Then
-        PMsg "Ps", "Selecteaza mai intai asociatia (bara de sus).", False
+        PMsg "Ps", "Selecteaza mai intai asociatia (in tabul 1. Asociatie).", False
         Exit Sub
     End If
     If Not PLuna("cboPsLuna", d) Then
@@ -1422,7 +1422,7 @@ Public Sub Do_btnPsCalc_Click()
                     nr = LastRow(wsp) + 1
                     wsp.Cells(nr, 1).Value = aid
                     wsp.Cells(nr, 2).Value = DateSerial(Year(d), Month(d), 1)
-                    wsp.Cells(nr, 2).NumberFormat = "mm.yyyy"
+                    wsp.Cells(nr, 2).NumberFormat = "[$-418]mmmm yyyy"
                     wsp.Cells(nr, 3).Value = CLng(CellD(we, r, 1))
                     wsp.Cells(nr, 4).Value = PEmpNm(r)
                     wsp.Cells(nr, 5).Value = CellS(we, r, 10)
@@ -1470,7 +1470,7 @@ Public Sub Do_btnPsTip_Click()
     Dim aid As Long, d As Date
     aid = SelAsId()
     If aid = 0 Then
-        PMsg "Ps", "Selecteaza mai intai asociatia (bara de sus).", False
+        PMsg "Ps", "Selecteaza mai intai asociatia (in tabul 1. Asociatie).", False
         Exit Sub
     End If
     If Not PLuna("cboPsLuna", d) Then Exit Sub
@@ -1486,7 +1486,7 @@ Public Sub Do_btnPsFl_Click()
     Dim aid As Long, d As Date
     aid = SelAsId()
     If aid = 0 Then
-        PMsg "Ps", "Selecteaza mai intai asociatia (bara de sus).", False
+        PMsg "Ps", "Selecteaza mai intai asociatia (in tabul 1. Asociatie).", False
         Exit Sub
     End If
     If Not PLuna("cboPsLuna", d) Then Exit Sub
@@ -1610,6 +1610,7 @@ Public Function PrintDirect(ByVal wsh As Worksheet) As String
     If GetKeyState(16) < 0 Then Exit Function
     On Error Resume Next
     BankFooter wsh
+    PrintBW wsh
     fv = frmProprietari.Visible
     If fv Then frmProprietari.Hide
     DbWb.Activate
@@ -1624,6 +1625,17 @@ Public Function PrintDirect(ByVal wsh As Worksheet) As String
     If fv Then frmProprietari.Show vbModeless
     On Error GoTo 0
 End Function
+
+' imprimanta este alb-negru: fara culori de fundal si tot textul negru, ca sa fie vizibil la tiparire
+Public Sub PrintBW(ByVal wsh As Worksheet)
+    On Error Resume Next
+    With wsh.UsedRange
+        .Interior.Pattern = -4142
+        .Font.Color = RGB(0, 0, 0)
+    End With
+    wsh.PageSetup.BlackAndWhite = True
+    On Error GoTo 0
+End Sub
 
 Public Function PrTail(ByVal pm As String) As String
     If pm <> "" Then PrTail = " - " & pm
@@ -1654,7 +1666,7 @@ Public Sub DocPontaj(ByVal aid As Long, ByVal d As Date)
     For k = 34 To 38
         wt.Columns(k).ColumnWidth = 5
     Next k
-    PHead wt, aid, "FOAIE COLECTIVA DE PREZENTA (PONTAJ)", "Luna: " & Format$(d, "mm.yyyy")
+    PHead wt, aid, "FOAIE COLECTIVA DE PREZENTA (PONTAJ)", "Luna: " & LunaTxt(d)
     r0 = 7
     wt.Cells(r0, 1).Value = "Nr."
     wt.Cells(r0, 2).Value = "Nume si prenume"
@@ -1714,15 +1726,14 @@ Public Sub DocPontaj(ByVal aid As Long, ByVal d As Date)
     Next k
     wt.Cells(rr + 2, 1).Value = TextC("DocPontaj_001")
     wt.Cells(rr + 2, 1).Font.Size = 8
-    wt.Cells(rr + 4, 1).Value = "Administrator: " & RolName(aid, "adm") & "                    Presedinte: " & RolName(aid, "pres")
-    wt.Cells(rr + 4, 1).Font.Size = 10
+    SignBlock wt, rr + 4, aid
     PSetup wt, True, True
     PShow wt
     FastOff
     Exit Sub
 eh:
     FastReset
-    MsgBox "Eroare la generarea pontajului: " & Err.Description, vbExclamation
+    MsgRo "Eroare la generarea pontajului: " & Err.Description, vbExclamation
 End Sub
 
 Public Sub DocStat(ByVal aid As Long, ByVal d As Date)
@@ -1740,7 +1751,7 @@ Public Sub DocStat(ByVal aid As Long, ByVal d As Date)
         wt.Columns(k).ColumnWidth = 10
     Next k
     wt.Columns(14).ColumnWidth = 18
-    PHead wt, aid, "STAT DE PLATA A SALARIILOR", "Luna: " & Format$(d, "mm.yyyy")
+    PHead wt, aid, "STAT DE PLATA A SALARIILOR", "Luna: " & LunaTxt(d)
     r0 = 7
     wt.Range(wt.Cells(r0, 1), wt.Cells(r0, 14)).Value = Array("Nr.", "Nume si prenume", "Functia", "Salar baza", "Zile lucr./norma", "Brut", "Scutire", "CAS", "CASS", "Deducere pers.", "Impozit", "Net de plata", "CAM (angajator)", "Semnatura")
     Set ws = DbWb.Worksheets(SH_SP)
@@ -1794,19 +1805,18 @@ Public Sub DocStat(ByVal aid As Long, ByVal d As Date)
     wt.Range(wt.Cells(r0, 1), wt.Cells(r0, 14)).HorizontalAlignment = -4108
     wt.Range(wt.Cells(rr, 1), wt.Cells(rr, 14)).Font.Bold = True
     due = DateSerial(Year(d), Month(d) + 1, 25)
-    wt.Cells(rr + 2, 1).Value = "De virat la bugetul de stat pentru luna " & Format$(d, "mm.yyyy") & ": CAS " & Format$(t(8), "0") & " lei, CASS " & Format$(t(9), "0") & " lei, impozit pe venit " & Format$(t(11), "0") & " lei, CAM " & Format$(t(13), "0") & " lei (total " & Format$(t(8) + t(9) + t(11) + t(13), "0") & " lei)."
+    wt.Cells(rr + 2, 1).Value = "De virat la bugetul de stat pentru luna " & LunaTxt(d) & ": CAS " & Format$(t(8), "0") & " lei, CASS " & Format$(t(9), "0") & " lei, impozit pe venit " & Format$(t(11), "0") & " lei, CAM " & Format$(t(13), "0") & " lei (total " & Format$(t(8) + t(9) + t(11) + t(13), "0") & " lei)."
     wt.Cells(rr + 3, 1).Value = "Declaratia 112 si plata se fac pana la " & FmtDt(due) & " (daca este zi nelucratoare, in prima zi lucratoare urmatoare)."
     wt.Cells(rr + 4, 1).Value = TextC("DocStat_001")
     wt.Range(wt.Cells(rr + 2, 1), wt.Cells(rr + 4, 1)).Font.Size = 8
-    wt.Cells(rr + 6, 1).Value = "Intocmit (administrator): " & RolName(aid, "adm") & "                    Aprobat (presedinte): " & RolName(aid, "pres")
-    wt.Cells(rr + 6, 1).Font.Size = 10
+    SignBlock wt, rr + 6, aid
     PSetup wt, True, True
     PShow wt
     FastOff
     Exit Sub
 eh:
     FastReset
-    MsgBox "Eroare la generarea statului: " & Err.Description, vbExclamation
+    MsgRo "Eroare la generarea statului: " & Err.Description, vbExclamation
 End Sub
 
 Public Sub DocFluturasi(ByVal aid As Long, ByVal d As Date)
@@ -1833,7 +1843,7 @@ Public Sub DocFluturasi(ByVal aid As Long, ByVal d As Date)
                     wt.Cells(rr, 1).Font.Size = 12
                     wt.Cells(rr + 1, 1).Value = AsInfo(aid)
                     wt.Cells(rr + 1, 1).Font.Size = 8
-                    wt.Cells(rr + 3, 1).Value = "FLUTURAS DE SALARIU - luna " & Format$(d, "mm.yyyy")
+                    wt.Cells(rr + 3, 1).Value = "FLUTURAS DE SALARIU - luna " & LunaTxt(d)
                     wt.Cells(rr + 3, 1).Font.Bold = True
                     wt.Cells(rr + 3, 1).Font.Size = 13
                     wt.Cells(rr + 5, 1).Value = "Angajat: " & VS(v, r, 4)
@@ -1866,7 +1876,7 @@ Public Sub DocFluturasi(ByVal aid As Long, ByVal d As Date)
     Exit Sub
 eh:
     FastReset
-    MsgBox "Eroare la generarea fluturasilor: " & Err.Description, vbExclamation
+    MsgRo "Eroare la generarea fluturasilor: " & Err.Description, vbExclamation
 End Sub
 
 Public Sub DocFisaPost(ByVal aid As Long, ByVal fr As Long, ByVal er As Long, ByVal cNr As String, ByVal cDt As String)
@@ -1939,7 +1949,7 @@ Public Sub DocFisaPost(ByVal aid As Long, ByVal fr As Long, ByVal er As Long, By
     Exit Sub
 eh:
     FastReset
-    MsgBox "Eroare la generarea fisei postului: " & Err.Description, vbExclamation
+    MsgRo "Eroare la generarea fisei postului: " & Err.Description, vbExclamation
 End Sub
 
 Public Function NrmTxt(ByVal x As Double) As String
@@ -1969,7 +1979,7 @@ Public Sub DocCim(ByVal aid As Long, ByVal cr As Long)
     er = PEmpRow(CLng(CellD(wc, cr, 3)))
     If er = 0 Then
         FastOff
-        MsgBox "Angajatul din contract nu mai exista.", vbExclamation
+        MsgRo "Angajatul din contract nu mai exista.", vbExclamation
         Exit Sub
     End If
     CellDt wc, cr, 7, dt
@@ -2078,7 +2088,7 @@ Public Sub DocCim(ByVal aid As Long, ByVal cr As Long)
     Exit Sub
 eh:
     FastReset
-    MsgBox "Eroare la generarea contractului: " & Err.Description, vbExclamation
+    MsgRo "Eroare la generarea contractului: " & Err.Description, vbExclamation
 End Sub
 
 ' ---------------- contracte: evidenta ----------------
@@ -2124,7 +2134,7 @@ Public Sub RefreshPc()
     curPc = 0
     ReDim pcRw(0 To 0)
     If aid = 0 Then
-        Ctl("lblPcTitle").Caption = "Contracte de munca si de mandat - selecteaza mai intai asociatia (bara de sus)"
+        Ctl("lblPcTitle").Caption = "Contracte de munca si de mandat - selecteaza mai intai asociatia (in tabul 1. Asociatie)"
         Ctl("cboPcAng").Clear
         busy = old
         Exit Sub
@@ -2200,7 +2210,7 @@ Public Sub Do_btnPcEmit_Click()
     Dim proba As Long, det As Boolean, x As Double, fr As Long, nrs As String
     aid = SelAsId()
     If aid = 0 Then
-        PMsg "Pc", "Selecteaza mai intai asociatia (bara de sus).", False
+        PMsg "Pc", "Selecteaza mai intai asociatia (in tabul 1. Asociatie).", False
         Exit Sub
     End If
     er = PCboEmp("cboPcAng")
@@ -2237,20 +2247,20 @@ Public Sub Do_btnPcEmit_Click()
     End If
     proba = CLng(Gt("txtPcProba"))
     If proba > 90 Then
-        If MsgBox(TextC("Do_btnPcEmit_Click_001"), vbYesNo + vbExclamation, "Perioada de proba") = vbNo Then Exit Sub
+        If MsgRo(TextC("Do_btnPcEmit_Click_001"), vbYesNo + vbExclamation, "Perioada de proba") = vbNo Then Exit Sub
     End If
     If Not IsInt(Gt("txtPcCo")) Or Not IsInt(Gt("txtPcZi")) Then
         PMsg "Pc", "Zilele de concediu si ziua de plata trebuie sa fie numere.", False
         Exit Sub
     End If
     If CLng(Gt("txtPcCo")) < 20 Then
-        If MsgBox(TextC("Do_btnPcEmit_Click_002"), vbYesNo + vbExclamation, "Concediu") = vbNo Then Exit Sub
+        If MsgRo(TextC("Do_btnPcEmit_Click_002"), vbYesNo + vbExclamation, "Concediu") = vbNo Then Exit Sub
     End If
     Set we = DbWb.Worksheets(SH_AN)
     Set ws = DbWb.Worksheets(SH_CO)
     r = LoadBlkRows(ws, CellS(we, er, 1), aid)
     If r > 0 Then
-        If MsgBox("Angajatul are deja un contract activ inregistrat. Emiti un alt contract?", vbYesNo + vbQuestion, "Contract existent") = vbNo Then Exit Sub
+        If MsgRo("Angajatul are deja un contract activ inregistrat. Emiti un alt contract?", vbYesNo + vbQuestion, "Contract existent") = vbNo Then Exit Sub
     End If
     an = Year(dt)
     r = LastRow(ws) + 1
@@ -2296,7 +2306,7 @@ Public Sub Do_btnPcMd_Click()
     Dim det As Boolean, nrs As String
     aid = SelAsId()
     If aid = 0 Then
-        PMsg "Pc", "Selecteaza mai intai asociatia (bara de sus).", False
+        PMsg "Pc", "Selecteaza mai intai asociatia (in tabul 1. Asociatie).", False
         Exit Sub
     End If
     er = PCboEmp("cboPcAng")
@@ -2334,7 +2344,7 @@ Public Sub Do_btnPcMd_Click()
     Set we = DbWb.Worksheets(SH_AN)
     Set ws = DbWb.Worksheets(SH_CO)
     If LoadBlkRows(ws, CellS(we, er, 1), aid) > 0 Then
-        If MsgBox("Persoana are deja un contract activ inregistrat. Emiti un alt contract?", vbYesNo + vbQuestion, "Contract existent") = vbNo Then Exit Sub
+        If MsgRo("Persoana are deja un contract activ inregistrat. Emiti un alt contract?", vbYesNo + vbQuestion, "Contract existent") = vbNo Then Exit Sub
     End If
     an = Year(dt)
     r = LastRow(ws) + 1
@@ -2382,7 +2392,7 @@ Public Sub DocMandat(ByVal aid As Long, ByVal cr As Long)
     er = PEmpRow(CLng(CellD(wc, cr, 3)))
     If er = 0 Then
         FastOff
-        MsgBox "Persoana din contract nu mai exista.", vbExclamation
+        MsgRo "Persoana din contract nu mai exista.", vbExclamation
         Exit Sub
     End If
     CellDt wc, cr, 7, dt
@@ -2463,7 +2473,7 @@ Public Sub DocMandat(ByVal aid As Long, ByVal cr As Long)
     Exit Sub
 eh:
     FastReset
-    MsgBox "Eroare la generarea contractului de mandat: " & Err.Description, vbExclamation
+    MsgRo "Eroare la generarea contractului de mandat: " & Err.Description, vbExclamation
 End Sub
 
 Public Function LoadBlkRows(ByVal ws As Worksheet, ByVal eid As String, ByVal aid As Long) As Long
@@ -2520,7 +2530,7 @@ Public Sub Do_btnPcReg_Click()
         PMsg "Pc", "Alege un contract din lista.", False
         Exit Sub
     End If
-    s = InputBox("Data transmiterii in REGES (zz.ll.aaaa):", "REGES", FmtDt(Date))
+    s = InputRo("Data transmiterii in REGES (zz.ll.aaaa):", "REGES", FmtDt(Date))
     If s = "" Then Exit Sub
     If Not ParseDt(s, d) Then
         PMsg "Pc", "Data nu este valida.", False
@@ -2543,13 +2553,13 @@ Public Sub Do_btnPcInc_Click()
         PMsg "Pc", "Contractul selectat este deja incetat.", False
         Exit Sub
     End If
-    s = InputBox("Data incetarii contractului (zz.ll.aaaa):", "Incetare contract", FmtDt(Date))
+    s = InputRo("Data incetarii contractului (zz.ll.aaaa):", "Incetare contract", FmtDt(Date))
     If s = "" Then Exit Sub
     If Not ParseDt(s, d) Then
         PMsg "Pc", "Data nu este valida.", False
         Exit Sub
     End If
-    mt = InputBox(TextC("Do_btnPcInc_Click_001"), "Incetare contract", "Demisie (art. 81)")
+    mt = InputRo(TextC("Do_btnPcInc_Click_001"), "Incetare contract", "Demisie (art. 81)")
     wc.Cells(curPc, 16).Value = "Incetat"
     wc.Cells(curPc, 17).Value = d
     wc.Cells(curPc, 17).NumberFormat = "dd.mm.yyyy"
@@ -2570,7 +2580,7 @@ Public Sub Do_btnPcDel_Click()
         PMsg "Pc", "Alege un contract din lista.", False
         Exit Sub
     End If
-    If MsgBox("Stergi inregistrarea contractului? Numarul lui nu va mai fi refolosit automat.", vbYesNo + vbQuestion, "Stergere contract") = vbNo Then Exit Sub
+    If MsgRo("Stergi inregistrarea contractului? Numarul lui nu va mai fi refolosit automat.", vbYesNo + vbQuestion, "Stergere contract") = vbNo Then Exit Sub
     DbWb.Worksheets(SH_CO).Rows(curPc).Delete
     RefreshPc
     PMsg "Pc", "Inregistrarea a fost stearsa.", True
@@ -2588,7 +2598,7 @@ Public Sub RefreshPa()
     curPa = 0
     ReDim paRw(0 To 0)
     If aid = 0 Then
-        Ctl("lblPaTitle").Caption = "Adeverinte - selecteaza mai intai asociatia (bara de sus)"
+        Ctl("lblPaTitle").Caption = "Adeverinte - selecteaza mai intai asociatia (in tabul 1. Asociatie)"
         Ctl("cboPaAng").Clear
         busy = old
         Exit Sub
@@ -2655,7 +2665,7 @@ Public Sub Do_btnPaEmit_Click()
     Dim aid As Long, er As Long, ws As Worksheet, d As Date, r As Long, an As Long, tip As String, nl As Long
     aid = SelAsId()
     If aid = 0 Then
-        PMsg "Pa", "Selecteaza mai intai asociatia (bara de sus).", False
+        PMsg "Pa", "Selecteaza mai intai asociatia (in tabul 1. Asociatie).", False
         Exit Sub
     End If
     er = PCboEmp("cboPaAng")
@@ -2712,7 +2722,7 @@ Public Sub Do_btnPaAn_Click()
         PMsg "Pa", "Alege o adeverinta din lista.", False
         Exit Sub
     End If
-    If MsgBox("Anulezi adeverinta selectata?", vbYesNo + vbQuestion, "Anulare") = vbNo Then Exit Sub
+    If MsgRo("Anulezi adeverinta selectata?", vbYesNo + vbQuestion, "Anulare") = vbNo Then Exit Sub
     DbWb.Worksheets(SH_AD).Cells(curPa, 10).Value = "DA"
     RefreshPa
     PMsg "Pa", "Adeverinta a fost marcata ca anulata (numarul ramane in registru).", True
@@ -2733,7 +2743,7 @@ Public Sub DocAdev(ByVal aid As Long, ByVal ar As Long)
     er = PEmpRow(CLng(CellD(wa, ar, 6)))
     If er = 0 Then
         FastOff
-        MsgBox "Angajatul nu mai exista.", vbExclamation
+        MsgRo "Angajatul nu mai exista.", vbExclamation
         Exit Sub
     End If
     nm = PEmpNm(er)
@@ -2818,7 +2828,7 @@ Public Sub DocAdev(ByVal aid As Long, ByVal ar As Long)
                 used(best) = True
                 r = r + 1
                 wt.Cells(r, 1).NumberFormat = "@"
-                wt.Cells(r, 1).Value = Format$(bx, "mm.yyyy")
+                wt.Cells(r, 1).Value = LunaTxt(bx)
                 wt.Cells(r, 2).Value = VD(v, best, 9)
                 wt.Cells(r, 3).Value = VD(v, best, 12)
                 wt.Cells(r, 4).Value = VD(v, best, 13)
@@ -2858,5 +2868,5 @@ Public Sub DocAdev(ByVal aid As Long, ByVal ar As Long)
     Exit Sub
 eh:
     FastReset
-    MsgBox "Eroare la generarea adeverintei: " & Err.Description, vbExclamation
+    MsgRo "Eroare la generarea adeverintei: " & Err.Description, vbExclamation
 End Sub

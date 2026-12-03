@@ -1,6 +1,7 @@
 *.bas -text
 *.cls -text
 *.frm -text
-frmProprietari_cod.txt -text
-CITESTE-MA.txt -text
-texte.txt -text
+*.txt -text
+*.md -text
+*.docx binary
+*.xlam binary

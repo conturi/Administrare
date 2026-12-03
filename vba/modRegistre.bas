@@ -230,11 +230,11 @@ Public Sub SaveMd()
         Exit Sub
     End If
     If DtBad(Gt("txtMdIn")) Or DtBad(Gt("txtMdSf")) Or DtBad(Gt("txtMdCaz")) Or DtBad(Gt("txtMdAt")) Then
-        RgMsg "lblMdMsg", "Datele trebuie scrise zi.luna.an (ex. 15.03.2027).", False
+        RgMsg "lblMdMsg", "Datele trebuie scrise zz.ll.aaaa (de exemplu 15.03.2027).", False
         Exit Sub
     End If
     If Gt("txtMdGar") <> "" Then
-        If Not IsNumeric(Replace(Gt("txtMdGar"), ",", ".")) Then
+        If Not IsNum(Gt("txtMdGar")) Then
             RgMsg "lblMdMsg", "Garantia trebuie sa fie o suma (lei).", False
             Exit Sub
         End If
@@ -257,7 +257,7 @@ Public Sub SaveMd()
     If Gt("txtMdGar") = "" Then
         ws.Cells(r, 7).ClearContents
     Else
-        ws.Cells(r, 7).Value = CDbl(Replace(Gt("txtMdGar"), ",", "."))
+        ws.Cells(r, 7).Value = ToD(Gt("txtMdGar"))
         ws.Cells(r, 7).NumberFormat = "#,##0.00"
     End If
     ws.Cells(r, 8).Value = Gt("txtMdObs")
@@ -293,7 +293,7 @@ Public Sub Do_btnMdDel_Click()
         RgMsg "lblMdMsg", "Alege din lista persoana pe care vrei sa o stergi.", False
         Exit Sub
     End If
-    If MsgBox("Stergi definitiv inregistrarea " & Gt("txtMdPers") & "?", vbYesNo + vbExclamation, "Stergere") = vbNo Then Exit Sub
+    If MsgRo("Stergi definitiv inregistrarea " & Gt("txtMdPers") & "?", vbYesNo + vbExclamation, "Stergere") = vbNo Then Exit Sub
     Set ws = RgSheet(1)
     ws.Rows(mdSel).Delete
     SaveData
@@ -401,7 +401,7 @@ End Sub
 Public Sub SavePv()
     Dim ws As Worksheet, r As Long, mx As Long, k As Long, w As String
     If DtBad(Gt("txtPvData")) Or Gt("txtPvData") = "" Then
-        RgMsg "lblPvMsg", "Scrie data sedintei zi.luna.an (ex. 15.03.2027).", False
+        RgMsg "lblPvMsg", "Scrie data sedintei zz.ll.aaaa (de exemplu 15.03.2027).", False
         Exit Sub
     End If
     If Ctl("cboPvOrgan").ListIndex < 0 Then
@@ -409,12 +409,12 @@ Public Sub SavePv()
         Exit Sub
     End If
     If DtBad(Gt("txtPvConv")) Or DtBad(Gt("txtPvHot")) Then
-        RgMsg "lblPvMsg", "Datele de afisare trebuie scrise zi.luna.an.", False
+        RgMsg "lblPvMsg", "Datele de afisare trebuie scrise zz.ll.aaaa.", False
         Exit Sub
     End If
     If Gt("txtPvPrez") <> "" Then
-        If Not IsNumeric(Replace(Gt("txtPvPrez"), ",", ".")) Then
-            RgMsg "lblPvMsg", "Prezenta se scrie ca procent (ex. 62).", False
+        If Not IsNum(Gt("txtPvPrez")) Then
+            RgMsg "lblPvMsg", "Prezenta se scrie ca procent (de exemplu 62).", False
             Exit Sub
         End If
     End If
@@ -441,7 +441,7 @@ Public Sub SavePv()
     If Gt("txtPvPrez") = "" Then
         ws.Cells(r, 5).ClearContents
     Else
-        ws.Cells(r, 5).Value = CDbl(Replace(Gt("txtPvPrez"), ",", "."))
+        ws.Cells(r, 5).Value = ToD(Gt("txtPvPrez"))
     End If
     ws.Cells(r, 6).Value = Gt("txtPvOrd")
     PutDt ws, r, 7, Gt("txtPvHot")
@@ -467,7 +467,7 @@ Public Sub Do_btnPvDel_Click()
         RgMsg "lblPvMsg", "Alege din lista sedinta pe care vrei sa o stergi.", False
         Exit Sub
     End If
-    If MsgBox("Stergi definitiv inregistrarea din " & Gt("txtPvData") & "?", vbYesNo + vbExclamation, "Stergere") = vbNo Then Exit Sub
+    If MsgRo("Stergi definitiv inregistrarea din " & Gt("txtPvData") & "?", vbYesNo + vbExclamation, "Stergere") = vbNo Then Exit Sub
     Set ws = RgSheet(2)
     ws.Rows(pvSel).Delete
     SaveData
@@ -553,7 +553,7 @@ End Sub
 Public Sub SaveCo()
     Dim ws As Worksheet, r As Long, d As Date, k As Long, cnt As Long, d2 As Date
     If Not ParseDt(Gt("txtCoData"), d) Then
-        RgMsg "lblCoMsg", "Scrie data zi.luna.an (ex. 15.03.2027).", False
+        RgMsg "lblCoMsg", "Scrie data zz.ll.aaaa (de exemplu 15.03.2027).", False
         Exit Sub
     End If
     If Ctl("cboCoSens").ListIndex < 0 Then
@@ -565,7 +565,7 @@ Public Sub SaveCo()
         Exit Sub
     End If
     If DtBad(Gt("txtCoDr")) Then
-        RgMsg "lblCoMsg", "Data raspunsului trebuie scrisa zi.luna.an.", False
+        RgMsg "lblCoMsg", "Data raspunsului trebuie scrisa zz.ll.aaaa.", False
         Exit Sub
     End If
     Set ws = RgSheet(3)
@@ -600,7 +600,7 @@ Public Sub Do_btnCoDel_Click()
         RgMsg "lblCoMsg", "Alege din lista inregistrarea pe care vrei sa o stergi.", False
         Exit Sub
     End If
-    If MsgBox("Stergi definitiv inregistrarea " & Gt("txtCoNr") & "?", vbYesNo + vbExclamation, "Stergere") = vbNo Then Exit Sub
+    If MsgRo("Stergi definitiv inregistrarea " & Gt("txtCoNr") & "?", vbYesNo + vbExclamation, "Stergere") = vbNo Then Exit Sub
     Set ws = RgSheet(3)
     ws.Rows(coSel).Delete
     SaveData

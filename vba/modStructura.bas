@@ -161,16 +161,18 @@ Public Sub RefreshSt()
     End If
     hasSet = (CellS(WsA(), ar, 15) <> "")
     If hasSet Then
-        SetT "txtStZile", CellS(WsA(), ar, 15)
         SetT "txtStGr", CellS(WsA(), ar, 16)
         SetT "txtStPct", CellS(WsA(), ar, 17)
         Ctl("chkPenFr").Value = PenFrIn(aid)
         SetT "txtStCap", CStr(PenCapPct(aid))
         SetT "txtStStop", CStr(PenStopD(aid))
     Else
-        If Gt("txtStZile") = "" Then SetT "txtStZile", "15"
-        If Gt("txtStGr") = "" Then SetT "txtStGr", "0"
-        If Gt("txtStPct") = "" Then SetT "txtStPct", "0.02"
+        ' asociatie noua: valorile implicite afisate se si salveaza (lista si penalizarile le folosesc imediat)
+        WsA().Cells(ar, 15).Value = 15
+        WsA().Cells(ar, 16).Value = 0
+        WsA().Cells(ar, 17).Value = 0.02
+        SetT "txtStGr", "0"
+        SetT "txtStPct", "0.02"
         Ctl("chkPenFr").Value = True
         SetT "txtStCap", "100"
         SetT "txtStStop", "0"
@@ -190,8 +192,7 @@ Public Sub RefreshSt()
     Else
         SetT "txtStAv", "90"
     End If
-    SetT "txtStAf", SetFrom(SetAll(aid), "term_afis", "5")
-    SetT "txtStCo", SetFrom(SetAll(aid), "term_contest", "10")
+    ChSerLoad aid
     nb = NrBl(aid)
     Set ws = DbWb.Worksheets(SH_B)
     For i = 0 To nb - 1
@@ -233,7 +234,7 @@ Public Sub RefreshSt()
     End If
     ShowMb
     If nb = 0 Then
-        hint = "Pasul 1: scrie blocurile asociatiei (ex. A1, A2, A3) si apasa Adauga bloc."
+        hint = "Pasul 1: scrie blocurile asociatiei (de exemplu A1, A2, A3) si apasa Adauga bloc."
     ElseIf ns = 0 Then
         hint = TextC("RefreshSt_002")
     Else
@@ -257,7 +258,7 @@ Public Function SaveMonth(ByVal quiet As Boolean) As Boolean
         Exit Function
     End If
     If Not IsInt(Gt("txtAn")) Then
-        LpMsg "Anul trebuie sa fie un numar (ex. 2027).", False
+        LpMsg "Anul trebuie sa fie un numar (de exemplu 2027).", False
         Exit Function
     End If
     y = CLng(Gt("txtAn"))
@@ -268,7 +269,7 @@ Public Function SaveMonth(ByVal quiet As Boolean) As Boolean
     m = Ctl("cboLuna").ListIndex + 1
     ar = AsRowOf(aid)
     WsA().Cells(ar, 14).Value = DateSerial(y, m, 1)
-    WsA().Cells(ar, 14).NumberFormat = "mm.yyyy"
+    WsA().Cells(ar, 14).NumberFormat = "[$-418]mmmm yyyy"
     RebuildIfAny aid
     RefreshSt
     If Not quiet Then LpMsg "Luna de inceput salvata: " & MonthNameRo(m) & " " & y & ".", True
@@ -540,16 +541,17 @@ Public Sub RebuildLista(ByVal aid As Long)
         wl.Cells(3, 1).Value = "Scadenta: " & CellS(WsA(), ar, 15) & " zile de la emitere   |   Perioada de gratie: " & _
             CellS(WsA(), ar, 16) & " zile   |   Penalitate restantieri: " & CellS(WsA(), ar, 17) & " % / zi"
     End If
-    wl.Range("A4:P4").Value = Array("Nr.", "Bloc", "Scara", "Ap.", "Tip", "Proprietar", "Suprafata (mp)", _
+    wl.Range("A4:S4").Value = Array("Nr.", "Bloc", "Scara", "Ap.", "Tip", "Proprietar", "Suprafata (mp)", _
         "Cota parte (%)", "Camere", "Incalzire", "Restanta preluata (lei)", "Penalitati preluate (lei)", _
-        "Fond rulment achitat (lei)", "Fond reparatii achitat (lei)", "Alte fonduri achitate (lei)", "SET (mp)")
-    wl.Range("A4:P4").Font.Bold = True
-    wl.Range("A4:P4").Interior.Color = RGB(31, 78, 121)
-    wl.Range("A4:P4").Font.Color = RGB(255, 255, 255)
-    wl.Range("A4:P4").WrapText = True
+        "Fond rulment achitat (lei)", "Fond reparatii achitat (lei)", "Alte fonduri achitate (lei)", "SET (mp)", _
+        "Datorie luna curenta (lei)", "Fond rulment restant (lei)", "Fond reparatii restant (lei)")
+    wl.Range("A4:S4").Font.Bold = True
+    wl.Range("A4:S4").Interior.Color = RGB(31, 78, 121)
+    wl.Range("A4:S4").Font.Color = RGB(255, 255, 255)
+    wl.Range("A4:S4").WrapText = True
     wl.Range("B5:E" & (m + 5)).NumberFormat = "@"
     If m > 0 Then
-        ReDim arr(1 To m, 1 To 16)
+        ReDim arr(1 To m, 1 To 19)
         For i = 1 To m
             r = rws(i - 1)
             arr(i, 1) = i
@@ -568,8 +570,11 @@ Public Sub RebuildLista(ByVal aid As Long)
             arr(i, 14) = VD(pv, r, 22)
             arr(i, 15) = VD(pv, r, 23)
             arr(i, 16) = VD(pv, r, 25)
+            arr(i, 17) = VD(pv, r, 27)
+            arr(i, 18) = VD(pv, r, 28)
+            arr(i, 19) = VD(pv, r, 29)
         Next i
-        wl.Range("A5").Resize(m, 16).Value = arr
+        wl.Range("A5").Resize(m, 19).Value = arr
         last = m + 4
         wl.Cells(last + 1, 6).Value = "TOTAL"
         wl.Cells(last + 1, 7).Formula = "=SUM(G5:G" & last & ")"
@@ -579,11 +584,15 @@ Public Sub RebuildLista(ByVal aid As Long)
                 wl.Cells(last, i).Address(False, False) & ")"
         Next i
         wl.Cells(last + 1, 16).Formula = "=SUM(P5:P" & last & ")"
-        wl.Range(wl.Cells(last + 1, 1), wl.Cells(last + 1, 16)).Font.Bold = True
+        For i = 17 To 19
+            wl.Cells(last + 1, i).Formula = "=SUM(" & wl.Cells(5, i).Address(False, False) & ":" & _
+                wl.Cells(last, i).Address(False, False) & ")"
+        Next i
+        wl.Range(wl.Cells(last + 1, 1), wl.Cells(last + 1, 19)).Font.Bold = True
         wl.Range("G5:G" & (last + 1)).NumberFormat = "0.00"
         wl.Range("H5:H" & (last + 1)).NumberFormat = "0.0000"
-        wl.Range("K5:P" & (last + 1)).NumberFormat = "0.00"
-        wl.Range("A4:P" & (last + 1)).Borders.LineStyle = 1
+        wl.Range("K5:S" & (last + 1)).NumberFormat = "0.00"
+        wl.Range("A4:S" & (last + 1)).Borders.LineStyle = 1
     End If
     wl.Columns(1).ColumnWidth = 6
     wl.Columns(2).ColumnWidth = 8
@@ -597,12 +606,13 @@ Public Sub RebuildLista(ByVal aid As Long)
     wl.Columns(10).ColumnWidth = 18
     wl.Range("K:O").ColumnWidth = 16
     wl.Columns(16).ColumnWidth = 12
+    wl.Range("Q:S").ColumnWidth = 16
     DbWb.Activate: prev.Activate
     FastOff
     Exit Sub
 eh:
     FastReset
-    MsgBox "Eroare la refacerea listei de plata: " & Err.Description, vbExclamation
+    MsgRo "Eroare la refacerea listei de plata: " & Err.Description, vbExclamation
 End Sub
 
 ' ------------------------------------------------------------
@@ -620,14 +630,29 @@ Public Sub SetTip(ByVal v As String)
     busy = old
 End Sub
 
+'  Ce lipseste unei proprietati (gol = completa). Pentru apartamente se cer si prenumele, numarul de camere
+'  si numarul de persoane; la spatii comerciale / garaje doar numele si suprafata utila.
+Public Function ApMissingV(ByRef v As Variant, ByVal r As Long) As String
+    Dim s As String, ap As Boolean
+    ap = (Norm(VS(v, r, 16)) = "apartament" Or VS(v, r, 16) = "")
+    If VS(v, r, 6) = "" Then s = s & ", nume"
+    If ap And VS(v, r, 7) = "" Then s = s & ", prenume"
+    If VD(v, r, 11) <= 0 And Norm(VS(v, r, 16)) <> "garaj / boxa" Then s = s & ", suprafata utila"
+    If ap And VS(v, r, 17) = "" Then s = s & ", numar camere"
+    If ap And VS(v, r, 26) = "" Then s = s & ", numar persoane"
+    If s <> "" Then s = Mid$(s, 3)
+    ApMissingV = s
+End Function
+
 Public Function NextIncomplete(ByVal fromPos As Long) As Long
-    Dim ws As Worksheet, i As Long, k As Long
+    Dim ws As Worksheet, i As Long, k As Long, v As Variant
     NextIncomplete = -1
     If apN = 0 Then Exit Function
     Set ws = WsP()
+    v = Blk(ws, LastRow(ws))
     For k = 1 To apN
         i = (fromPos + k) Mod apN
-        If CellS(ws, apRow(i), 6) = "" Or CellD(ws, apRow(i), 11) <= 0 Then
+        If ApMissingV(v, apRow(i)) <> "" Then
             NextIncomplete = i
             Exit Function
         End If
@@ -651,8 +676,8 @@ Public Sub GoNext(ByVal rr As Long)
     nx = NextIncomplete(p)
     If nx >= 0 Then
         ShowIdx nx
-        Msg "Salvat. Urmatorul: bl. " & CellS(WsP(), apRow(nx), 3) & ", sc. " & CellS(WsP(), apRow(nx), 4) & _
-            ", ap. " & CellS(WsP(), apRow(nx), 5)
+        Msg "Salvat. Urmatorul: bloc " & CellS(WsP(), apRow(nx), 3) & ", scara " & CellS(WsP(), apRow(nx), 4) & _
+            ", apartament " & CellS(WsP(), apRow(nx), 5)
         Ctl("lblMsg").ForeColor = RGB(0, 120, 0)
     Else
         Msg "Salvat. Toate proprietatile sunt completate."
@@ -662,12 +687,23 @@ End Sub
 
 Public Sub Do_btnUrm_Click()
     Dim i As Long
+    Dim ws As Worksheet, v As Variant, miss As String
     i = NextIncomplete(Ctl("lstAp").ListIndex)
     If i < 0 Then
-        Msg "Nu exista proprietati necompletate (in lista afisata)."
+        Msg "Nu exista proprietati necompletate (in lista afisata): toate au nume, prenume, suprafata utila, numar camere si numar persoane."
         Ctl("lblMsg").ForeColor = RGB(0, 120, 0)
     Else
         ShowIdx i
+        Set ws = WsP()
+        v = Blk(ws, LastRow(ws))
+        miss = ApMissingV(v, apRow(i))
+        Msg "De completat: " & miss & "."
+        Select Case Split(miss, ",")(0)
+            Case "prenume": FocusC "txtPren"
+            Case "suprafata utila": FocusC "txtSup"
+            Case "numar camere": FocusC "txtCam"
+            Case "numar persoane": FocusC "txtPers"
+        End Select
     End If
 End Sub
 
@@ -690,7 +726,7 @@ Public Sub SetN(ByVal nm As String, ByVal ws As Worksheet, ByVal r As Long, ByVa
     If CellS(ws, r, c) = "" Then
         SetT nm, ""
     Else
-        SetT nm, Format$(CellD(ws, r, c), "0.00")
+        SetT nm, NumTxt(CellD(ws, r, c))
     End If
 End Sub
 
@@ -700,7 +736,7 @@ Public Function FinOk(ByVal nm As String, ByVal lbl As String) As Boolean
     ElseIf IsNum(Gt(nm)) Then
         FinOk = True
     Else
-        Msg lbl & ": introdu o suma (numar pozitiv, ex. 125.50)."
+        Msg lbl & ": introdu o suma (numar pozitiv, de exemplu 125.50 sau 125,50)."
     End If
 End Function
 
@@ -713,19 +749,10 @@ Public Sub PutNum(ByVal ws As Worksheet, ByVal rr As Long, ByVal c As Long, ByVa
 End Sub
 
 Public Sub Do_btnSet_Click()
-    Dim aid As Long, ar As Long, z As Long, g As Long, p As Double
+    Dim aid As Long, ar As Long, g As Long, p As Double
     aid = SelAsId()
     If aid = 0 Then
         StMsg "Selecteaza mai intai asociatia (tabul 1, Asociatie).", False
-        Exit Sub
-    End If
-    If Not IsInt(Gt("txtStZile")) Then
-        StMsg "Zilele pana la scadenta: introdu un numar intreg (ex. 15).", False
-        Exit Sub
-    End If
-    z = CLng(Gt("txtStZile"))
-    If z < 1 Or z > 120 Then
-        StMsg "Zilele pana la scadenta trebuie sa fie intre 1 si 120.", False
         Exit Sub
     End If
     If Not IsInt(Gt("txtStGr")) Then
@@ -738,7 +765,7 @@ Public Sub Do_btnSet_Click()
         Exit Sub
     End If
     If Not IsNum(Gt("txtStPct")) Then
-        StMsg "Penalitatea: introdu un procent pe zi (ex. 0.02).", False
+        StMsg "Penalitatea: introdu un procent pe zi (de exemplu 0.02).", False
         Exit Sub
     End If
     p = ToD(Gt("txtStPct"))
@@ -770,21 +797,10 @@ Public Sub Do_btnSet_Click()
         StMsg "Valabilitatea verificarii trebuie sa fie intre 1 si 20 ani.", False
         Exit Sub
     End If
-    If Not IsInt(Gt("txtStAf")) Or Not IsInt(Gt("txtStCo")) Then
-        StMsg TextC("Do_btnSet_Click_003"), False
-        Exit Sub
-    End If
-    If CLng(Gt("txtStAf")) < 1 Or CLng(Gt("txtStAf")) > 60 Or CLng(Gt("txtStCo")) < 1 Or CLng(Gt("txtStCo")) > 60 Then
-        StMsg "Termenele legale trebuie sa fie intre 1 si 60 de zile.", False
-        Exit Sub
-    End If
-    SetPut aid, "term_afis", CStr(CLng(Gt("txtStAf")))
-    SetPut aid, "term_contest", CStr(CLng(Gt("txtStCo")))
     ar = AsRowOf(aid)
     WsA().Cells(ar, 22).Value = CLng(Gt("txtStVr"))
     WsA().Cells(ar, 23).Value = CLng(Gt("txtStVc"))
     WsA().Cells(ar, 24).Value = CLng(Gt("txtStAv"))
-    WsA().Cells(ar, 15).Value = z
     WsA().Cells(ar, 16).Value = g
     WsA().Cells(ar, 17).Value = p
     WsA().Cells(ar, 17).NumberFormat = "0.0000"
@@ -794,7 +810,7 @@ Public Sub Do_btnSet_Click()
     RebuildIfAny aid
     RefreshSt
     RefreshIn
-    StMsg "Setari salvate: scadenta " & z & " zile, gratie " & g & " zile, penalitate " & p & " % / zi" & PenRuleTxt(aid) & "; verificare apometre " & Gt("txtStVr") & " / " & Gt("txtStVc") & " ani; termene legale: afisare " & Gt("txtStAf") & " zile, contestare " & Gt("txtStCo") & " zile.", True
+    StMsg "Setari salvate: gratie " & g & " zile, penalitate " & p & " % / zi" & PenRuleTxt(aid) & "; verificare apometre " & Gt("txtStVr") & " / " & Gt("txtStVc") & " ani. Scadenta si termenele legale se seteaza in Avizier > Setari lista de plata.", True
 End Sub
 
 ' ------------------------------------------------------------
@@ -1097,7 +1113,7 @@ Public Function IbCheck(ByVal exceptRow As Long) As Boolean
         Exit Function
     End If
     If Not IbanOk(s) Then
-        If MsgBox("ATENTIE: IBAN-ul " & s & " pare invalid (format sau cifra de control)." & vbCr & _
+        If MsgRo("ATENTIE: IBAN-ul " & s & " pare invalid (format sau cifra de control)." & vbCr & _
                   "Il salvezi oricum?", vbYesNo + vbExclamation, "IBAN invalid") = vbNo Then Exit Function
     End If
     Set ws = DbWb.Worksheets(SH_I)
@@ -1151,7 +1167,7 @@ Public Sub Do_btnIbDel_Click()
         IbMsg "Selecteaza mai intai un cont din lista.", False
         Exit Sub
     End If
-    If MsgBox("Stergi contul " & Gt("txtIban") & "?", vbYesNo + vbQuestion, "Stergere cont") = vbNo Then Exit Sub
+    If MsgRo("Stergi contul " & Gt("txtIban") & "?", vbYesNo + vbQuestion, "Stergere cont") = vbNo Then Exit Sub
     DbWb.Worksheets(SH_I).Rows(curIb).Delete
     SyncFirstIban
     RefreshIban
@@ -1166,7 +1182,7 @@ Public Sub Do_btnCtSum_Click()
     End If
     If Gt("txtCtSum") <> "" Then
         If Not IsNum(Gt("txtCtSum")) Then
-            IbMsg "Introdu o suma (numar pozitiv, ex. 1250.50).", False
+            IbMsg "Introdu o suma (numar pozitiv, de exemplu 1250.50).", False
             Exit Sub
         End If
     End If
@@ -1512,7 +1528,7 @@ Public Function McCheck(ByVal exceptRow As Long) As Boolean
     End If
     If Gt("txtMcIdx") <> "" Then
         If Not IsNum(Gt("txtMcIdx")) Then
-            McMsg "Indexul initial trebuie sa fie un numar (ex. 1234.567).", False
+            McMsg "Indexul initial trebuie sa fie un numar (de exemplu 1234.567).", False
             Exit Function
         End If
     End If
@@ -1573,7 +1589,7 @@ Public Sub Do_btnMcDel_Click()
         McMsg "Selecteaza mai intai un contor din lista.", False
         Exit Sub
     End If
-    If MsgBox("Stergi contorul selectat?", vbYesNo + vbQuestion, "Stergere contor") = vbNo Then Exit Sub
+    If MsgRo("Stergi contorul selectat?", vbYesNo + vbQuestion, "Stergere contor") = vbNo Then Exit Sub
     DbWb.Worksheets(SH_M).Rows(curMc).Delete
     RefreshMc
     McMsg "Contor sters.", True
@@ -1581,7 +1597,7 @@ End Sub
 
 Public Function ParseDt(ByVal t As String, ByRef d As Date) As Boolean
     Dim p() As String, dd As Long, mm As Long, yy As Long
-    t = Replace(Replace(Trim$(t), "/", "."), "-", ".")
+    t = Replace(Replace(Replace(Trim$(t), "/", "."), "-", "."), ",", ".")
     p = Split(t, ".")
     If UBound(p) <> 2 Then Exit Function
     If Not IsInt(p(0)) Then Exit Function
@@ -1747,7 +1763,7 @@ Public Sub ShowAoUrm()
     End If
     If Not ParseDt(Gt("txtAoData"), d) Then
         Ctl("lblAoUrm").ForeColor = RGB(190, 0, 0)
-        Ctl("lblAoUrm").Caption = "Data invalida (foloseste formatul zz.ll.aaaa, ex. 15.03.2024)."
+        Ctl("lblAoUrm").Caption = "Data invalida (foloseste formatul zz.ll.aaaa, de exemplu 15.03.2024)."
         Exit Sub
     End If
     ani = AoAni(aid, Ctl("cboAoTip").Text)
@@ -1783,8 +1799,13 @@ Public Sub RefreshAo()
     aoB = CellS(wp, curAp, 3)
     aoS = CellS(wp, curAp, 4)
     aoA = CellS(wp, curAp, 5)
-    Ctl("lblAoTitle").Caption = "Apometre - Bloc " & aoB & " / Scara " & aoS & " / Apartament " & aoA & " - " & _
-        Trim$(CellS(wp, curAp, 6) & " " & CellS(wp, curAp, 7))
+    ' apartamentul si proprietarul se vad in cele doua liste de alegere din dreapta
+    Ctl("lblAoTitle").Caption = "Apometrele apartamentului " & aoA
+    Dim dL As Date, cv As Variant, nc As Long, vV As Double, hV As Boolean, vN As Double, hN As Boolean
+    AoEnsureIds
+    If Ctl("cboAoLuna").ListCount = 0 Then AoLunaFill
+    If Not ParseMon(Ctl("cboAoLuna").Text, dL) Then dL = DateSerial(Year(Date), Month(Date) - 1, 1)
+    nc = LoadBlk(DbWb.Worksheets(SH_CT), cv, 7)
     Ctl("lstAo").Clear
     ReDim aoRw(0 To 0)
     curAo = 0
@@ -1807,8 +1828,13 @@ Public Sub RefreshAo()
                 Ctl("lstAo").List(m, 3) = Format$(lastD, "dd.mm.yyyy")
                 Ctl("lstAo").List(m, 4) = Format$(nxt, "dd.mm.yyyy")
             End If
-            Ctl("lstAo").List(m, 5) = CellS(ws, r, 9)
-            Ctl("lstAo").List(m, 6) = txt
+            AoIdx cv, nc, aid, "M" & CellS(ws, r, 10), dL, CellS(ws, r, 9), vV, hV, vN, hN
+            If hV Then Ctl("lstAo").List(m, 5) = Format$(vV, "0.000")
+            If hN Then
+                Ctl("lstAo").List(m, 6) = Format$(vN, "0.000")
+                If hV Then Ctl("lstAo").List(m, 7) = Format$(vN - vV, "0.000")
+            End If
+            Ctl("lstAo").List(m, 8) = txt
             m = m + 1
         End If
     Next r
@@ -1828,8 +1854,12 @@ Public Sub Do_btnApo_Click()
 End Sub
 
 Public Sub Do_btnAoClose_Click()
+    prSub = 1
+    PrPaint
     Ctl("frAo").Visible = False
     PageVis ncPr, True
+    Ctl("txtAsF").Visible = False
+    SoldVis
     ShowApInfo
     UpdateTot
 End Sub
@@ -1861,7 +1891,7 @@ Public Function AoCheck(ByVal exceptRow As Long) As Boolean
     Dim ws As Worksheet, r As Long, n As Long, aid As Long, d As Date
     aid = SelAsId()
     If Gt("txtAoNume") = "" Then
-        AoMsg "Scrie o denumire pentru apometru (ex. Baie).", False
+        AoMsg "Scrie o denumire pentru apometru (de exemplu Baie).", False
         Exit Function
     End If
     If Gt("txtAoData") <> "" Then
@@ -1876,7 +1906,7 @@ Public Function AoCheck(ByVal exceptRow As Long) As Boolean
     End If
     If Gt("txtAoIdx") <> "" Then
         If Not IsNum(Gt("txtAoIdx")) Then
-            AoMsg "Indexul initial trebuie sa fie un numar (ex. 125.340).", False
+            AoMsg "Indexul initial trebuie sa fie un numar (de exemplu 125.340).", False
             Exit Function
         End If
     End If
@@ -1886,7 +1916,7 @@ Public Function AoCheck(ByVal exceptRow As Long) As Boolean
         For r = 2 To n
             If r <> exceptRow And CellS(ws, r, 1) = CStr(aid) Then
                 If Norm(CellS(ws, r, 7)) = Norm(Gt("txtAoSerie")) Then
-                    AoMsg "Seria exista deja la un apometru (Bl. " & CellS(ws, r, 2) & ", ap. " & CellS(ws, r, 4) & ").", False
+                    AoMsg "Seria exista deja la un apometru (bloc " & CellS(ws, r, 2) & ", apartament " & CellS(ws, r, 4) & ").", False
                     Exit Function
                 End If
             End If
@@ -1918,6 +1948,7 @@ Public Sub AoWrite(ByVal rr As Long)
     Else
         ws.Cells(rr, 9).Value = ToD(Gt("txtAoIdx"))
     End If
+    If CellS(ws, rr, 10) = "" Then ws.Cells(rr, 10).Value = AoNextId(ws)
 End Sub
 
 Public Sub Do_btnAoAdd_Click()
@@ -1944,7 +1975,7 @@ Public Sub Do_btnAoDel_Click()
         AoMsg "Selecteaza mai intai un apometru din lista.", False
         Exit Sub
     End If
-    If MsgBox("Stergi apometrul selectat?", vbYesNo + vbQuestion, "Stergere apometru") = vbNo Then Exit Sub
+    If MsgRo("Stergi apometrul selectat?", vbYesNo + vbQuestion, "Stergere apometru") = vbNo Then Exit Sub
     DbWb.Worksheets(SH_O).Rows(curAo).Delete
     RefreshAo
     AoMsg "Apometru sters.", True
@@ -1998,7 +2029,7 @@ Public Sub Do_btnAoCreate_Click()
         Exit Sub
     End If
     If Ctl("lstAo").ListCount > 0 Then
-        If MsgBox("Apartamentul are deja " & Ctl("lstAo").ListCount & " apometre. Creez inca " & (nr + nc) & "?", vbYesNo + vbQuestion, "Creeaza apometre") = vbNo Then Exit Sub
+        If MsgRo("Apartamentul are deja " & Ctl("lstAo").ListCount & " apometre. Creez inca " & (nr + nc) & "?", vbYesNo + vbQuestion, "Creeaza apometre") = vbNo Then Exit Sub
     End If
     aid = SelAsId()
     Set ws = DbWb.Worksheets(SH_O)
@@ -2030,7 +2061,7 @@ Public Sub Do_btnAoCopy_Click()
         nm(i) = CellS(wo, aoRw(i), 5)
         tp(i) = CellS(wo, aoRw(i), 6)
     Next i
-    If MsgBox("Copiez cele " & n & TextC("Do_btnAoCopy_Click_001"), vbYesNo + vbQuestion, "Copiaza apometre") = vbNo Then Exit Sub
+    If MsgRo("Copiez cele " & n & TextC("Do_btnAoCopy_Click_001"), vbYesNo + vbQuestion, "Copiaza apometre") = vbNo Then Exit Sub
     Set has = New Collection
     mo = LastRow(wo)
     On Error Resume Next
@@ -2143,7 +2174,7 @@ Public Sub Do_btnAoRap_Click()
     wr.Cells(1, 1).Font.Bold = True
     wr.Cells(1, 1).Font.Size = 14
     wr.Range("A4:K4").Value = Array("Bloc", "Scara", "Ap.", "Proprietar", "Apometru", "Tip", "Serie", _
-        "Ultima verificare", "Urmatoarea verificare", "Zile ramase", "Status")
+        "Ultima verificare", "Urmatoarea verificare", "Zile ramase", "Stare")
     wr.Range("A4:K4").Font.Bold = True
     wr.Range("A4:K4").Interior.Color = RGB(31, 78, 121)
     wr.Range("A4:K4").Font.Color = RGB(255, 255, 255)
@@ -2202,4 +2233,138 @@ Public Sub Do_btnAoRap_Click()
     DbWb.Activate: prev.Activate
     Application.ScreenUpdating = True
     AoMsg "Raport generat in foaia RAPORT_APOMETRE (" & nE & " expirate, " & nW & " scadente curand)" & PrTail(PrintDirect(wr)) & ".", (nE = 0)
+End Sub
+
+' ============================================================
+'  Indexuri pe apometru (citire lunara): CITIRI, Id ap. = -4
+'  col.4 index nou, col.5 index vechi, col.6 "M<id apometru>", col.7 consum (mc)
+'  APOMETRE col.10 = id stabil al apometrului
+' ============================================================
+
+Public Function AoNextId(ByVal ws As Worksheet) As Long
+    Dim n As Long, r As Long, mx As Long, x As Double
+    n = LastRow(ws)
+    For r = 2 To n
+        x = CellD(ws, r, 10)
+        If x > mx Then mx = CLng(x)
+    Next r
+    AoNextId = mx + 1
+End Function
+
+Public Sub AoEnsureIds()
+    Dim ws As Worksheet, n As Long, r As Long, mx As Long
+    Set ws = DbWb.Worksheets(SH_O)
+    If CellS(ws, 1, 10) = "" Then ws.Cells(1, 10).Value = "Id apometru"
+    n = LastRow(ws)
+    mx = AoNextId(ws) - 1
+    For r = 2 To n
+        If CellS(ws, r, 1) <> "" And CellS(ws, r, 10) = "" Then
+            mx = mx + 1
+            ws.Cells(r, 10).Value = mx
+        End If
+    Next r
+End Sub
+
+' index vechi / index nou pentru apometrul mk in luna d (din CITIRI incarcate in cv)
+Public Sub AoIdx(ByRef cv As Variant, ByVal nc As Long, ByVal aid As Long, ByVal mk As String, ByVal d As Date, ByVal ini As String, _
+                 ByRef vechi As Double, ByRef hasV As Boolean, ByRef nou As Double, ByRef hasN As Boolean)
+    Dim r As Long, dd As Date, best As Date, mS As Date, hasB As Boolean
+    hasV = False: hasN = False: vechi = 0: nou = 0
+    mS = DateSerial(Year(d), Month(d), 1)
+    For r = 2 To nc
+        If VS(cv, r, 1) = CStr(aid) And VS(cv, r, 3) = "-4" And VS(cv, r, 6) = mk Then
+            If VDt(cv, r, 2, dd) Then
+                If Year(dd) = Year(d) And Month(dd) = Month(d) Then
+                    nou = VD(cv, r, 4)
+                    hasN = True
+                ElseIf dd < mS Then
+                    If Not hasB Or dd >= best Then
+                        best = dd
+                        hasB = True
+                        vechi = VD(cv, r, 4)
+                    End If
+                End If
+            End If
+        End If
+    Next r
+    If hasB Then
+        hasV = True
+    ElseIf ini <> "" Then
+        vechi = ToD(ini)
+        hasV = True
+    End If
+End Sub
+
+' indexurile apometrelor pe apartament in luna d, ca text pentru lista de plata:
+' tp 1 apa rece, 2 apa calda; mai multe apometre de acelasi tip se scriu despartite prin " / "
+Public Sub AoAptIdx(ByVal aid As Long, ByVal d As Date, ByVal m As Long, ByRef pv As Variant, ByRef rws() As Long, _
+                    ByRef txV() As String, ByRef txN() As String)
+    Dim wo As Worksheet, ov As Variant, no As Long, r As Long, i As Long, k As Long, tp As Long, cv As Variant, nc As Long
+    Dim idx As Collection, vV As Double, hV As Boolean, vN As Double, hN As Boolean
+    ReDim txV(1 To m, 1 To 2)
+    ReDim txN(1 To m, 1 To 2)
+    Set wo = DbWb.Worksheets(SH_O)
+    no = LastRow(wo)
+    If no < 2 Then Exit Sub
+    AoEnsureIds
+    ov = wo.Range(wo.Cells(1, 1), wo.Cells(no, 10)).Value
+    nc = LoadBlk(DbWb.Worksheets(SH_CT), cv, 7)
+    Set idx = New Collection
+    On Error Resume Next
+    For i = 1 To m
+        idx.Add i, "k" & Norm(AptKey(pv, rws(i - 1)))
+    Next i
+    On Error GoTo 0
+    For r = 2 To no
+        If CStr(ov(r, 1)) = CStr(aid) Then
+            k = 0
+            On Error Resume Next
+            k = idx("k" & Norm(CStr(ov(r, 2)) & "|" & CStr(ov(r, 3)) & "|" & CStr(ov(r, 4))))
+            On Error GoTo 0
+            If k > 0 Then
+                tp = IIf(Norm(CStr(ov(r, 6))) = "apa calda", 2, 1)
+                AoIdx cv, nc, aid, "M" & CStr(ov(r, 10)), d, CStr(ov(r, 9)), vV, hV, vN, hN
+                txV(k, tp) = txV(k, tp) & IIf(txV(k, tp) <> "", " / ", "") & IIf(hV, Format$(vV, "0.000"), "-")
+                txN(k, tp) = txN(k, tp) & IIf(txN(k, tp) <> "", " / ", "") & IIf(hN, Format$(vN, "0.000"), "-")
+            End If
+        End If
+    Next r
+End Sub
+
+' lunile din lista din Apometre (pastreaza alegerea; implicit ultima luna cu citiri pe apometre)
+Public Sub AoLunaFill()
+    Dim old As Boolean, keep As String, b As Date, i As Long, aid As Long, wc As Worksheet, cv As Variant, nc As Long, r As Long
+    Dim dd As Date, last As Date, hasL As Boolean
+    old = busy
+    busy = True
+    keep = Ctl("cboAoLuna").Text
+    Ctl("cboAoLuna").Clear
+    b = DateSerial(Year(Date), Month(Date), 1)
+    For i = -24 To 1
+        Ctl("cboAoLuna").AddItem LunaTxt(DateAdd("m", i, b))
+    Next i
+    If keep = "" Then
+        aid = SelAsId()
+        Set wc = DbWb.Worksheets(SH_CT)
+        nc = LoadBlk(wc, cv, 7)
+        For r = 2 To nc
+            If VS(cv, r, 1) = CStr(aid) And VS(cv, r, 3) = "-4" Then
+                If VDt(cv, r, 2, dd) Then
+                    If Not hasL Or dd > last Then
+                        last = dd
+                        hasL = True
+                    End If
+                End If
+            End If
+        Next r
+        If hasL Then keep = LunaTxt(last) Else keep = LunaTxt(DateAdd("m", -1, b))
+    End If
+    SelCombo "cboAoLuna", keep, True
+    busy = old
+End Sub
+
+Public Sub Do_cboAoLuna_Change()
+    If busy Then Exit Sub
+    If curAp = 0 Then Exit Sub
+    RefreshAo
 End Sub

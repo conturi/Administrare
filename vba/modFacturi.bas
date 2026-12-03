@@ -1,5 +1,7 @@
 Attribute VB_Name = "modFacturi"
 Option Explicit
+
+Private rfRow As Long
 Option Private Module
 
 ' ============================================================
@@ -12,23 +14,64 @@ Option Private Module
 ' ------------------------------------------------------------
 
 Public Function CatList() As Variant
-    CatList = Array("Administrare / contabilitate", "Curatenie", "Energie electrica spatii comune", _
+    Dim b As Variant, a() As String, i As Long, n As Long, it As Variant, dup As Boolean, j As Long, cs As Variant
+    b = Array("Administrare / contabilitate", "Curatenie", "Energie electrica spatii comune", _
         "Lift", "Apa rece", "Apa calda", "Agent termic apa calda", "Caldura", "Gaz", "Salubrizare", "Deratizare / dezinsectie", _
-        "Reparatii", "Fond rulment", "Fond reparatii", "Servicii (interfon, antena, alte)", "Altele")
+        "Reparatii", "Fond rulment", "Fond reparatii", "Servicii (interfon, antena, alte)", "Citire apometre / repartitoare", _
+        "Indemnizatii (presedinte, cenzor, comitet)", "Cheltuieli asociatie (consumabile, transport, comision banca)", "Penalizari furnizor", CAT_GAR, "Altele")
+    cs = CatNoi(SelAsId())
+    ReDim a(0 To UBound(b) + UBound(cs) + 2)
+    For i = 0 To UBound(b)
+        a(i) = b(i)
+    Next i
+    n = UBound(b) + 1
+    For Each it In cs
+        dup = (Trim$(CStr(it)) = "")
+        For j = 0 To n - 1
+            If Norm(a(j)) = Norm(CStr(it)) Then dup = True
+        Next j
+        If Not dup Then
+            a(n) = Trim$(CStr(it))
+            n = n + 1
+        End If
+    Next it
+    ReDim Preserve a(0 To n - 1)
+    CatList = a
+End Function
+
+' categoriile create de utilizator pentru o asociatie (SETARI, cheia cat_noi, separate prin "|");
+' modul lor de repartizare se pastreaza ca orice mod setat pe categorie (foaia MOD_REPARTIZARE)
+' textul unei liste de categorii: "(fara categorie ...)" inseamna nicio categorie
+Public Function CatTxt(ByVal t As String) As String
+    t = Trim$(t)
+    If t = CAT_NONE Then t = ""
+    CatTxt = t
+End Function
+
+Public Function CatNoi(ByVal aid As Long) As Variant
+    CatNoi = Split(SetFrom(SetAll(aid), "cat_noi", ""), "|")
+    If UBound(CatNoi) < 0 Then CatNoi = Array("")
 End Function
 
 Public Function ModList() As Variant
     ModList = Array("Cota parte indiviza", "Suprafata utila", "SET (energo-termica)", "Pe persoana", _
-        "Pe apartament", "Nr. camere", "Consum apa rece", "Consum apa calda", "Consum agent termic", "Incalzire (pe tip)", _
-        "Din fond de reparatii", "Din fond de rulment")
+        "Pe apartament", "Nr. camere", "Consum apa rece", "Consum apa calda", "Consum agent termic", "Incalzire (pe tip)", MD_RES, _
+        "Din fond de reparatii", "Din fond de rulment", "Din fond de penalizari")
 End Function
 
 Public Function CatDefMode(ByVal cat As String) As String
+    ' Garaj / Boxa: modul spune cum platesc garajele curentul (Cheltuieli Garaj / Boxa)
+    If Norm(cat) = Norm(CAT_GAR) Then
+        CatDefMode = GM_NU
+        Exit Function
+    End If
     Select Case Norm(cat)
-        Case "administrare / contabilitate", "curatenie", "gaz", "servicii (interfon, antena, alte)"
+        Case "administrare / contabilitate", "curatenie", "gaz", "servicii (interfon, antena, alte)", "citire apometre / repartitoare"
             CatDefMode = "Pe apartament"
         Case "energie electrica spatii comune", "lift", "salubrizare"
             CatDefMode = "Pe persoana"
+        Case "penalizari furnizor"
+            CatDefMode = MD_RES
         Case "apa rece"
             CatDefMode = "Consum apa rece"
         Case "apa calda"
@@ -69,9 +112,30 @@ Public Function VDt(ByRef v As Variant, ByVal r As Long, ByVal c As Long, ByRef 
     End If
 End Function
 
+' Luna: "Decembrie 2026" (cum se afiseaza in program) sau "12.2026" / "12/2026" / "12-2026"
 Public Function ParseMon(ByVal t As String, ByRef d As Date) As Boolean
-    Dim p() As String, mm As Long, yy As Long
-    t = Replace(Replace(Trim$(t), "/", "."), "-", ".")
+    Dim p() As String, mm As Long, yy As Long, q() As String, i As Long
+    t = Trim$(t)
+    Do While InStr(t, "  ") > 0
+        t = Replace(t, "  ", " ")
+    Loop
+    q = Split(t, " ")
+    If UBound(q) = 1 Then
+        If IsInt(q(1)) Then
+            yy = CLng(q(1))
+            For i = 1 To 12
+                If Norm(MonRo(i)) = Norm(q(0)) Then
+                    If yy >= 2000 And yy <= 2100 Then
+                        d = DateSerial(yy, i, 1)
+                        ParseMon = True
+                    End If
+                    Exit Function
+                End If
+            Next i
+        End If
+        Exit Function
+    End If
+    t = Replace(Replace(t, "/", "."), "-", ".")
     p = Split(t, ".")
     If UBound(p) <> 1 Then Exit Function
     If Not IsInt(p(0)) Then Exit Function
@@ -116,7 +180,16 @@ Public Sub EnsureFa()
     EnsureSheet SH_FZ, Array("Id", "Denumire furnizor", "CUI", "IBAN", "Banca", "Telefon", "Email", "Categorie implicita", "Observatii", "Adresa", "Stare ANAF", "Detalii stare", "Verificat la"), _
         Array(7, 36, 14, 28, 18, 14, 26, 28, 30, 36, 14, 40, 12)
     EnsureSheet SH_FA, Array("Id", "Id asoc.", "Luna", "Id furnizor", "Nr. factura", "Data factura", "Scadenta", "Categorie", _
-        "Suma (lei)", "Mod repartizare", "Observatii", "Repartizata in lista (luna)"), Array(7, 9, 10, 10, 16, 14, 14, 30, 14, 24, 30, 16)
+        "Suma (lei)", "Mod repartizare", "Observatii", "Repartizata in lista (luna)", "Se aplica la"), Array(7, 9, 10, 10, 16, 14, 14, 30, 14, 24, 30, 16, 22)
+    If CellS(DbWb.Worksheets(SH_FA), 1, 13) = "" Then
+        DbWb.Worksheets(SH_FA).Cells(1, 13).Value = "Se aplica la"
+        DbWb.Worksheets(SH_FA).Cells(1, 13).Font.Bold = True
+    End If
+    If CellS(DbWb.Worksheets(SH_FA), 1, 14) = "" Then
+        DbWb.Worksheets(SH_FA).Cells(1, 14).Value = "Din care penalitati (lei)"
+        DbWb.Worksheets(SH_FA).Cells(1, 14).Font.Bold = True
+        DbWb.Worksheets(SH_FA).Columns(14).ColumnWidth = 14
+    End If
     EnsureSheet SH_PL, Array("Id", "Id factura", "Data platii", "Suma (lei)", "Sursa", "Document", "Observatii"), _
         Array(7, 10, 14, 14, 36, 20, 30)
     EnsureSheet SH_RP, Array("Id asoc.", "Categorie", "Mod repartizare"), Array(9, 36, 26)
@@ -130,8 +203,17 @@ Public Sub EnsureFa()
         Array(7, 9, 6, 6, 6, 12, 18, 28, 12, 40, 12, 12, 12, 12, 12, 9, 24, 14, 60)
     EnsureSheet SH_DP, Array("Id", "Id asoc.", "Tip", "Serie", "Nr.", "An", "Data", "Beneficiar / platitor", "CUI / CNP", "Suma (lei)", "Suma in litere", "Explicatie", "Id factura", "Modalitate", "Din fond", "Destinatie fond", "Intocmit", "Presedinte", "Anulata", "Nr. dispozitie", "Functia / calitatea", "Act identitate"), _
         Array(7, 9, 9, 6, 6, 6, 12, 30, 14, 12, 40, 36, 10, 12, 16, 28, 14, 20, 9, 14, 24, 18)
+    EnsureSheet SH_SL, Array("Id asoc.", "Data situatiei", "A1 casa", "A2 banci", "A3 lista curenta", "A4 restante", "A5 debitori", "A6 nerepartizate", "A7 acte fonduri", _
+        "P1 fond rulment", "P2 fond reparatii", "P3 sume speciale", "P4 alte fonduri", "P5 furnizori", "P6 creditori", "Validata la", "Extrase de cont"), _
+        Array(9, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 16, 40)
+    EnsureSheet SH_FR, Array("Id dispozitie", "Id asoc.", "Fond", "Cheie ap. (bloc|scara|ap)", "Suma (lei)"), Array(12, 9, 16, 26, 14)
+    EnsureDbt
     EnsurePers
     If CellS(WsP(), 1, 26) = "" Then WsP().Cells(1, 26).Value = "Nr. persoane"
+    If CellS(WsP(), 1, 27) = "" Then WsP().Cells(1, 27).Value = "Datorie luna curenta (lei)"
+    If CellS(WsP(), 1, 28) = "" Then WsP().Cells(1, 28).Value = "Fond rulment restant (lei)"
+    If CellS(WsP(), 1, 29) = "" Then WsP().Cells(1, 29).Value = "Fond reparatii restant (lei)"
+    If CellS(WsP(), 1, 30) = "" Then WsP().Cells(1, 30).Value = "Apartamentul proprietarului (garaj / boxa)"
     If CellS(DbWb.Worksheets(SH_CH), 1, 19) = "" Then DbWb.Worksheets(SH_CH).Cells(1, 19).Value = "Reprezentand (detaliu)"
     If CellS(DbWb.Worksheets(SH_LG), 1, 5) = "" Then DbWb.Worksheets(SH_LG).Cells(1, 5).Value = "Din care fond rulment (lei)"
     If CellS(DbWb.Worksheets(SH_FZ), 1, 13) = "" Then
@@ -149,7 +231,7 @@ Public Function ModeW(ByRef v As Variant, ByVal r As Long, ByVal md As String) A
             ModeW = VD(v, r, 25)
         Case "pe persoana"
             ModeW = VD(v, r, 26)
-        Case "nr. camere"
+        Case "nr. camere", "numar de camere"
             ModeW = VD(v, r, 17)
         Case "pe apartament"
             If Norm(VS(v, r, 16)) <> "garaj / boxa" Then ModeW = 1
@@ -175,11 +257,142 @@ End Function
 
 Public Function EffMode(ByVal aid As Long, ByVal cat As String, ByVal invMode As String) As String
     Dim src As String
-    If Trim$(invMode) <> "" Then
+    If Norm(cat) = Norm(CAT_GAR) Then
+        EffMode = MD_GAR
+    ElseIf Trim$(invMode) <> "" Then
         EffMode = invMode
     Else
         EffMode = ModeOf(aid, cat, src)
     End If
+End Function
+
+' modul de repartizare afisat in lista facturilor; ok = False daca nu e stabilit (nici pe factura, nici pe categorie)
+Public Function FaModeTxt(ByVal aid As Long, ByVal cat As String, ByVal invMode As String, ByRef ok As Boolean) As String
+    Dim m As String, src As String
+    ok = True
+    If Trim$(invMode) <> "" Or Norm(cat) = Norm(CAT_GAR) Then
+        FaModeTxt = EffMode(aid, cat, invMode)
+        Exit Function
+    End If
+    If Trim$(cat) = "" Then
+        ok = False
+        FaModeTxt = "NESTABILIT: fara categorie"
+        Exit Function
+    End If
+    m = ModeOf(aid, cat, src)
+    If src = "implicit" Then
+        ok = False
+        FaModeTxt = "NESTABILIT: " & m
+    Else
+        FaModeTxt = m
+    End If
+End Function
+
+' facturile lunii d nerepartizate (raman in Facturi de repartizat si nu intra in lista): "furnizor numar", separate prin virgula
+Public Function FaPendList(ByVal aid As Long, ByVal d As Date, ByRef cnt As Long) As String
+    Dim fv As Variant, nf As Long, r As Long, dd As Date, s As String, fn As Collection
+    cnt = 0
+    nf = FaSplitLoad(fv)
+    If nf < 2 Then Exit Function
+    Set fn = FzNames()
+    For r = 2 To nf
+        If VS(fv, r, 2) = CStr(aid) And FaRealRow(fv, r) = r Then
+            If VDt(fv, r, 3, dd) Then
+                If Year(dd) = Year(d) And Month(dd) = Month(d) And Not FaDone(fv, r) Then
+                    cnt = cnt + 1
+                    If cnt <= 6 Then s = s & IIf(s = "", "", ", ") & FzNm(fn, VS(fv, r, 4)) & " " & VS(fv, r, 5)
+                End If
+            End If
+        End If
+    Next r
+    If cnt > 6 Then s = s & " si inca " & CStr(cnt - 6)
+    FaPendList = s
+End Function
+
+' factura (randul r din FaSplitLoad) este repartizata: are categorie si modul scris pe ea (Repartizeaza) sau este deja in lista;
+' partile fara rand propriu (penalitati, garaje) urmeaza factura lor
+Public Function FaDone(ByRef fv As Variant, ByVal r As Long) As Boolean
+    Dim p As Long
+    p = FaRealRow(fv, r)
+    FaDone = (Trim$(VS(fv, p, 8)) <> "" And (VS(fv, p, 12) <> "" Or Trim$(VS(fv, p, 10)) <> ""))
+End Function
+
+'  partea de penalitati a facturii de pe randul r (col. 14), intre 0 si suma facturii
+Public Function FaPenV(ByRef v As Variant, ByVal r As Long) As Double
+    Dim p As Double, s As Double
+    On Error Resume Next
+    p = VD(v, r, 14)
+    On Error GoTo 0
+    s = VD(v, r, 9)
+    If p <= 0 Or s <= 0 Then Exit Function
+    If p > s Then p = s
+    FaPenV = Round(p, 2)
+End Function
+
+'  facturile pentru repartizare si afisare in Avizier: partea de penalitati (col. 14) devine un rand separat,
+'  cu categoria Penalizari furnizor si modul acestei categorii; randul facturii pastreaza restul sumei.
+'  col. 16 = randul real din foaia FACTURI (aceeasi factura pentru ambele randuri).
+Public Function FaSplitLoad(ByRef fv As Variant) As Long
+    Dim v As Variant, n As Long, r As Long, k As Long, c As Long, p As Double, t As Long, o() As Variant
+    n = LoadBlk(DbWb.Worksheets(SH_FA), v, 14)
+    If n < 2 Then
+        fv = v
+        FaSplitLoad = n
+        Exit Function
+    End If
+    For r = 2 To n
+        If FaPenV(v, r) > 0 Then k = k + 1
+        If Norm(VS(v, r, 8)) = Norm(CAT_EEL) Then k = k + 1
+    Next r
+    ReDim o(1 To n + k, 1 To 16)
+    For r = 1 To n
+        For c = 1 To 14
+            o(r, c) = v(r, c)
+        Next c
+        o(r, 16) = r
+    Next r
+    t = n
+    For r = 2 To n
+        p = FaPenV(v, r)
+        If p > 0 Then
+            t = t + 1
+            For c = 1 To 14
+                o(t, c) = v(r, c)
+            Next c
+            o(r, 9) = Round(VD(v, r, 9) - p, 2)
+            o(t, 1) = VS(v, r, 1) & "P"
+            o(t, 5) = VS(v, r, 5)
+            o(t, 8) = CAT_PEN
+            o(t, 9) = p
+            o(t, 10) = ""
+            o(t, 13) = ""
+            o(t, 14) = ""
+            o(t, 16) = r
+        End If
+    Next r
+    ' partea garajelor din facturile de energie electrica si facturile puse pe Garaj / Boxa (modGaraje)
+    GarSplit o, t
+    GarDirect o, t
+    If t < n + k Then
+        Dim o2() As Variant
+        ReDim o2(1 To t, 1 To 16)
+        For r = 1 To t
+            For c = 1 To 16
+                o2(r, c) = o(r, c)
+            Next c
+        Next r
+        fv = o2
+    Else
+        fv = o
+    End If
+    FaSplitLoad = t
+End Function
+
+' randul real din foaia FACTURI pentru un rand din FaSplitLoad
+Public Function FaRealRow(ByRef fv As Variant, ByVal r As Long) As Long
+    FaRealRow = r
+    On Error Resume Next
+    If UBound(fv, 2) >= 16 Then FaRealRow = CLng(fv(r, 16))
 End Function
 
 Public Function PaidArr(ByRef fv As Variant, ByVal nf As Long, ByRef pv As Variant, ByVal np As Long) As Double()
@@ -196,6 +409,18 @@ Public Function PaidArr(ByRef fv As Variant, ByVal nf As Long, ByRef pv As Varia
         If k > 0 Then a(k) = a(k) + VD(pv, r, 4)
     Next r
     On Error GoTo 0
+    ' factura cu penalitati pe rand separat: platile acopera intai penalitatile
+    Dim x As Double
+    For r = 2 To nf
+        k = FaRealRow(fv, r)
+        If k <> r And k > 1 Then
+            x = a(k)
+            If x > VD(fv, r, 9) Then x = VD(fv, r, 9)
+            If x < 0 Then x = 0
+            a(r) = x
+            a(k) = a(k) - x
+        End If
+    Next r
     PaidArr = a
 End Function
 
@@ -282,7 +507,7 @@ Public Sub PlFactFill()
                 sold = VD(v, r, 9) - paid
                 If Not only Or sold > 0.005 Or r = curFa Then
                     lt = ""
-                    If VDt(v, r, 3, d) Then lt = Format$(d, "mm.yyyy")
+                    If VDt(v, r, 3, d) Then lt = LunaTxt(d)
                     c.AddItem FzNm(fn, VS(v, r, 4)) & "  |  " & VS(v, r, 5) & "  |  " & lt & "  |  " & Format$(VD(v, r, 9), "0.00") & " lei  |  sold " & Format$(sold, "0.00")
                     plFaRw(k) = r
                     If r = curFa Then sel = k
@@ -340,6 +565,8 @@ Public Sub FaMsg(ByVal t As String, ByVal ok As Boolean)
     Ctl("lblFaMsg").Caption = t
     Ctl("lblCtMsg").ForeColor = Ctl("lblFaMsg").ForeColor
     Ctl("lblCtMsg").Caption = t
+    Ctl("lblFaMsgA").ForeColor = Ctl("lblFaMsg").ForeColor
+    Ctl("lblFaMsgA").Caption = t
 End Sub
 
 Public Sub FaLoadCombos(ByVal aid As Long)
@@ -354,13 +581,19 @@ Public Sub FaLoadCombos(ByVal aid As Long)
         Ctl("cboFaFz").AddItem VS(v, r, 2)
     Next r
     Ctl("cboFaCat").Clear
+    Ctl("cboRfCat").Clear
+    Ctl("cboFaCat").AddItem CAT_NONE
     cats = CatList()
     For i = 0 To UBound(cats)
         Ctl("cboFaCat").AddItem cats(i)
+        Ctl("cboRfCat").AddItem cats(i)
     Next i
-    nf = LoadBlk(DbWb.Worksheets(SH_FA), fv, 12)
+    nf = LoadBlk(DbWb.Worksheets(SH_FA), fv, 13)
     For r = 2 To nf
-        If VS(fv, r, 2) = CStr(aid) Then AddUniq "cboFaCat", VS(fv, r, 8)
+        If VS(fv, r, 2) = CStr(aid) Then
+            AddUniq "cboFaCat", VS(fv, r, 8)
+            AddUniq "cboRfCat", VS(fv, r, 8)
+        End If
     Next r
     Ctl("cboFaMod").Clear
     Ctl("cboFaMod").AddItem "(implicit asociatie)"
@@ -369,19 +602,25 @@ Public Sub FaLoadCombos(ByVal aid As Long)
         Ctl("cboFaMod").AddItem md(i)
     Next i
     Ctl("cboFaMod").ListIndex = 0
+    ScopeFill "cboFaZona", aid
+    If Gt("txtFaAfis") = "" Then SetT "txtFaAfis", Format$(Date, "dd.mm.yyyy")
+    ' lista lunilor incepe cu prima luna a programului; se reface si cand se schimba luna soldurilor
+    If Not LunaOf(aid, b) Then b = DateSerial(Year(Date), Month(Date), 1)
+    b = DateSerial(Year(b), Month(b), 1)
+    If DateAdd("m", 35, b) < DateSerial(Year(Date), Month(Date), 1) Then b = DateAdd("m", -11, DateSerial(Year(Date), Month(Date), 1))
+    If Ctl("cboFaLuna").ListCount > 0 Then
+        If Ctl("cboFaLuna").List(0) <> LunaTxt(b) Then faAid = 0
+    End If
     If faAid <> aid Then
         faAid = aid
         keep = ""
         Ctl("cboFaLuna").Clear
-        If Not LunaOf(aid, b) Then b = DateSerial(Year(Date), Month(Date), 1)
-        b = DateSerial(Year(b), Month(b), 1)
-        If DateAdd("m", 35, b) < DateSerial(Year(Date), Month(Date), 1) Then b = DateAdd("m", -11, DateSerial(Year(Date), Month(Date), 1))
         For i = 0 To 35
-            Ctl("cboFaLuna").AddItem Format$(DateAdd("m", i, b), "mm.yyyy")
+            Ctl("cboFaLuna").AddItem LunaTxt(DateAdd("m", i, b))
         Next i
         d = DateSerial(Year(Date), Month(Date), 1)
         Ctl("cboFaLuna").ListIndex = 0
-        SelCombo "cboFaLuna", Format$(d, "mm.yyyy"), False
+        SelCombo "cboFaLuna", LunaTxt(d), False
     End If
     busy = old
 End Sub
@@ -394,38 +633,46 @@ Public Sub FaClearForm()
     SetT "txtFaData", ""
     SetT "txtFaScad", ""
     SetT "txtFaSuma", ""
+    SetT "txtFaPen", ""
     SetT "txtFaObs", ""
     Ctl("cboFaFz").Text = ""
     SetT "txtFaFzCui", ""
     Ctl("cboFaCat").Text = ""
-    Ctl("cboFaMod").ListIndex = 0
     curFa = 0
     busy = old
-    ShowFaMode
 End Sub
 
+' Mod repartizare > factura aleasa: modul implicit al categoriei ei apare in primul rand al listei
 Public Sub ShowFaMode()
-    Dim src As String, m As String
-    If Trim$(Ctl("cboFaCat").Text) = "" Then
-        Ctl("lbFa7").Caption = "Mod repartizare"
+    Dim src As String, m As String, cat As String
+    If Ctl("cboFaMod").ListCount = 0 Then Exit Sub
+    cat = Trim$(Ctl("cboRfCat").Text)
+    If cat = "" And rfRow > 1 Then cat = CellS(DbWb.Worksheets(SH_FA), rfRow, 8)
+    If Trim$(cat) = "" Then
+        Ctl("cboFaMod").List(0) = "(implicit asociatie)"
+        If Ctl("cboFaMod").ListIndex = 0 Then Ctl("cboFaMod").Text = Ctl("cboFaMod").List(0)
         Exit Sub
     End If
-    m = ModeOf(SelAsId(), Ctl("cboFaCat").Text, src)
-    Ctl("lbFa7").Caption = "Mod repartizare (pentru categorie: " & m & " - " & src & ")"
+    m = EffMode(SelAsId(), cat, "")
+    Ctl("cboFaMod").List(0) = "(implicit: " & m & ")"
+    If Ctl("cboFaMod").ListIndex = 0 Then Ctl("cboFaMod").Text = Ctl("cboFaMod").List(0)
 End Sub
 
 Public Sub RefreshFa()
-    Dim aid As Long, old As Boolean, d As Date, fv As Variant, pv As Variant, nf As Long, np As Long, r As Long, m As Long
-    Dim paid() As Double, arr() As String, rws() As Long, fn As Collection, dd As Date
-    Dim tot As Double, pd As Double, sd As Double, nh As Long, showAll As Boolean
+    Dim aid As Long, old As Boolean, d As Date, fv As Variant, pv As Variant, nf As Long, np As Long, r As Long, rw As Long
+    Dim paid() As Double, aL() As String, aD() As String, nL As Long, nD As Long, nIn As Long, fn As Collection, dd As Date
+    Dim tot As Double, pd As Double, mOk As Boolean, nBad As Long, sBad As String, mt As String, isReal As Boolean, k As Long
     old = busy
     busy = True
     aid = SelAsId()
     Ctl("lstFa").Clear
+    Ctl("lstFaD").Clear
+    Ctl("lblFaWarn").Caption = ""
     ReDim faRw(0 To 0)
+    ReDim faRwD(0 To 0)
     curFa = 0
     If aid = 0 Then
-        Ctl("lblFaAs").Caption = "Selecteaza mai intai o asociatie (alege asociatia din bara de sus)."
+        Ctl("lblFaAs").Caption = "Selecteaza mai intai o asociatie (alege asociatia in tabul 1. Asociatie)."
         Ctl("lblFaTot").Caption = ""
         busy = old
         Exit Sub
@@ -433,60 +680,78 @@ Public Sub RefreshFa()
     Ctl("lblFaAs").Caption = "Asociatia: " & CellS(WsA(), AsRowOf(aid), 2)
     FaLoadCombos aid
     If Not ParseMon(Ctl("cboFaLuna").Text, d) Then
-        Ctl("lblFaTot").Caption = "Luna invalida (foloseste ll.aaaa, ex. 03.2026)."
+        Ctl("lblFaTot").Caption = "Luna invalida (alege din lista, de exemplu Martie 2026)."
         busy = old
         Exit Sub
     End If
-    nf = LoadBlk(DbWb.Worksheets(SH_FA), fv, 12)
+    nf = FaSplitLoad(fv)
     np = LoadBlk(DbWb.Worksheets(SH_PL), pv, 7)
     Set fn = FzNames()
     If nf >= 2 Then paid = PaidArr(fv, nf, pv, np)
-    ReDim rws(0 To IIf(nf > 1, nf, 1))
-    nh = 0
-    showAll = CBool(Ctl("chkFaAll").Value)
+    ReDim aL(0 To IIf(nf > 1, nf, 1), 0 To 3)
+    ReDim aD(0 To IIf(nf > 1, nf, 1), 0 To 3)
+    ReDim faRw(0 To IIf(nf > 1, nf, 1))
+    ReDim faRwD(0 To IIf(nf > 1, nf, 1))
+    ' partile de factura fara rand propriu (penalitati, garaje) au codul -2 / -1: nu se editeaza aici
     For r = 2 To nf
-        If VS(fv, r, 2) = CStr(aid) Then
-            If VDt(fv, r, 3, dd) Then
-                If Year(dd) = Year(d) And Month(dd) = Month(d) Then
-                    If VS(fv, r, 12) <> "" And Not showAll Then
-                        nh = nh + 1
+        If VS(fv, r, 2) = CStr(aid) And VDt(fv, r, 3, dd) Then
+            If Year(dd) = Year(d) And Month(dd) = Month(d) Then
+                isReal = (FaRealRow(fv, r) = r)
+                If isReal Then rw = r Else rw = IIf(VS(fv, r, 8) = CAT_GAR, -1, -2)
+                mt = FaModeTxt(aid, VS(fv, r, 8), VS(fv, r, 10), mOk)
+                If Not FaDone(fv, r) Then
+                    faRw(nL) = rw
+                    aL(nL, 0) = FpSupName(fn, VS(fv, r, 4)) & " " & VS(fv, r, 5)
+                    aL(nL, 1) = Format$(VD(fv, r, 9), "0.00")
+                    aL(nL, 2) = IIf(VS(fv, r, 8) = "", "(fara categorie)", VS(fv, r, 8))
+                    aL(nL, 3) = mt
+                    nL = nL + 1
+                Else
+                    faRwD(nD) = rw
+                    aD(nD, 0) = FpSupName(fn, VS(fv, r, 4)) & " " & VS(fv, r, 5)
+                    aD(nD, 1) = Format$(VD(fv, r, 9), "0.00")
+                    If mOk Then aD(nD, 2) = mt Else aD(nD, 2) = EffMode(aid, VS(fv, r, 8), "") & " (implicit)"
+                    If VS(fv, r, 12) <> "" Then
+                        aD(nD, 3) = "Da"
+                        nIn = nIn + 1
                     Else
-                        rws(m) = r
-                        m = m + 1
+                        aD(nD, 3) = "NU, refa lista"
                     End If
+                    nD = nD + 1
+                End If
+                If isReal Then
+                    tot = tot + VD(fv, r, 9)
+                    pd = pd + paid(r)
                 End If
             End If
         End If
     Next r
-    If m > 0 Then
-        ReDim arr(0 To m - 1, 0 To 6)
-        ReDim faRw(0 To m - 1)
-        For r = 0 To m - 1
-            faRw(r) = rws(r)
-            arr(r, 0) = FzNm(fn, VS(fv, rws(r), 4))
-            If VS(fv, rws(r), 12) <> "" Then arr(r, 0) = arr(r, 0) & " [in lista]"
-            arr(r, 1) = VS(fv, rws(r), 5)
-            If VDt(fv, rws(r), 6, dd) Then arr(r, 2) = Format$(dd, "dd.mm.yy")
-            arr(r, 3) = VS(fv, rws(r), 8)
-            arr(r, 4) = Format$(VD(fv, rws(r), 9), "0.00")
-            arr(r, 5) = Format$(paid(rws(r)), "0.00")
-            arr(r, 6) = Format$(VD(fv, rws(r), 9) - paid(rws(r)), "0.00")
-            tot = tot + VD(fv, rws(r), 9)
-            pd = pd + paid(rws(r))
-        Next r
-        Ctl("lstFa").List = arr
-    End If
-    Ctl("lblFaTot").Caption = "Facturi nerepartizate: " & m & "   |   Total: " & Format$(tot, "0.00") & " lei   |   Achitat: " & _
-        Format$(pd, "0.00") & "   |   Sold: " & Format$(tot - pd, "0.00")
-    If nh > 0 Then Ctl("lblFaTot").Caption = Ctl("lblFaTot").Caption & "   |   " & nh & " repartizate in lista (ascunse)"
+    FaListPut "lstFa", aL, nL
+    FaListPut "lstFaD", aD, nD
+    Ctl("lblFaTot").Caption = "De repartizat: " & nL & "   |   Repartizate: " & nD & " (in lista: " & nIn & ")" & vbLf & _
+        "Total: " & Format$(tot, "0.00") & " lei   |   Achitat: " & Format$(pd, "0.00") & "   |   Sold: " & Format$(tot - pd, "0.00")
     Ctl("lblFaNote").Caption = TextC("RefreshFa_001") & aid & " cu cheltuielile pe fiecare apartament."
+    If nD > nIn Then Ctl("lblFaWarn").Caption = "ATENTIE: " & IIf(nD - nIn = 1, "o factura repartizata nu apare", CStr(nD - nIn) & " facturi repartizate nu apar") & _
+        " in lista de plata. Apasa Intocmeste Lista de Plata."
+    If nL > 0 Then Ctl("lblFaWarn").Caption = Ctl("lblFaWarn").Caption & IIf(Ctl("lblFaWarn").Caption = "", "ATENTIE: ", " ") & _
+        IIf(nL = 1, "O factura nu este repartizata", nL & " facturi nu sunt repartizate") & " si nu intra in lista de plata."
+    sBad = GarIssue(aid, d)
+    If sBad <> "" Then Ctl("lblFaWarn").Caption = "ATENTIE garaje: " & sBad & "." & IIf(Ctl("lblFaWarn").Caption <> "", " " & Ctl("lblFaWarn").Caption, "")
     busy = old
-    ShowFaMode
+    FaEdReset
 End Sub
 
-Public Sub Do_chkFaAll_Click()
-    If busy Then Exit Sub
-    RefreshFa
+' copiaza primele n randuri din a (n x 4) in lista
+Private Sub FaListPut(ByVal nm As String, ByRef a() As String, ByVal n As Long)
+    Dim res() As String, i As Long, j As Long
+    If n = 0 Then Exit Sub
+    ReDim res(0 To n - 1, 0 To 3)
+    For i = 0 To n - 1
+        For j = 0 To 3
+            res(i, j) = a(i, j)
+        Next j
+    Next i
+    Ctl(nm).List = res
 End Sub
 
 Public Sub Do_cboFaLuna_Change()
@@ -496,11 +761,6 @@ Public Sub Do_cboFaLuna_Change()
         RefreshFa
         FaClearForm
     End If
-End Sub
-
-Public Sub Do_cboFaCat_Change()
-    If busy Then Exit Sub
-    ShowFaMode
 End Sub
 
 Public Sub Do_cboFaFz_Change()
@@ -543,11 +803,10 @@ Public Sub Do_cboFaFz_Change()
     busy = True
     SetT "txtFaFzCui", VS(v, hit, 3)
     busy = False
-    If Trim$(Ctl("cboFaCat").Text) = "" And VS(v, hit, 8) <> "" Then
+    If CatTxt(Ctl("cboFaCat").Text) = "" And VS(v, hit, 8) <> "" Then
         busy = True
         Ctl("cboFaCat").Text = VS(v, hit, 8)
         busy = False
-        ShowFaMode
     End If
     If VS(v, hit, 11) <> "" Then
         FaMsg "Furnizor: stare ANAF " & VS(v, hit, 11) & IIf(VS(v, hit, 12) <> "", " - " & VS(v, hit, 12), ""), (VS(v, hit, 11) = "ACTIVA")
@@ -727,12 +986,10 @@ Public Function AnafLookup(ByVal cui As String, ByRef den As String, ByRef adr A
     AnafLookup = True
 End Function
 
-Public Sub Do_lstFa_Click()
-    Dim i As Long, r As Long, ws As Worksheet, d As Date, fv As Variant, n As Long, fn As Collection
-    If busy Then Exit Sub
-    i = Ctl("lstFa").ListIndex
-    If i < 0 Then Exit Sub
-    r = faRw(i)
+' incarca factura de pe randul r (foaia FACTURI) in formularul din Contabilitate > Facturi / Bon fiscal
+Public Sub FaLoadRow(ByVal r As Long)
+    Dim ws As Worksheet, d As Date, fn As Collection
+    If r < 2 Then Exit Sub
     Set ws = DbWb.Worksheets(SH_FA)
     curFa = r
     Set fn = FzNames()
@@ -742,15 +999,10 @@ Public Sub Do_lstFa_Click()
     If CellDt(ws, r, 6, d) Then SetT "txtFaData", Format$(d, "dd.mm.yyyy") Else SetT "txtFaData", ""
     If CellDt(ws, r, 7, d) Then SetT "txtFaScad", Format$(d, "dd.mm.yyyy") Else SetT "txtFaScad", ""
     SetT "txtFaSuma", CellS(ws, r, 9)
+    SetT "txtFaPen", IIf(CellD(ws, r, 14) > 0, CellS(ws, r, 14), "")
     SetT "txtFaObs", CellS(ws, r, 11)
     Ctl("cboFaCat").Text = CellS(ws, r, 8)
-    If CellS(ws, r, 10) = "" Then
-        Ctl("cboFaMod").ListIndex = 0
-    Else
-        SelCombo "cboFaMod", CellS(ws, r, 10), False
-    End If
     busy = False
-    ShowFaMode
     FaMsg "", True
 End Sub
 
@@ -758,17 +1010,15 @@ Public Function FaCheck(ByVal exceptRow As Long) As Boolean
     Dim d As Date, ws As Worksheet, v As Variant, n As Long, r As Long, fid As Long, aid As Long
     aid = SelAsId()
     If aid = 0 Then
-        FaMsg "Selecteaza mai intai asociatia (alege asociatia din bara de sus).", False
+        FaMsg "Selecteaza mai intai asociatia (alege asociatia in tabul 1. Asociatie).", False
         Exit Function
     End If
     Dim fm As String, cn As String
-    If Ctl("cboFaMod").ListIndex > 0 Then
-        fm = FondOfMode(Ctl("cboFaMod").Text)
-    Else
-        fm = FondOfMode(EffMode(aid, Trim$(Ctl("cboFaCat").Text), ""))
-    End If
+    cn = ""
+    If exceptRow > 0 Then cn = CellS(DbWb.Worksheets(SH_FA), exceptRow, 10)
+    fm = FondOfMode(EffMode(aid, CatTxt(Ctl("cboFaCat").Text), cn))
     If fm <> "" Then
-        cn = Norm(Trim$(Ctl("cboFaCat").Text))
+        cn = Norm(CatTxt(Ctl("cboFaCat").Text))
         If cn = "fond rulment" Or cn = "fond reparatii" Then
             FaMsg TextC("FaCheck_001"), False
             Exit Function
@@ -778,25 +1028,41 @@ Public Function FaCheck(ByVal exceptRow As Long) As Boolean
             Exit Function
         End If
     End If
-    If Not ParseMon(Ctl("cboFaLuna").Text, d) Then
-        FaMsg "Alege luna cheltuielilor (ll.aaaa).", False
-        Exit Function
-    End If
-    If Trim$(Ctl("cboFaCat").Text) = "" Then
-        FaMsg "Alege sau scrie categoria cheltuielii.", False
-        Exit Function
-    End If
     If Gt("txtFaSuma") = "" Then
         FaMsg "Introdu suma facturii.", False
         Exit Function
     End If
-    If Not IsNum(Gt("txtFaSuma")) Or ToD(Gt("txtFaSuma")) <= 0 Then
-        FaMsg "Suma trebuie sa fie un numar pozitiv (ex. 1250.50).", False
+    If Not IsNum(Mid$(Gt("txtFaSuma"), IIf(Left$(Gt("txtFaSuma"), 1) = "-", 2, 1))) Or ToD(Gt("txtFaSuma")) = 0 Then
+        FaMsg "Suma trebuie sa fie un numar diferit de zero (de exemplu 1250.50; cu minus pentru nota de credit).", False
         Exit Function
+    End If
+    If Gt("txtFaPen") <> "" Then
+        If Not IsNum(Gt("txtFaPen")) Then
+            FaMsg "Din care penalitati: scrie suma penalitatilor din factura (de exemplu 27.01) sau lasa gol.", False
+            Exit Function
+        End If
+        If ToD(Gt("txtFaPen")) < 0 Or ToD(Gt("txtFaPen")) > ToD(Gt("txtFaSuma")) Then
+            FaMsg "Penalitatile nu pot fi negative si nici mai mari decat suma facturii.", False
+            Exit Function
+        End If
+    End If
+    If ToD(Gt("txtFaSuma")) < 0 Then
+        If MsgRo("Suma este negativa: o inregistrez ca nota de credit (factura storno)?" & vbCrLf & _
+                  "Banii de primit inapoi se incaseaza din Dispozitii, tip Restituire de la furnizor.", vbYesNo + vbQuestion, "Nota de credit") = vbNo Then Exit Function
     End If
     If Gt("txtFaData") <> "" Then
         If Not ParseDt(Gt("txtFaData"), d) Then
             FaMsg "Data facturii este invalida (zz.ll.aaaa).", False
+            Exit Function
+        End If
+        If PerLockMsg(SelAsId(), d) <> "" Then
+            FaMsg PerLockMsg(SelAsId(), d), False
+            Exit Function
+        End If
+    End If
+    If exceptRow > 0 Then
+        If FaLockMsg(exceptRow) <> "" Then
+            FaMsg FaLockMsg(exceptRow), False
             Exit Function
         End If
     End If
@@ -814,8 +1080,12 @@ Public Function FaCheck(ByVal exceptRow As Long) As Boolean
             For r = 2 To n
                 If r <> exceptRow And VS(v, r, 2) = CStr(aid) And VS(v, r, 4) = CStr(fid) Then
                     If Norm(VS(v, r, 5)) = Norm(Gt("txtFaNr")) Then
-                        FaMsg "Exista deja factura " & Gt("txtFaNr") & " la acest furnizor.", False
-                        Exit Function
+                        If MsgRo("Exista deja factura " & Gt("txtFaNr") & IIf(IsDate(v(r, 6)), " din " & Format$(v(r, 6), "dd.mm.yyyy"), "") & " de " & Format$(VD(v, r, 9), "0.00") & " lei la acest furnizor." & vbCrLf & _
+                                  "O inregistrez ca factura separata (cea existenta ramane neschimbata)?", vbYesNo + vbQuestion, "Factura cu acelasi numar") = vbNo Then
+                            FaMsg "Factura nu a fost salvata.", False
+                            Exit Function
+                        End If
+                        Exit For
                     End If
                 End If
             Next r
@@ -836,49 +1106,112 @@ Public Function FaCheck(ByVal exceptRow As Long) As Boolean
 End Function
 
 Public Sub FaWrite(ByVal rr As Long)
-    Dim ws As Worksheet, d As Date, mo As Date, fid As Long
+    Dim d As Date, dd As Date, ws As Worksheet
+    If Not ParseDt(Gt("txtFaData"), d) Then d = 0
+    If Not ParseDt(Gt("txtFaScad"), dd) Then dd = 0
+    rr = FaSaveRow(rr, SelAsId(), FaMonth(), FzIdOf(Ctl("cboFaFz").Text, True), Gt("txtFaNr"), d, dd, CatTxt(Ctl("cboFaCat").Text), _
+              ToD(Gt("txtFaSuma")), Gt("txtFaObs"))
     Set ws = DbWb.Worksheets(SH_FA)
-    ParseMon Ctl("cboFaLuna").Text, mo
-    fid = FzIdOf(Ctl("cboFaFz").Text, True)
+    If Gt("txtFaPen") <> "" And ToD(Gt("txtFaPen")) > 0 Then
+        ws.Cells(rr, 14).NumberFormat = "0.00"
+        ws.Cells(rr, 14).Value = Round(ToD(Gt("txtFaPen")), 2)
+    Else
+        ws.Cells(rr, 14).ClearContents
+    End If
+End Sub
+
+' scrie factura in foaia FACTURI (rr = 0: rand nou); data / scadenta 0 = necompletate; intoarce randul
+Public Function FaSaveRow(ByVal rr As Long, ByVal aid As Long, ByVal mo As Date, ByVal fid As Long, ByVal nr As String, ByVal d As Date, _
+                          ByVal due As Date, ByVal cat As String, ByVal sm As Double, ByVal obs As String) As Long
+    Dim ws As Worksheet
+    Set ws = DbWb.Worksheets(SH_FA)
     If rr = 0 Then
         rr = LastRow(ws) + 1
         ws.Cells(rr, 1).Value = NewId(ws)
     End If
-    ws.Cells(rr, 2).Value = SelAsId()
-    ws.Cells(rr, 3).NumberFormat = "mm.yyyy"
+    ws.Cells(rr, 2).Value = aid
+    ws.Cells(rr, 3).NumberFormat = "[$-418]mmmm yyyy"
     ws.Cells(rr, 3).Value = mo
     If fid > 0 Then ws.Cells(rr, 4).Value = fid Else ws.Cells(rr, 4).ClearContents
     ws.Cells(rr, 5).NumberFormat = "@"
-    ws.Cells(rr, 5).Value = Gt("txtFaNr")
-    If ParseDt(Gt("txtFaData"), d) Then
+    ws.Cells(rr, 5).Value = nr
+    If d > 0 Then
         ws.Cells(rr, 6).NumberFormat = "dd.mm.yyyy"
         ws.Cells(rr, 6).Value = d
     Else
         ws.Cells(rr, 6).ClearContents
     End If
-    If ParseDt(Gt("txtFaScad"), d) Then
+    If due > 0 Then
         ws.Cells(rr, 7).NumberFormat = "dd.mm.yyyy"
-        ws.Cells(rr, 7).Value = d
+        ws.Cells(rr, 7).Value = due
     Else
         ws.Cells(rr, 7).ClearContents
     End If
-    ws.Cells(rr, 8).Value = Trim$(Ctl("cboFaCat").Text)
+    ws.Cells(rr, 8).Value = cat
     ws.Cells(rr, 9).NumberFormat = "0.00"
-    ws.Cells(rr, 9).Value = ToD(Gt("txtFaSuma"))
-    If Ctl("cboFaMod").ListIndex <= 0 Then
-        ws.Cells(rr, 10).ClearContents
+    ws.Cells(rr, 9).Value = sm
+    ws.Cells(rr, 11).Value = obs
+    FaSaveRow = rr
+End Function
+
+' luna cheltuielilor (lista de plata) a facturii: luna datei facturii; fara data, luna aleasa in Avizier sau luna curenta
+Public Function FaMonth() As Date
+    Dim d As Date
+    If ParseDt(Gt("txtFaData"), d) Then
+        FaMonth = DateSerial(Year(d), Month(d), 1)
+    ElseIf ParseMon(Ctl("cboFaLuna").Text, d) Then
+        FaMonth = DateSerial(Year(d), Month(d), 1)
     Else
-        ws.Cells(rr, 10).Value = Ctl("cboFaMod").Text
+        FaMonth = DateSerial(Year(Date), Month(Date), 1)
     End If
-    ws.Cells(rr, 11).Value = Gt("txtFaObs")
+End Function
+
+' furnizorul scris pe factura nu exista in Registru furnizor: avertizare; la confirmare se adauga in registru
+Public Function FaFzNew(ByRef isNew As Boolean) As Boolean
+    Dim nm As String
+    nm = Trim$(Ctl("cboFaFz").Text)
+    isNew = False
+    FaFzNew = True
+    If nm = "" Then Exit Function
+    If FzIdOf(nm, False) > 0 Then Exit Function
+    If MsgRo("Furnizorul '" & nm & "' nu este in Registru furnizor." & vbCrLf & _
+              "Il adaug in registru si salvez factura?", vbYesNo + vbExclamation, "Furnizor nou") = vbNo Then
+        FaMsg "Factura nu a fost salvata. Alege furnizorul din lista sau corecteaza denumirea.", False
+        FaFzNew = False
+        Exit Function
+    End If
+    isNew = True
+End Function
+
+' completeaza furnizorul nou adaugat in registru cu CUI-ul si categoria facturii
+Public Sub FaFzFill()
+    FzFillNew FzIdOf(Ctl("cboFaFz").Text, False), Gt("txtFaFzCui"), CatTxt(Ctl("cboFaCat").Text)
+End Sub
+
+' furnizor nou: CUI-ul si categoria implicita, doar unde sunt goale
+Public Sub FzFillNew(ByVal fid As Long, ByVal cui As String, ByVal cat As String)
+    Dim ws As Worksheet, r As Long, c As String
+    If fid = 0 Then Exit Sub
+    Set ws = DbWb.Worksheets(SH_FZ)
+    For r = 2 To LastRow(ws)
+        If CellS(ws, r, 1) = CStr(fid) Then
+            c = CuiClean(cui)
+            If c <> "" And CellS(ws, r, 3) = "" Then ws.Cells(r, 3).Value = c
+            If CellS(ws, r, 8) = "" Then ws.Cells(r, 8).Value = cat
+            Exit Sub
+        End If
+    Next r
 End Sub
 
 Public Sub Do_btnFaAdd_Click()
+    Dim isNew As Boolean, nm As String
     If Not FaCheck(0) Then Exit Sub
+    If Not FaFzNew(isNew) Then Exit Sub
+    nm = Trim$(Ctl("cboFaFz").Text)
     FaWrite 0
-    RefreshFa
-    FaClearForm
-    FaMsg "Factura adaugata. Poti introduce urmatoarea.", True
+    If isNew Then FaFzFill
+    FaAfter
+    FaMsg "Factura adaugata. Poti introduce urmatoarea." & IIf(isNew, " ATENTIE: furnizorul " & nm & " a fost adaugat in Registru furnizor - completeaza-i datele acolo.", ""), True
     FocusC "txtFaNr"
 End Sub
 
@@ -887,19 +1220,32 @@ Public Sub Do_btnFaUpd_Click()
         FaMsg "Selecteaza mai intai o factura din lista.", False
         Exit Sub
     End If
+    Dim isNew As Boolean, nm As String
     If Not FaCheck(curFa) Then Exit Sub
+    If Not FaFzNew(isNew) Then Exit Sub
+    nm = Trim$(Ctl("cboFaFz").Text)
     FaWrite curFa
+    If isNew Then FaFzFill
     If CellS(DbWb.Worksheets(SH_FA), curFa, 12) <> "" Then
         DbWb.Worksheets(SH_FA).Cells(curFa, 12).ClearContents
-        RefreshFa
-        FaClearForm
+        FaAfter
         FaMsg TextC("Do_btnFaUpd_Click_001"), True
         Exit Sub
     End If
-    RefreshFa
-    FaClearForm
-    FaMsg "Factura modificata.", True
+    FaAfter
+    FaMsg "Factura modificata." & IIf(isNew, " ATENTIE: furnizorul " & nm & " a fost adaugat in Registru furnizor - completeaza-i datele acolo.", ""), True
 End Sub
+
+' factura inregistrata intr-o situatie a soldurilor validata (dupa data ei sau luna listei)
+Public Function FaLockMsg(ByVal r As Long) As String
+    Dim fv As Variant, d As Date, ws As Worksheet
+    Set ws = DbWb.Worksheets(SH_FA)
+    fv = ws.Range(ws.Cells(1, 1), ws.Cells(r, 12)).Value
+    If SitInvDate(fv, r, d) Then FaLockMsg = PerLockMsg(SelAsId(), d)
+    If FaLockMsg = "" And CellS(ws, r, 12) <> "" Then
+        If ParseMon(CellS(ws, r, 12), d) Then FaLockMsg = PerLockMsg(SelAsId(), d)
+    End If
+End Function
 
 Public Sub DelPaymentsOf(ByVal fid As String)
     Dim ws As Worksheet, r As Long
@@ -915,14 +1261,25 @@ Public Sub Do_btnFaDel_Click()
         FaMsg "Selecteaza mai intai o factura din lista.", False
         Exit Sub
     End If
-    If MsgBox("Stergi factura selectata (si platile ei)?", vbYesNo + vbQuestion, "Stergere factura") = vbNo Then Exit Sub
+    If FaLockMsg(curFa) <> "" Then
+        FaMsg FaLockMsg(curFa), False
+        Exit Sub
+    End If
+    If MsgRo("Stergi factura selectata (si platile ei)?", vbYesNo + vbQuestion, "Stergere factura") = vbNo Then Exit Sub
     Set ws = DbWb.Worksheets(SH_FA)
     fid = CellS(ws, curFa, 1)
     DelPaymentsOf fid
     ws.Rows(curFa).Delete
-    RefreshFa
-    FaClearForm
+    FaAfter
     FaMsg "Factura stearsa.", True
+End Sub
+
+' dupa adaugare / modificare / stergere: se reimprospateaza lista din Avizier si lista din Contabilitate
+Public Sub FaAfter()
+    RefreshFa
+    FpFillFz SelAsId()
+    FpLoad
+    FaClearForm
 End Sub
 
 Public Sub FaDelAssoc(ByVal aid As Long)
@@ -987,13 +1344,8 @@ Public Sub RefreshPl()
     Ctl("lblPlSold").Caption = "Suma facturii: " & Format$(CellD(ws, curFa, 9), "0.00") & " lei   |   Achitat: " & _
         Format$(paid, "0.00") & "   |   Sold de plata: " & Format$(sold, "0.00")
     Ctl("lblPlSold").ForeColor = IIf(sold > 0.005, RGB(190, 0, 0), RGB(0, 120, 0))
-    Ctl("cboPlSursa").Clear
-    Ctl("cboPlSursa").AddItem "Casa"
-    Set wi = DbWb.Worksheets(SH_I)
-    For r = 2 To LastRow(wi)
-        If CellS(wi, r, 1) = CStr(aid) Then Ctl("cboPlSursa").AddItem "Banca " & CellS(wi, r, 3) & " " & CellS(wi, r, 2)
-    Next r
-    Ctl("cboPlSursa").ListIndex = 0
+    AcctFill "cboPlSursa", aid, "Casa"
+    DocTypesFill "cboPlDocT", Ctl("cboPlSursa").Text
     Ctl("lstPl").Clear
     ReDim plRw(0 To 0)
     curPl = 0
@@ -1036,8 +1388,9 @@ Public Sub Do_lstPl_Click()
     busy = True
     If CellDt(ws, r, 3, d) Then SetT "txtPlData", Format$(d, "dd.mm.yyyy") Else SetT "txtPlData", ""
     SetT "txtPlSuma", CellS(ws, r, 4)
-    Ctl("cboPlSursa").Text = CellS(ws, r, 5)
-    SetT "txtPlDoc", CellS(ws, r, 6)
+    SetSrc "cboPlSursa", CellS(ws, r, 5)
+    DocTypesFill "cboPlDocT", Ctl("cboPlSursa").Text
+    DocSplitSet "cboPlDocT", "txtPlDoc", CellS(ws, r, 6)
     SetT "txtPlObs", CellS(ws, r, 7)
     busy = False
     PlMsg "", True
@@ -1048,6 +1401,16 @@ Public Function PlCheck(ByVal exceptRow As Long) As Boolean
     If Not ParseDt(Gt("txtPlData"), d) Then
         PlMsg "Data platii este invalida (zz.ll.aaaa).", False
         Exit Function
+    End If
+    If PerLockMsg(SelAsId(), d) <> "" Then
+        PlMsg PerLockMsg(SelAsId(), d), False
+        Exit Function
+    End If
+    If exceptRow > 0 Then
+        If PerLockMsg(SelAsId(), CellDate(DbWb.Worksheets(SH_PL), exceptRow, 3)) <> "" Then
+            PlMsg PerLockMsg(SelAsId(), CellDate(DbWb.Worksheets(SH_PL), exceptRow, 3)), False
+            Exit Function
+        End If
     End If
     If Gt("txtPlSuma") = "" Or Not IsNum(Gt("txtPlSuma")) Then
         PlMsg "Introdu suma platii (numar pozitiv).", False
@@ -1068,9 +1431,9 @@ Public Function PlCheck(ByVal exceptRow As Long) As Boolean
         Exit Function
     End If
     plCash = (Norm(Trim$(Ctl("cboPlSursa").Text)) = "casa")
-    plAv = FpAvail(SelAsId(), d, plCash)
+    plAv = SrcAvail(SelAsId(), d, Ctl("cboPlSursa").Text)
     If exceptRow > 0 Then
-        If (Norm(CellS(DbWb.Worksheets(SH_PL), exceptRow, 5)) = "casa") = plCash Then plAv = plAv + CellD(DbWb.Worksheets(SH_PL), exceptRow, 4)
+        If AcctPick(CellS(DbWb.Worksheets(SH_PL), exceptRow, 5)) = AcctPick(Ctl("cboPlSursa").Text) Then plAv = plAv + CellD(DbWb.Worksheets(SH_PL), exceptRow, 4)
     End If
     If ToD(Gt("txtPlSuma")) > plAv + 0.005 Then
         PlMsg "Fonduri insuficiente in " & IIf(plCash, "casa", "banca") & ": disponibil " & Format$(plAv, "0.00") & " lei.", False
@@ -1094,7 +1457,7 @@ Public Sub PlWrite(ByVal rr As Long)
     ws.Cells(rr, 4).Value = ToD(Gt("txtPlSuma"))
     ws.Cells(rr, 5).Value = Trim$(Ctl("cboPlSursa").Text)
     ws.Cells(rr, 6).NumberFormat = "@"
-    ws.Cells(rr, 6).Value = Gt("txtPlDoc")
+    ws.Cells(rr, 6).Value = DocJoin("cboPlDocT", "txtPlDoc")
     ws.Cells(rr, 7).Value = Gt("txtPlObs")
 End Sub
 
@@ -1129,7 +1492,11 @@ Public Sub Do_btnPlDel_Click()
         PlMsg "Selecteaza mai intai o plata din lista.", False
         Exit Sub
     End If
-    If MsgBox("Stergi plata selectata?", vbYesNo + vbQuestion, "Stergere plata") = vbNo Then Exit Sub
+    If PerLockMsg(SelAsId(), CellDate(DbWb.Worksheets(SH_PL), curPl, 3)) <> "" Then
+        PlMsg PerLockMsg(SelAsId(), CellDate(DbWb.Worksheets(SH_PL), curPl, 3)), False
+        Exit Sub
+    End If
+    If MsgRo("Stergi plata selectata?", vbYesNo + vbQuestion, "Stergere plata") = vbNo Then Exit Sub
     DbWb.Worksheets(SH_PL).Rows(curPl).Delete
     RefreshPl
     PlFactFill
@@ -1165,7 +1532,7 @@ End Sub
 Public Sub RefreshFz()
     Dim old As Boolean, zv As Variant, nz As Long, fv As Variant, nf As Long, pv As Variant, np As Long
     Dim r As Long, k As Long, aid As Long, paid() As Double, cnt() As Long, sd() As Double, idx As Collection
-    Dim arr() As String, m As Long
+    Dim arr() As String, m As Long, res() As String, p As Variant
     old = busy
     busy = True
     aid = SelAsId()
@@ -1184,6 +1551,7 @@ Public Sub RefreshFz()
     SetT "txtFzStareD", ""
     fzAnafD = 0
     Ctl("cboFzCat").Clear
+    Ctl("cboFzCat").AddItem CAT_NONE
     Dim cats As Variant, i As Long
     cats = CatList()
     For i = 0 To UBound(cats)
@@ -1191,7 +1559,7 @@ Public Sub RefreshFz()
     Next i
     Ctl("cboFzCat").Text = ""
     nz = LoadBlk(DbWb.Worksheets(SH_FZ), zv, 13)
-    nf = LoadBlk(DbWb.Worksheets(SH_FA), fv, 12)
+    nf = LoadBlk(DbWb.Worksheets(SH_FA), fv, 13)
     np = LoadBlk(DbWb.Worksheets(SH_PL), pv, 7)
     If nf >= 2 Then paid = PaidArr(fv, nf, pv, np)
     ReDim cnt(0 To nz)
@@ -1211,22 +1579,77 @@ Public Sub RefreshFz()
             End If
         End If
     Next r
+    ' categoriile fiecarui furnizor: categoria implicita (col. 8) + categoriile facturilor lui din asociatie
+    Dim fc() As String, flt As String, keepF As String, j As Long, t As String, nShow As Long, c8 As String
+    ReDim fc(0 To nz)
+    For r = 2 To nf
+        If VS(fv, r, 2) = CStr(aid) Then
+            k = 0
+            k = idx("k" & VS(fv, r, 4))
+            If k > 0 Then
+                t = VS(fv, r, 8)
+                If t <> "" And InStr(";" & Norm(fc(k)) & ";", ";" & Norm(t) & ";") = 0 Then
+                    If fc(k) <> "" Then fc(k) = fc(k) & ";"
+                    fc(k) = fc(k) & t
+                End If
+            End If
+        End If
+    Next r
     On Error GoTo 0
+    ' lista de filtrare: toate categoriile cunoscute + cele folosite efectiv
+    keepF = Ctl("cboFzFlt").Text
+    Ctl("cboFzFlt").Clear
+    Ctl("cboFzFlt").AddItem "(toate categoriile)"
+    For i = 0 To UBound(cats)
+        Ctl("cboFzFlt").AddItem cats(i)
+    Next i
+    For r = 2 To nz
+        For Each p In Split(VS(zv, r, 8) & ";" & fc(r), ";")
+            If Trim$(CStr(p)) <> "" Then AddUniq "cboFzFlt", Trim$(CStr(p))
+        Next p
+    Next r
+    If keepF = "" Then keepF = "(toate categoriile)"
+    SelCombo "cboFzFlt", keepF, False
+    If Ctl("cboFzFlt").ListIndex < 0 Then Ctl("cboFzFlt").ListIndex = 0
+    flt = ""
+    If Ctl("cboFzFlt").ListIndex > 0 Then flt = Norm(Ctl("cboFzFlt").Text)
     If nz >= 2 Then
-        ReDim arr(0 To nz - 2, 0 To 4)
+        ReDim arr(0 To nz - 2, 0 To 5)
         ReDim fzRw(0 To nz - 2)
         For r = 2 To nz
-            fzRw(r - 2) = r
-            arr(r - 2, 0) = VS(zv, r, 2)
-            arr(r - 2, 1) = VS(zv, r, 3)
-            arr(r - 2, 2) = VS(zv, r, 11)
-            arr(r - 2, 3) = CStr(cnt(r))
-            arr(r - 2, 4) = Format$(sd(r), "0.00")
+            c8 = VS(zv, r, 8)
+            t = c8
+            If t = "" Then t = Replace(fc(r), ";", ", ")
+            If flt = "" Or Norm(c8) = flt Or InStr(";" & Norm(fc(r)) & ";", ";" & flt & ";") > 0 Then
+                fzRw(nShow) = r
+                arr(nShow, 0) = VS(zv, r, 2)
+                arr(nShow, 1) = t
+                arr(nShow, 2) = VS(zv, r, 3)
+                arr(nShow, 3) = VS(zv, r, 11)
+                arr(nShow, 4) = CStr(cnt(r))
+                arr(nShow, 5) = Format$(sd(r), "0.00")
+                nShow = nShow + 1
+            End If
         Next r
-        Ctl("lstFz").List = arr
+        If nShow > 0 Then
+            ReDim res(0 To nShow - 1, 0 To 5)
+            For i = 0 To nShow - 1
+                For j = 0 To 5
+                    res(i, j) = arr(i, j)
+                Next j
+            Next i
+            Ctl("lstFz").List = res
+        End If
     End If
     FzMsg "", True
+    If flt <> "" Then FzMsg "Categoria " & Ctl("cboFzFlt").Text & ": " & nShow & " furnizori.", True
+    FzRpFill
     busy = old
+End Sub
+
+Public Sub Do_cboFzFlt_Change()
+    If busy Then Exit Sub
+    RefreshFz
 End Sub
 
 Public Sub Do_lstFz_Click()
@@ -1250,7 +1673,7 @@ Public Sub Do_lstFz_Click()
     SetT "txtFzStare", CellS(ws, r, 11)
     SetT "txtFzStareD", CellS(ws, r, 12)
     fzAnafD = 0
-    If IsDate(ws.Cells(r, 13).Value) Then fzAnafD = CDate(ws.Cells(r, 13).Value)
+    If IsDate(ws.Cells(r, 13).Value) Then fzAnafD = CellDate(ws, r, 13)
     busy = False
     FzMsg "", True
 End Sub
@@ -1264,12 +1687,12 @@ Public Function FzCheck(ByVal exceptRow As Long) As Boolean
     If Gt("txtFzCui") <> "" Then
         If Not CuiOk(Gt("txtFzCui")) Then
             FzMsg "Atentie: CUI-ul pare invalid (cifra de control). Verifica-l.", False
-            If MsgBox("CUI-ul pare invalid. Il salvezi oricum?", vbYesNo + vbQuestion, "CUI") = vbNo Then Exit Function
+            If MsgRo("CUI-ul pare invalid. Il salvezi oricum?", vbYesNo + vbQuestion, "CUI") = vbNo Then Exit Function
         End If
     End If
     If Gt("txtFzIban") <> "" Then
         If Not IbanOk(Gt("txtFzIban")) Then
-            If MsgBox("IBAN-ul pare invalid. Il salvezi oricum?", vbYesNo + vbQuestion, "IBAN") = vbNo Then Exit Function
+            If MsgRo("IBAN-ul pare invalid. Il salvezi oricum?", vbYesNo + vbQuestion, "IBAN") = vbNo Then Exit Function
         End If
     End If
     Set ws = DbWb.Worksheets(SH_FZ)
@@ -1303,7 +1726,7 @@ Public Sub FzWrite(ByVal rr As Long)
     ws.Cells(rr, 6).NumberFormat = "@"
     ws.Cells(rr, 6).Value = Gt("txtFzTel")
     ws.Cells(rr, 7).Value = Gt("txtFzEmail")
-    ws.Cells(rr, 8).Value = Trim$(Ctl("cboFzCat").Text)
+    ws.Cells(rr, 8).Value = CatTxt(Ctl("cboFzCat").Text)
     ws.Cells(rr, 9).Value = Gt("txtFzObs")
     ws.Cells(rr, 10).Value = Gt("txtFzAdr")
     ws.Cells(rr, 11).Value = Gt("txtFzStare")
@@ -1339,195 +1762,99 @@ Public Sub Do_btnFzDel_Click()
         Exit Sub
     End If
     fid = CellS(DbWb.Worksheets(SH_FZ), curFz, 1)
-    nf = LoadBlk(DbWb.Worksheets(SH_FA), fv, 12)
+    nf = LoadBlk(DbWb.Worksheets(SH_FA), fv, 13)
     For r = 2 To nf
         If VS(fv, r, 4) = fid Then
             FzMsg "Furnizorul are facturi inregistrate si nu poate fi sters.", False
             Exit Sub
         End If
     Next r
-    If MsgBox("Stergi furnizorul selectat?", vbYesNo + vbQuestion, "Stergere furnizor") = vbNo Then Exit Sub
+    If MsgRo("Stergi furnizorul selectat?", vbYesNo + vbQuestion, "Stergere furnizor") = vbNo Then Exit Sub
     DbWb.Worksheets(SH_FZ).Rows(curFz).Delete
     RefreshFz
     FzMsg "Furnizor sters.", True
 End Sub
 
+' Registru furnizor > Raport facturi si plati: furnizorii bifati, pe toata perioada sau pe un interval
 Public Sub Do_btnFzRap_Click()
-    Dim aid As Long, fv As Variant, nf As Long, pv As Variant, np As Long, fn As Collection, paid() As Double
-    Dim r As Long, m As Long, i As Long, j As Long, keys() As String, rws() As Long, tk As String, tr As Long
-    Dim wr As Worksheet, prev As Object, d As Date, rw As Long, cur As String, sT As Double, aT As Double
-    Dim gT As Double, gA As Double, nm As String
+    Dim aid As Long, ids() As String, ns As Long, i As Long, d1 As Date, d2 As Date, m As String, l As Object
     aid = SelAsId()
     If aid = 0 Then
-        FzMsg "Selecteaza mai intai asociatia (alege asociatia din bara de sus).", False
+        FzMsg "Selecteaza mai intai asociatia (alege asociatia in tabul 1. Asociatie).", False
         Exit Sub
     End If
-    FastOn
-    On Error GoTo eh
-    DbWb.Activate
-    Set prev = ActiveSheet
-    nf = LoadBlk(DbWb.Worksheets(SH_FA), fv, 12)
-    np = LoadBlk(DbWb.Worksheets(SH_PL), pv, 7)
-    Set fn = FzNames()
-    If nf >= 2 Then paid = PaidArr(fv, nf, pv, np)
-    ReDim keys(0 To IIf(nf > 1, nf, 1))
-    ReDim rws(0 To IIf(nf > 1, nf, 1))
-    For r = 2 To nf
-        If VS(fv, r, 2) = CStr(aid) Then
-            nm = FzNm(fn, VS(fv, r, 4))
-            If nm = "" Then nm = "(fara furnizor)"
-            keys(m) = Norm(nm) & "|"
-            If VDt(fv, r, 6, d) Then keys(m) = keys(m) & Format$(d, "yyyymmdd") Else keys(m) = keys(m) & "00000000"
-            keys(m) = keys(m) & "|" & Format$(r, "000000")
-            rws(m) = r
-            m = m + 1
+    Set l = Ctl("lstFzRp")
+    ReDim ids(0 To l.ListCount + 1)
+    For i = 0 To l.ListCount - 1
+        If l.Selected(i) Then
+            ns = ns + 1
+            ids(ns) = CStr(l.List(i, 1))
         End If
-    Next r
-    For i = 1 To m - 1
-        tk = keys(i)
-        tr = rws(i)
-        j = i - 1
-        Do While j >= 0
-            If keys(j) <= tk Then Exit Do
-            keys(j + 1) = keys(j)
-            rws(j + 1) = rws(j)
-            j = j - 1
-        Loop
-        keys(j + 1) = tk
-        rws(j + 1) = tr
     Next i
-    If Not SheetExists("RAPORT_FURNIZORI") Then
-        Set wr = DbWb.Worksheets.Add(After:=DbWb.Worksheets(DbWb.Worksheets.Count))
-        wr.Name = "RAPORT_FURNIZORI"
+    If ns = 0 Then
+        FzMsg "Bifeaza cel putin un furnizor in lista de jos (sau apasa Toti).", False
+        Exit Sub
+    End If
+    If Ctl("cboFzPer").ListIndex = 1 Then
+        If Not ParseDt(Gt("txtFzD1"), d1) Or Not ParseDt(Gt("txtFzD2"), d2) Then
+            FzMsg "Completeaza perioada: de la ... pana la ... (zz.ll.aaaa).", False
+            Exit Sub
+        End If
+        If d2 < d1 Then
+            FzMsg "Data de sfarsit a perioadei este inaintea datei de inceput.", False
+            Exit Sub
+        End If
     Else
-        Set wr = DbWb.Worksheets("RAPORT_FURNIZORI")
+        d1 = DateSerial(1900, 1, 1)
+        d2 = DateSerial(2099, 12, 31)
     End If
-    wr.Cells.Clear
-    wr.Cells(1, 1).Value = "REGISTRU FURNIZORI - FACTURI SI PLATI - " & CellS(WsA(), AsRowOf(aid), 2)
-    wr.Cells(1, 1).Font.Bold = True
-    wr.Cells(1, 1).Font.Size = 14
-    wr.Cells(2, 1).Value = "Generat la " & Format$(Date, "dd.mm.yyyy")
-    wr.Range("A4:I4").Value = Array("Furnizor", "Nr. factura", "Data factura", "Luna", "Categorie", "Suma (lei)", "Achitat (lei)", "Sold (lei)", "Status")
-    wr.Range("A4:I4").Font.Bold = True
-    wr.Range("A4:I4").Interior.Color = RGB(31, 78, 121)
-    wr.Range("A4:I4").Font.Color = RGB(255, 255, 255)
-    wr.Range("B5:B" & (m * 2 + 10)).NumberFormat = "@"
-    rw = 5
-    cur = ""
-    For i = 0 To m - 1
-        r = rws(i)
-        nm = FzNm(fn, VS(fv, r, 4))
-        If nm = "" Then nm = "(fara furnizor)"
-        If cur <> "" And Norm(nm) <> cur Then
-            wr.Cells(rw, 1).Value = "Total " & sNameShown(wr, rw)
-            wr.Cells(rw, 6).Value = sT
-            wr.Cells(rw, 7).Value = aT
-            wr.Cells(rw, 8).Value = sT - aT
-            wr.Range(wr.Cells(rw, 1), wr.Cells(rw, 9)).Font.Bold = True
-            wr.Range(wr.Cells(rw, 1), wr.Cells(rw, 9)).Interior.Color = RGB(221, 235, 247)
-            rw = rw + 1
-            sT = 0
-            aT = 0
-        End If
-        cur = Norm(nm)
-        wr.Cells(rw, 1).Value = nm
-        wr.Cells(rw, 2).Value = VS(fv, r, 5)
-        If VDt(fv, r, 6, d) Then wr.Cells(rw, 3).Value = Format$(d, "dd.mm.yyyy")
-        If VDt(fv, r, 3, d) Then wr.Cells(rw, 4).Value = Format$(d, "mm.yyyy")
-        wr.Cells(rw, 5).Value = VS(fv, r, 8)
-        wr.Cells(rw, 6).Value = VD(fv, r, 9)
-        wr.Cells(rw, 7).Value = paid(r)
-        wr.Cells(rw, 8).Value = VD(fv, r, 9) - paid(r)
-        If VD(fv, r, 9) - paid(r) <= 0.005 Then
-            wr.Cells(rw, 9).Value = "Achitata"
-        ElseIf paid(r) > 0.005 Then
-            wr.Cells(rw, 9).Value = "Achitata partial"
-            wr.Range(wr.Cells(rw, 1), wr.Cells(rw, 9)).Interior.Color = RGB(255, 235, 156)
-        Else
-            wr.Cells(rw, 9).Value = "Neachitata"
-            wr.Range(wr.Cells(rw, 1), wr.Cells(rw, 9)).Interior.Color = RGB(255, 199, 206)
-        End If
-        sT = sT + VD(fv, r, 9)
-        aT = aT + paid(r)
-        gT = gT + VD(fv, r, 9)
-        gA = gA + paid(r)
-        wr.Cells(rw, 10).Value = nm
-        rw = rw + 1
-    Next i
-    If m > 0 Then
-        wr.Cells(rw, 1).Value = "Total " & wr.Cells(rw - 1, 10).Value
-        wr.Cells(rw, 6).Value = sT
-        wr.Cells(rw, 7).Value = aT
-        wr.Cells(rw, 8).Value = sT - aT
-        wr.Range(wr.Cells(rw, 1), wr.Cells(rw, 9)).Font.Bold = True
-        wr.Range(wr.Cells(rw, 1), wr.Cells(rw, 9)).Interior.Color = RGB(221, 235, 247)
-        rw = rw + 1
-        wr.Cells(rw, 1).Value = "TOTAL GENERAL"
-        wr.Cells(rw, 6).Value = gT
-        wr.Cells(rw, 7).Value = gA
-        wr.Cells(rw, 8).Value = gT - gA
-        wr.Range(wr.Cells(rw, 1), wr.Cells(rw, 9)).Font.Bold = True
-        wr.Range(wr.Cells(5, 10), wr.Cells(rw, 10)).ClearContents
-        wr.Range("A4:I" & rw).Borders.LineStyle = 1
-        wr.Range("F5:H" & rw).NumberFormat = "0.00"
-    End If
-    rw = rw + 3
-    wr.Cells(rw - 1, 1).Value = "PLATI EFECTUATE"
-    wr.Cells(rw - 1, 1).Font.Bold = True
-    wr.Range(wr.Cells(rw, 1), wr.Cells(rw, 6)).Value = Array("Data platii", "Furnizor", "Factura", "Suma (lei)", "Sursa", "Document")
-    wr.Range(wr.Cells(rw, 1), wr.Cells(rw, 6)).Font.Bold = True
-    wr.Range(wr.Cells(rw, 1), wr.Cells(rw, 6)).Interior.Color = RGB(31, 78, 121)
-    wr.Range(wr.Cells(rw, 1), wr.Cells(rw, 6)).Font.Color = RGB(255, 255, 255)
-    Dim pr0 As Long, fk As Collection, fr As Long, pdt As Date
-    pr0 = rw + 1
-    Set fk = New Collection
-    For r = 2 To nf
-        If VS(fv, r, 2) = CStr(aid) Then fk.Add r, "k" & VS(fv, r, 1)
-    Next r
-    rw = pr0
-    On Error Resume Next
-    For r = 2 To np
-        fr = 0
-        fr = fk("k" & VS(pv, r, 2))
-        If fr > 0 Then
-            If VDt(pv, r, 3, pdt) Then wr.Cells(rw, 1).Value = Format$(pdt, "dd.mm.yyyy")
-            wr.Cells(rw, 2).Value = FzNm(fn, VS(fv, fr, 4))
-            wr.Cells(rw, 3).NumberFormat = "@"
-            wr.Cells(rw, 3).Value = VS(fv, fr, 5)
-            wr.Cells(rw, 4).Value = VD(pv, r, 4)
-            wr.Cells(rw, 5).Value = VS(pv, r, 5)
-            wr.Cells(rw, 6).NumberFormat = "@"
-            wr.Cells(rw, 6).Value = VS(pv, r, 6)
-            rw = rw + 1
-        End If
-    Next r
-    On Error GoTo eh
-    If rw > pr0 Then
-        wr.Range(wr.Cells(pr0 - 1, 1), wr.Cells(rw - 1, 6)).Borders.LineStyle = 1
-        wr.Range(wr.Cells(pr0, 4), wr.Cells(rw - 1, 4)).NumberFormat = "0.00"
-    End If
-    wr.Columns(1).ColumnWidth = 34
-    wr.Columns(2).ColumnWidth = 24
-    wr.Columns(3).ColumnWidth = 14
-    wr.Columns(4).ColumnWidth = 12
-    wr.Columns(5).ColumnWidth = 30
-    wr.Columns(6).ColumnWidth = 18
-    wr.Columns(7).ColumnWidth = 14
-    wr.Columns(8).ColumnWidth = 14
-    wr.Columns(9).ColumnWidth = 18
-    wr.Columns(10).ColumnWidth = 2
-    DbWb.Activate: prev.Activate
-    FastOff
-    FzMsg "Raport generat in foaia RAPORT_FURNIZORI" & PrTail(PrintDirect(wr)) & ".", True
-    Exit Sub
-eh:
-    FastReset
-    FzMsg "Eroare la raport: " & Err.Description, False
+    m = FpFisaSheet(aid, ids, ns, d1, d2)
+    FzMsg m, (Left$(m, 6) <> "Eroare")
 End Sub
 
-Public Function sNameShown(ByVal wr As Worksheet, ByVal rw As Long) As String
-    sNameShown = wr.Cells(rw - 1, 10).Value
-End Function
+' lista de bifat pentru raport: furnizorii aratati in registru (dupa filtrul de categorie)
+Public Sub FzRpFill()
+    Dim l As Object, ws As Worksheet, i As Long, keep As Collection, id As String, c As Object, v As Variant
+    On Error Resume Next
+    Set l = Ctl("lstFzRp")
+    Set keep = New Collection
+    For i = 0 To l.ListCount - 1
+        If l.Selected(i) Then keep.Add 1, "k" & CStr(l.List(i, 1))
+    Next i
+    l.Clear
+    Set ws = DbWb.Worksheets(SH_FZ)
+    For i = 0 To Ctl("lstFz").ListCount - 1
+        id = CellS(ws, fzRw(i), 1)
+        l.AddItem CStr(Ctl("lstFz").List(i, 0))
+        l.List(l.ListCount - 1, 1) = id
+        Err.Clear
+        v = keep("k" & id)
+        If Err.Number = 0 Then l.Selected(l.ListCount - 1) = True
+        Err.Clear
+    Next i
+    Set c = Ctl("cboFzPer")
+    If c.ListCount = 0 Then
+        c.AddItem "Toata perioada"
+        c.AddItem "Interval de date"
+        c.ListIndex = 0
+    End If
+    If Gt("txtFzD1") = "" Then SetT "txtFzD1", Format$(DateSerial(Year(Date), 1, 1), "dd.mm.yyyy")
+    If Gt("txtFzD2") = "" Then SetT "txtFzD2", Format$(Date, "dd.mm.yyyy")
+End Sub
+
+Public Sub Do_btnFzRpAll_Click()
+    Dim i As Long
+    For i = 0 To Ctl("lstFzRp").ListCount - 1
+        Ctl("lstFzRp").Selected(i) = True
+    Next i
+End Sub
+
+Public Sub Do_btnFzRpNone_Click()
+    Dim i As Long
+    For i = 0 To Ctl("lstFzRp").ListCount - 1
+        Ctl("lstFzRp").Selected(i) = False
+    Next i
+End Sub
 
 ' ============================================================
 '  Contabilitate > Facturi neachitate: plata facturilor selectate + fisa furnizor
@@ -1553,8 +1880,6 @@ Public Sub FpMsg(ByVal t As String, ByVal ok As Boolean)
     If ok Then col = RGB(0, 120, 0) Else col = RGB(160, 0, 0)
     Ctl("lblFpMsg").ForeColor = col
     Ctl("lblFpMsg").Caption = t
-    Ctl("lblFpMsg2").ForeColor = col
-    Ctl("lblFpMsg2").Caption = t
 End Sub
 
 Public Function FpSupName(ByVal fn As Collection, ByVal id As String) As String
@@ -1629,7 +1954,7 @@ Public Sub FpFillFz(ByVal aid As Long)
     keep = Ctl("cboFpFz").Text
     Ctl("cboFpFz").Clear
     Ctl("cboFpFz").AddItem "(Toti furnizorii)"
-    nf = LoadBlk(DbWb.Worksheets(SH_FA), fv, 12)
+    nf = LoadBlk(DbWb.Worksheets(SH_FA), fv, 13)
     Set fn = FzNames()
     n = FpSupList(aid, fv, nf, fn, ids)
     For i = 1 To n
@@ -1646,99 +1971,68 @@ Public Sub FpFillSursa(ByVal aid As Long)
     Dim wi As Worksheet, r As Long, old As Boolean
     old = busy
     busy = True
-    Ctl("cboFpSursa").Clear
-    Ctl("cboFpSursa").AddItem "Casa"
-    Set wi = DbWb.Worksheets(SH_I)
-    For r = 2 To LastRow(wi)
-        If CellS(wi, r, 1) = CStr(aid) Then Ctl("cboFpSursa").AddItem "Banca " & CellS(wi, r, 3) & " " & CellS(wi, r, 2)
-    Next r
-    Ctl("cboFpSursa").ListIndex = 0
+    AcctFill "cboFpSursa", aid, "Casa"
+    DocTypesFill "cboFpDocT", Ctl("cboFpSursa").Text
     busy = old
 End Sub
 
-Public Sub FpBal(ByVal aid As Long, ByVal asOf As Date, ByRef casa As Double, ByRef banca As Double)
-    Dim cv As Variant, nc As Long, dv As Variant, nd As Long, pv As Variant, np As Long, fv As Variant, nf As Long
-    Dim r As Long, dd As Date, fa As Collection, fr As Long, wi As Worksheet, ar As Long, isC As Boolean
-    ar = AsRowOf(aid)
-    casa = CellD(WsA(), ar, 21)
-    banca = 0
-    Set wi = DbWb.Worksheets(SH_I)
-    For r = 2 To LastRow(wi)
-        If CellS(wi, r, 1) = CStr(aid) Then banca = banca + CellD(wi, r, 5)
-    Next r
-    nc = LoadBlk(DbWb.Worksheets(SH_CH), cv, 18)
-    For r = 2 To nc
-        If VS(cv, r, 2) = CStr(aid) And VS(cv, r, 16) = "" Then
-            If VDt(cv, r, 6, dd) Then
-                If dd <= asOf Then
-                    If Norm(VS(cv, r, 15)) = "numerar" Then casa = casa + VD(cv, r, 9) Else banca = banca + VD(cv, r, 9)
-                End If
-            End If
-        End If
-    Next r
-    nd = LoadBlk(DbWb.Worksheets(SH_DP), dv, 24)
-    For r = 2 To nd
-        If VS(dv, r, 2) = CStr(aid) And VS(dv, r, 19) = "" Then
-            If VDt(dv, r, 7, dd) Then
-                If dd <= asOf Then
-                    isC = (VS(dv, r, 14) = "Numerar")
-                    If VS(dv, r, 23) = "Depunere" Then
-                        casa = casa - VD(dv, r, 10)
-                        banca = banca + VD(dv, r, 10)
-                    ElseIf VS(dv, r, 23) = "Ridicare" Then
-                        casa = casa + VD(dv, r, 10)
-                        banca = banca - VD(dv, r, 10)
-                    ElseIf VS(dv, r, 3) = "Incasare" Then
-                        If isC Then casa = casa + VD(dv, r, 10) Else banca = banca + VD(dv, r, 10)
-                    ElseIf VS(dv, r, 13) = "" Then
-                        If isC Then casa = casa - VD(dv, r, 10) Else banca = banca - VD(dv, r, 10)
-                    End If
-                End If
-            End If
-        End If
-    Next r
-    nf = LoadBlk(DbWb.Worksheets(SH_FA), fv, 12)
-    np = LoadBlk(DbWb.Worksheets(SH_PL), pv, 7)
-    If nf >= 2 And np >= 2 Then
-        Set fa = New Collection
-        For r = 2 To nf
-            If VS(fv, r, 2) = CStr(aid) Then fa.Add r, "k" & VS(fv, r, 1)
-        Next r
-        On Error Resume Next
-        For r = 2 To np
-            fr = 0
-            fr = fa("k" & VS(pv, r, 2))
-            If fr > 0 Then
-                If VDt(pv, r, 3, dd) Then
-                    If dd <= asOf Then
-                        If Norm(VS(pv, r, 5)) = "casa" Then casa = casa - VD(pv, r, 4) Else banca = banca - VD(pv, r, 4)
-                    End If
-                End If
-            End If
-        Next r
-        On Error GoTo 0
+' ---- tipul documentului de plata, dupa sursa (casa sau cont bancar) ----
+Public Sub DocTypesFill(ByVal cn As String, ByVal src As String)
+    Dim c As Object, a As Variant, i As Long, prv As String
+    Set c = Ctl(cn)
+    prv = c.Text
+    c.Clear
+    If IsCashTxt(src) Then
+        a = Array("Chitanta furnizor", "Bon fiscal", "Dispozitie de plata", "Stat de salarii", "Proces verbal", "Nota contabila")
+    Else
+        a = Array("Ordin de plata", "Extras de cont", "Nota contabila")
     End If
-    casa = Round(casa, 2)
-    banca = Round(banca, 2)
+    For i = 0 To UBound(a)
+        c.AddItem a(i)
+        If a(i) = prv Then c.ListIndex = i
+    Next i
+    If c.ListIndex < 0 Then c.ListIndex = 0
 End Sub
 
-' disponibil pentru o plata la data d: minimul dintre soldul la acea data si soldul final (dupa toate miscarile)
-Public Function FpAvail(ByVal aid As Long, ByVal d As Date, ByVal cash As Boolean) As Double
-    Dim c1 As Double, b1 As Double, c2 As Double, b2 As Double
-    FpBal aid, d, c1, b1
-    FpBal aid, DateSerial(2099, 12, 31), c2, b2
-    If cash Then
-        FpAvail = c1
-        If c2 < FpAvail Then FpAvail = c2
-    Else
-        FpAvail = b1
-        If b2 < FpAvail Then FpAvail = b2
-    End If
+' documentul salvat la plata: "tip nr. numar"
+Public Function DocJoin(ByVal cn As String, ByVal tn As String) As String
+    DocJoin = Trim$(Ctl(cn).Text & IIf(Gt(tn) <> "", " nr. " & Gt(tn), ""))
 End Function
+
+Public Sub DocSplitSet(ByVal cn As String, ByVal tn As String, ByVal doc As String)
+    Dim i As Long, t As String
+    For i = 0 To Ctl(cn).ListCount - 1
+        t = Ctl(cn).List(i)
+        If Left$(doc, Len(t)) = t Then
+            Ctl(cn).ListIndex = i
+            doc = Trim$(Mid$(doc, Len(t) + 1))
+            If Left$(doc, 4) = "nr. " Then doc = Mid$(doc, 5)
+            Exit For
+        End If
+    Next i
+    SetT tn, doc
+End Sub
+
+' alege in lista sursa salvata (cont dupa IBAN; textele vechi "Banca" -> primul cont)
+Public Sub SetSrc(ByVal cn As String, ByVal src As String)
+    Dim i As Long, ib As String
+    If IsCashTxt(src) Then
+        Ctl(cn).ListIndex = 0
+        Exit Sub
+    End If
+    ib = UCase$(Replace(src, " ", ""))
+    For i = 0 To Ctl(cn).ListCount - 1
+        If ib <> "" And InStr(UCase$(Replace(Ctl(cn).List(i), " ", "")), ib) > 0 Then
+            Ctl(cn).ListIndex = i
+            Exit Sub
+        End If
+    Next i
+    If Ctl(cn).ListCount > 1 Then Ctl(cn).ListIndex = 1
+End Sub
 
 Public Sub FpShowBal(ByVal aid As Long)
     Dim c As Double, b As Double
-    FpBal aid, Date, c, b
+    AcctBal aid, Date, c, b
     Ctl("lblFpBal").Caption = "Disponibil azi:  Casa " & Format$(c, "0.00") & " lei   |   Banca " & Format$(b, "0.00") & " lei"
     If c < -0.005 Or b < -0.005 Then
         Ctl("lblFpBal").ForeColor = RGB(190, 0, 0)
@@ -1756,7 +2050,7 @@ Public Sub FpLoad()
     busy = True
     aid = SelAsId()
     Ctl("lblFpTitle").Caption = "Facturi / Bon fiscal - " & CellS(WsA(), AsRowOf(aid), 2)
-    nf = LoadBlk(DbWb.Worksheets(SH_FA), fv, 12)
+    nf = LoadBlk(DbWb.Worksheets(SH_FA), fv, 13)
     np = LoadBlk(DbWb.Worksheets(SH_PL), pv, 7)
     Set fn = FzNames()
     If nf >= 2 Then paid = PaidArr(fv, nf, pv, np)
@@ -1838,15 +2132,53 @@ Public Sub FpLoad()
     FpSel
 End Sub
 
+' fondul din care se plateste factura de pe randul i al listei (mod de repartizare "din fond"), altfel ""
+Public Function FpFund(ByVal i As Long) As String
+    Dim ws As Worksheet
+    Set ws = DbWb.Worksheets(SH_FA)
+    FpFund = FondOfMode(EffMode(SelAsId(), CellS(ws, fpRw(i), 8), CellS(ws, fpRw(i), 10)))
+    If FpFund = "Fond penalizari" Then FpFund = ""
+End Function
+
+' suma platita din fond pentru facturile bifate (sau suma scrisa, daca e mai mica)
+Public Function FpFundAmt() As Double
+    Dim i As Long, s As Double, t As Double
+    For i = 0 To fpN - 1
+        If Ctl("lstFp").Selected(i) Then
+            t = t + fpSo(i)
+            If FpFund(i) <> "" Then s = s + fpSo(i)
+        End If
+    Next i
+    If IsNum(Gt("txtFpSuma")) Then
+        If ToD(Gt("txtFpSuma")) < t And t > 0 Then s = Round(s * ToD(Gt("txtFpSuma")) / t, 2)
+    End If
+    FpFundAmt = Round(s, 2)
+End Function
+
+Public Sub Do_btnFpAp_Click()
+    Dim aid As Long
+    aid = SelAsId()
+    If FpFundAmt() <= 0 Then
+        FpMsg "Bifeaza intai factura (facturile) cu mod de repartizare din fond.", False
+        Exit Sub
+    End If
+    If dpApCtx <> "FP" Then dpApOn = False
+    dpApCtx = "FP"
+    dpPn = SortedApts(aid, dpPv, dpPr)
+    Do_btnDpAp_Click
+End Sub
+
 Public Sub FpSel()
-    Dim i As Long, n As Long, s As Double
+    Dim i As Long, n As Long, s As Double, fnd As Boolean
     If Not Ctl("fraFpA").Visible Then Exit Sub
     For i = 0 To fpN - 1
         If Ctl("lstFp").Selected(i) Then
             n = n + 1
             s = s + fpSo(i)
+            If FpFund(i) <> "" Then fnd = True
         End If
     Next i
+    Ctl("btnFpAp").Visible = fnd And fpPayOn
     If n = 0 Then
         Ctl("lblFpSel").Caption = TextC("FpSel_001")
         Ctl("lblFpSel").ForeColor = RGB(89, 89, 89)
@@ -1864,6 +2196,10 @@ End Sub
 Public Sub Do_lstFp_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
     If busy Then Exit Sub
     FpSel
+    If Ctl("lstFp").ListIndex >= 0 And Ctl("lstFp").ListIndex < fpN Then
+        FaLoadRow fpRw(Ctl("lstFp").ListIndex)
+        FaMsg "Factura incarcata in formular: o poti modifica sau sterge.", True
+    End If
 End Sub
 
 Public Sub Do_lstFp_KeyUp(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
@@ -1898,13 +2234,13 @@ End Sub
 Public Sub FpShow()
     Dim aid As Long
     aid = SelAsId()
-    fpMode = 0
     Ctl("fraFpA").Visible = True
-    Ctl("fraFpB").Visible = False
-    Ctl("chkFpAll").Visible = True
-    Ctl("btnFpMode").Caption = "Fisa furnizor (facturi, plati, sold) >>"
+    FpPayPanel False
     FpFillFz aid
     FpFillSursa aid
+    FaLoadCombos aid
+    FaClearForm
+    FaMsg "", True
     SetT "txtFpData", Format$(Date, "dd.mm.yyyy")
     SetT "txtFpSuma", ""
     SetT "txtFpDoc", ""
@@ -1916,72 +2252,71 @@ Public Sub FpShow()
     Ctl("frFp").ZOrder 0
 End Sub
 
-Public Sub FpView()
-    Dim isAll As Boolean, fid As String
-    fid = FpSelFid(isAll)
-    If fpMode = 1 Then
-        If isAll Then
-            fpMode = 0
-            Ctl("fraFpB").Visible = False
-            Ctl("fraFpA").Visible = True
-            Ctl("chkFpAll").Visible = True
-            Ctl("btnFpMode").Caption = "Fisa furnizor (facturi, plati, sold) >>"
-            FpLoad
-        Else
-            FpLedger
-        End If
-    Else
-        FpLoad
-    End If
-End Sub
-
 Public Sub Do_cboFpFz_Change()
     If busy Then Exit Sub
-    FpView
+    FpLoad
 End Sub
 
 Public Sub Do_chkFpAll_Click()
     If busy Then Exit Sub
-    If fpMode = 0 Then FpLoad
+    FpLoad
 End Sub
 
-Public Sub Do_btnFpMode_Click()
-    Dim isAll As Boolean, fid As String
-    If fpMode = 0 Then
-        fid = FpSelFid(isAll)
-        If isAll Then
-            FpMsg "Alege mai intai un furnizor din lista de sus, ca sa-i vezi fisa.", False
-            Exit Sub
-        End If
-        fpMode = 1
-        Ctl("fraFpA").Visible = False
-        Ctl("fraFpB").Visible = True
-        Ctl("chkFpAll").Visible = False
-        Ctl("btnFpMode").Caption = "<< Inapoi la facturi neachitate"
-        FpMsg "", True
-        FpLedger
+' "Pune plata pe facturile selectate": deschide sau inchide optiunile platii (lista se micsoreaza cat sunt deschise)
+Public Sub FpPayPanel(ByVal onP As Boolean)
+    Dim nm As Variant
+    fpPayOn = onP
+    For Each nm In Array("lbFp2", "txtFpData", "lbFp3", "txtFpSuma", "lbFp4", "cboFpSursa", "lbFp5", "cboFpDocT", "lbFp5b", "txtFpDoc", _
+                         "lbFp6", "txtFpObs", "btnFpAll", "btnFpNone", "btnFpDue", "btnFpPayOk", "btnFpPayX")
+        Ctl(nm).Visible = onP
+    Next nm
+    Ctl("btnFpPay").Visible = Not onP
+    Ctl("btnFpFix").Visible = Not onP
+    If onP Then
+        Ctl("lstFp").Height = 150
+        Ctl("lblFpSel").Top = 292
+        Ctl("lblFpSel").Left = 4
+        Ctl("lblFpSel").Width = 524
+        Ctl("lblFpSel").Height = 14
+        Ctl("lblFpMsg").Top = 308
+        Ctl("lblFpMsg").Left = 4
+        Ctl("lblFpMsg").Width = 524
+        Ctl("lblFpMsg").Height = 22
     Else
-        fpMode = 0
-        Ctl("fraFpB").Visible = False
-        Ctl("fraFpA").Visible = True
-        Ctl("chkFpAll").Visible = True
-        Ctl("btnFpMode").Caption = "Fisa furnizor (facturi, plati, sold) >>"
-        FpMsg "", True
-        FpLoad
+        Ctl("lstFp").Height = 250
+        Ctl("btnFpAp").Visible = False
+        Ctl("lblFpSel").Top = 270
+        Ctl("lblFpSel").Left = 260
+        Ctl("lblFpSel").Width = 268
+        Ctl("lblFpSel").Height = 28
+        Ctl("lblFpMsg").Top = 300
+        Ctl("lblFpMsg").Left = 260
+        Ctl("lblFpMsg").Width = 268
+        Ctl("lblFpMsg").Height = 30
     End If
+End Sub
+
+Public Sub Do_btnFpPayOpen_Click()
+    FpPayPanel True
+    FpSel
+    FpMsg "Bifeaza facturile (sau foloseste butoanele de selectie), completeaza data, suma si sursa, apoi apasa Inregistreaza plata.", True
 End Sub
 
 Public Sub Do_btnFpPay_Click()
     Dim aid As Long, i As Long, k As Long, n As Long, tot As Double, d As Date, amt As Double, full As Boolean
     Dim ws As Worksheet, rr As Long, pay As Double, rest As Double, sel() As Long, multi As Boolean, src As String
-    Dim fn As Collection, wf As Worksheet, nPl As Long, txt As String, av As Double
+    Dim fn As Collection, wf As Worksheet, nPl As Long, txt As String, av As Double, plId As Long
     aid = SelAsId()
     If aid = 0 Then
-        FpMsg "Selecteaza mai intai asociatia (alege asociatia din bara de sus).", False
+        FpMsg "Selecteaza mai intai asociatia (alege asociatia in tabul 1. Asociatie).", False
         Exit Sub
     End If
     If Not ParseDt(Gt("txtFpData"), d) Then
         FpMsg "Data platii este invalida (zz.ll.aaaa).", False
+        Exit Sub
+    End If
+    If PerLockMsg(aid, d) <> "" Then
+        FpMsg PerLockMsg(aid, d), False
         Exit Sub
     End If
     src = Trim$(Ctl("cboFpSursa").Text)
@@ -2031,15 +2366,15 @@ Public Sub Do_btnFpPay_Click()
     Else
         rest = amt
     End If
-    av = FpAvail(aid, d, (Norm(src) = "casa"))
+    av = SrcAvail(aid, d, src)
     If rest > av + 0.005 Then
-        FpMsg "Fonduri insuficiente in " & IIf(Norm(src) = "casa", "casa", "banca") & ": disponibil " & Format$(av, "0.00") & " lei, iar plata este de " & Format$(rest, "0.00") & " lei. Alege alta sursa, o suma mai mica sau inregistreaza intai incasarile.", False
+        FpMsg "Fonduri insuficiente in " & IIf(IsCashTxt(src), "casa", src) & ": disponibil " & Format$(av, "0.00") & " lei, iar plata este de " & Format$(rest, "0.00") & " lei. Alege alta sursa, o suma mai mica sau inregistreaza intai incasarile.", False
         Exit Sub
     End If
     txt = "Inregistrez plata de " & Format$(rest, "0.00") & " lei pe " & CStr(n) & " factura(i)"
     If Not full Then txt = txt & " (partial, de la cea mai veche)"
     txt = txt & vbCrLf & "Sursa: " & src & ", data " & Format$(d, "dd.mm.yyyy") & ". Continui?"
-    If MsgBox(txt, vbYesNo + vbQuestion, "Plata facturi") = vbNo Then Exit Sub
+    If MsgRo(txt, vbYesNo + vbQuestion, "Plata facturi") = vbNo Then Exit Sub
     Set ws = DbWb.Worksheets(SH_PL)
     Set wf = DbWb.Worksheets(SH_FA)
     For k = 0 To n - 1
@@ -2051,28 +2386,40 @@ Public Sub Do_btnFpPay_Click()
         End If
         pay = Round(pay, 2)
         If pay > 0.004 Then
-            rr = LastRow(ws) + 1
-            ws.Cells(rr, 1).Value = NewId(ws)
-            ws.Cells(rr, 2).Value = CLng(CellD(wf, fpRw(sel(k)), 1))
-            ws.Cells(rr, 3).NumberFormat = "dd.mm.yyyy"
-            ws.Cells(rr, 3).Value = d
-            ws.Cells(rr, 4).NumberFormat = "0.00"
-            ws.Cells(rr, 4).Value = pay
-            ws.Cells(rr, 5).Value = src
-            ws.Cells(rr, 6).NumberFormat = "@"
-            ws.Cells(rr, 6).Value = Gt("txtFpDoc")
-            ws.Cells(rr, 7).Value = Gt("txtFpObs")
+            plId = PlSave(CLng(CellD(wf, fpRw(sel(k)), 1)), d, pay, src, DocJoin("cboFpDocT", "txtFpDoc"), Gt("txtFpObs"))
+            ' factura platita din fond: apartamentele alese suporta plata (fara alegere: toate, dupa cota parte)
+            If dpApOn And dpApCtx = "FP" And FpFund(sel(k)) <> "" Then FondSplitWrite "P" & CStr(plId), aid, FpFund(sel(k)), pay
             rest = Round(rest - pay, 2)
             nPl = nPl + 1
         End If
     Next k
+    If dpApCtx = "FP" Then dpApOn = False
     AutoReg
     SetT "txtFpSuma", ""
     SetT "txtFpDoc", ""
     SetT "txtFpObs", ""
     FpLoad
+    FpPayPanel False
     FpMsg "Plata inregistrata: " & CStr(nPl) & " inregistrari, total " & Format$(IIf(full, tot, amt), "0.00") & " lei din " & src & ". Registrul de " & IIf(Left$(src, 5) = "Banca", "banca", "casa") & " s-a actualizat.", True
 End Sub
+
+' plata unei facturi (foaia PLATI); intoarce id-ul platii
+Public Function PlSave(ByVal invId As Long, ByVal d As Date, ByVal pay As Double, ByVal src As String, ByVal doc As String, ByVal obs As String) As Long
+    Dim ws As Worksheet, rr As Long
+    Set ws = DbWb.Worksheets(SH_PL)
+    rr = LastRow(ws) + 1
+    PlSave = NewId(ws)
+    ws.Cells(rr, 1).Value = PlSave
+    ws.Cells(rr, 2).Value = invId
+    ws.Cells(rr, 3).NumberFormat = "dd.mm.yyyy"
+    ws.Cells(rr, 3).Value = d
+    ws.Cells(rr, 4).NumberFormat = "0.00"
+    ws.Cells(rr, 4).Value = pay
+    ws.Cells(rr, 5).Value = src
+    ws.Cells(rr, 6).NumberFormat = "@"
+    ws.Cells(rr, 6).Value = doc
+    ws.Cells(rr, 7).Value = obs
+End Function
 
 ' --- fisa furnizor: miscari ordonate cronologic (facturi = datorie, plati = scadere) ---
 Public Function FpLed(ByVal aid As Long, ByVal fid As String, ByRef fv As Variant, ByVal nf As Long, _
@@ -2130,153 +2477,55 @@ Public Function FpLed(ByVal aid As Long, ByVal fid As String, ByRef fv As Varian
     FpLed = m
 End Function
 
-Public Sub FpLedger()
-    Dim aid As Long, fid As String, isAll As Boolean, fv As Variant, nf As Long, pv As Variant, np As Long
-    Dim paid() As Double, fk As Collection, n As Long, i As Long, r As Long, fr As Long, arr() As String
-    Dim cumF As Double, cumP As Double, d As Date, sc As Date, so As Double, scT As Double, fn As Collection
-    Dim old As Boolean, s As String, ob As String
-    old = busy
-    busy = True
-    aid = SelAsId()
-    fid = FpSelFid(isAll)
-    nf = LoadBlk(DbWb.Worksheets(SH_FA), fv, 12)
-    np = LoadBlk(DbWb.Worksheets(SH_PL), pv, 7)
-    Set fn = FzNames()
-    If nf >= 2 Then paid = PaidArr(fv, nf, pv, np)
-    n = FpLed(aid, fid, fv, nf, pv, np, fpLt, fpLr)
-    fpLn = n
-    Set fk = New Collection
-    For r = 2 To nf
-        If VS(fv, r, 2) = CStr(aid) And VS(fv, r, 4) = fid Then fk.Add r, "k" & VS(fv, r, 1)
-    Next r
-    Ctl("lstFpL").Clear
-    If n > 0 Then
-        ReDim arr(0 To n - 1, 0 To 6)
-        For i = 0 To n - 1
-            r = fpLr(i)
-            If fpLt(i) = 0 Then
-                cumF = cumF + VD(fv, r, 9)
-                d = 0
-                If Not VDt(fv, r, 6, d) Then
-                    d = 0
-                    VDt fv, r, 3, d
-                End If
-                If d <> 0 Then arr(i, 0) = Format$(d, "dd.mm.yyyy")
-                arr(i, 1) = "Factura " & VS(fv, r, 5)
-                s = VS(fv, r, 8)
-                d = 0
-                If VDt(fv, r, 3, d) Then s = s & " (luna " & Format$(d, "mm.yyyy") & ")"
-                arr(i, 2) = s
-                arr(i, 3) = Format$(VD(fv, r, 9), "0.00")
-                sc = 0
-                VDt fv, r, 7, sc
-                so = Round(VD(fv, r, 9) - paid(r), 2)
-                arr(i, 6) = FpStare(so, paid(r), sc)
-                If so > 0.005 Then arr(i, 6) = arr(i, 6) & " - sold " & Format$(so, "0.00")
-                If so > 0.005 And sc <> 0 And sc < Date Then scT = scT + so
-            Else
-                cumP = cumP + VD(pv, r, 4)
-                d = 0
-                If VDt(pv, r, 3, d) Then arr(i, 0) = Format$(d, "dd.mm.yyyy")
-                ob = VS(pv, r, 6)
-                If ob = "" Then ob = "Plata"
-                arr(i, 1) = ob
-                fr = 0
-                On Error Resume Next
-                fr = fk("k" & VS(pv, r, 2))
-                On Error GoTo 0
-                s = "Plata"
-                If fr > 0 Then s = s & " factura " & VS(fv, fr, 5)
-                s = s & " din " & VS(pv, r, 5)
-                If VS(pv, r, 7) <> "" Then s = s & " - " & VS(pv, r, 7)
-                arr(i, 2) = s
-                arr(i, 4) = Format$(VD(pv, r, 4), "0.00")
-            End If
-            arr(i, 5) = Format$(cumF - cumP, "0.00")
-        Next i
-        Ctl("lstFpL").List = arr
-    End If
-    If Abs(cumF - cumP) <= 0.005 Then
-        Ctl("lblFpLSum").ForeColor = RGB(0, 120, 0)
+' data unei operatiuni din fisa furnizorului (factura: data facturii, altfel luna; plata: data platii)
+Private Function FpEntDt(ByVal t As Long, ByVal r As Long, ByRef fv As Variant, ByRef pv As Variant) As Date
+    Dim d As Date
+    If t = 0 Then
+        If Not VDt(fv, r, 6, d) Then
+            d = 0
+            VDt fv, r, 3, d
+        End If
     Else
-        Ctl("lblFpLSum").ForeColor = RGB(190, 0, 0)
+        VDt pv, r, 3, d
     End If
-    Ctl("lblFpLSum").Caption = Ctl("cboFpFz").Text & ":  facturat " & Format$(cumF, "0.00") & "  |  achitat " & _
-        Format$(cumP, "0.00") & "  |  SOLD DE PLATA " & Format$(cumF - cumP, "0.00") & " lei" & _
-        IIf(scT > 0.005, "  (din care scadent: " & Format$(scT, "0.00") & ")", "")
-    busy = old
-End Sub
+    FpEntDt = d
+End Function
 
-Public Sub Do_btnFpDelPl_Click()
-    Dim i As Long
-    i = Ctl("lstFpL").ListIndex
-    If i < 0 Or i >= fpLn Then
-        FpMsg "Selecteaza mai intai o plata din lista (randurile cu 'Plata ...').", False
-        Exit Sub
-    End If
-    If fpLt(i) <> 1 Then
-        FpMsg "Randul ales este o factura. Selecteaza un rand de plata ca sa-l poti sterge.", False
-        Exit Sub
-    End If
-    If MsgBox(TextC("Do_btnFpDelPl_Click_001"), vbYesNo + vbQuestion, "Stergere plata") = vbNo Then Exit Sub
-    DbWb.Worksheets(SH_PL).Rows(fpLr(i)).Delete
-    AutoReg
-    FpLedger
-    FpMsg "Plata a fost stearsa.", True
-End Sub
-
-Public Sub Do_btnFpFisa_Click()
-    Dim aid As Long, fid As String, isAll As Boolean
-    aid = SelAsId()
-    fid = FpSelFid(isAll)
-    If isAll Then
-        FpMsg "Alege un furnizor.", False
-        Exit Sub
-    End If
-    FpFisaSheet aid, fid, False
-End Sub
-
-Public Sub Do_btnFpFisaAll_Click()
-    FpFisaSheet SelAsId(), "", True
-End Sub
-
-Public Sub FpFisaSheet(ByVal aid As Long, ByVal onlyFid As String, ByVal doAll As Boolean)
-    Dim wt As Worksheet, prev As Object, fv As Variant, nf As Long, pv As Variant, np As Long, paid() As Double
-    Dim fn As Collection, ids() As String, ns As Long, k As Long, i As Long, n As Long, rw As Long, r As Long
+' Raport facturi si plati pe furnizor: cate o fisa pentru fiecare furnizor din ids(1..ns)
+' (ns < 0 = toti furnizorii asociatiei), pentru perioada d1 - d2, cu soldul la inceputul perioadei.
+' Intoarce mesajul pentru utilizator (incepe cu "Eroare" la esec).
+Public Function FpFisaSheet(ByVal aid As Long, ByRef ids() As String, ByVal ns As Long, ByVal d1 As Date, ByVal d2 As Date) As String
+    Dim wt As Worksheet, fv As Variant, nf As Long, pv As Variant, np As Long, paid() As Double
+    Dim fn As Collection, k As Long, i As Long, n As Long, rw As Long, r As Long
     Dim zv As Variant, nz As Long, z As Long, fr As Long, fk As Collection, lt() As Long, lr() As Long
     Dim cumF As Double, cumP As Double, d As Date, sc As Date, so As Double, scT As Double, fid As String
     Dim nmS As String, cui As String, ib As String, s As String, r0 As Long, ob As String, nsh As Long
+    Dim op As Double, nIn As Long, per As String, allP As Boolean
     FastOn
     On Error GoTo eh
     DbWb.Activate
-    Set prev = ActiveSheet
-    If SheetExists("FISA_FURNIZOR") Then
-        Set wt = DbWb.Worksheets("FISA_FURNIZOR")
-        wt.Cells.Clear
-        wt.ResetAllPageBreaks
-    Else
-        Set wt = DbWb.Worksheets.Add(After:=DbWb.Worksheets(DbWb.Worksheets.Count))
-        wt.Name = "FISA_FURNIZOR"
-    End If
-    nf = LoadBlk(DbWb.Worksheets(SH_FA), fv, 12)
+    Set wt = DocSheet("FISA_FURNIZOR", True)
+    nf = LoadBlk(DbWb.Worksheets(SH_FA), fv, 13)
     np = LoadBlk(DbWb.Worksheets(SH_PL), pv, 7)
     nz = LoadBlk(DbWb.Worksheets(SH_FZ), zv, 13)
     Set fn = FzNames()
     If nf >= 2 Then paid = PaidArr(fv, nf, pv, np)
-    If doAll Then
-        ns = FpSupList(aid, fv, nf, fn, ids)
+    If ns < 0 Then ns = FpSupList(aid, fv, nf, fn, ids)
+    allP = (d1 <= DateSerial(1900, 1, 2))
+    If allP Then
+        per = "Toata perioada (situatie la " & Format$(Date, "dd.mm.yyyy") & ")"
     Else
-        ns = 1
-        ReDim ids(0 To 1)
-        ids(1) = onlyFid
+        per = "Perioada " & Format$(d1, "dd.mm.yyyy") & " - " & Format$(d2, "dd.mm.yyyy")
     End If
     wt.Columns(1).ColumnWidth = 11
     wt.Columns(2).ColumnWidth = 18
-    wt.Columns(3).ColumnWidth = 46
+    wt.Columns(3).ColumnWidth = 52
     wt.Columns(4).ColumnWidth = 13
     wt.Columns(5).ColumnWidth = 13
-    wt.Columns(6).ColumnWidth = 17
+    wt.Columns(6).ColumnWidth = 14
     wt.Columns(7).ColumnWidth = 30
+    wt.Columns(3).WrapText = True
+    wt.Columns(7).WrapText = True
     rw = 1
     For k = 1 To ns
         fid = ids(k)
@@ -2290,14 +2539,20 @@ Public Sub FpFisaSheet(ByVal aid As Long, ByVal onlyFid As String, ByVal doAll A
             End If
         Next z
         n = FpLed(aid, fid, fv, nf, pv, np, lt, lr)
-        If n > 0 Then
-            If nsh > 0 Then
-                On Error Resume Next
-                wt.HPageBreaks.Add Before:=wt.Cells(rw, 1)
-                On Error GoTo eh
+        op = 0
+        nIn = 0
+        For i = 0 To n - 1
+            d = FpEntDt(lt(i), lr(i), fv, pv)
+            If d < d1 Then
+                If lt(i) = 0 Then op = op + VD(fv, lr(i), 9) Else op = op - VD(pv, lr(i), 4)
+            ElseIf d <= d2 Then
+                nIn = nIn + 1
             End If
+        Next i
+        If nIn > 0 Or Abs(op) > 0.005 Then
+            If nsh > 0 Then wt.HPageBreaks.Add Before:=wt.Cells(rw, 1)
             nsh = nsh + 1
-            wt.Cells(rw, 1).Value = "FISA FURNIZOR"
+            wt.Cells(rw, 1).Value = "FISA FURNIZOR - FACTURI SI PLATI"
             wt.Cells(rw, 1).Font.Bold = True
             wt.Cells(rw, 1).Font.Size = 14
             rw = rw + 1
@@ -2309,14 +2564,18 @@ Public Sub FpFisaSheet(ByVal aid As Long, ByVal onlyFid As String, ByVal doAll A
             wt.Cells(rw, 1).Value = s
             wt.Cells(rw, 1).Font.Bold = True
             rw = rw + 1
-            wt.Cells(rw, 1).Value = "Situatia la data de " & Format$(Date, "dd.mm.yyyy")
+            wt.Cells(rw, 1).Value = per
             rw = rw + 2
             r0 = rw
-            wt.Range(wt.Cells(rw, 1), wt.Cells(rw, 7)).Value = Array("Data", "Document", "Explicatii", "Facturat (lei)", "Achitat (lei)", "Sold curent (lei)", "Stare factura")
-            wt.Range(wt.Cells(rw, 1), wt.Cells(rw, 7)).Font.Bold = True
-            wt.Range(wt.Cells(rw, 1), wt.Cells(rw, 7)).Interior.Color = RGB(31, 78, 121)
-            wt.Range(wt.Cells(rw, 1), wt.Cells(rw, 7)).Font.Color = RGB(255, 255, 255)
+            wt.Range(wt.Cells(rw, 1), wt.Cells(rw, 7)).Value = Array("Data", "Document", "Explicatii", "Facturat (lei)", "Achitat (lei)", "Sold (lei)", "Stare factura (azi)")
+            TblHead wt, rw, 1, 7
             rw = rw + 1
+            If Not allP Then
+                wt.Cells(rw, 3).Value = "Sold la inceputul perioadei"
+                wt.Cells(rw, 6).Value = Round(op, 2)
+                wt.Cells(rw, 3).Font.Bold = True
+                rw = rw + 1
+            End If
             Set fk = New Collection
             For r = 2 To nf
                 If VS(fv, r, 2) = CStr(aid) And VS(fv, r, 4) = fid Then fk.Add r, "k" & VS(fv, r, 1)
@@ -2326,88 +2585,87 @@ Public Sub FpFisaSheet(ByVal aid As Long, ByVal onlyFid As String, ByVal doAll A
             scT = 0
             For i = 0 To n - 1
                 r = lr(i)
-                wt.Cells(rw, 2).NumberFormat = "@"
-                If lt(i) = 0 Then
-                    cumF = cumF + VD(fv, r, 9)
-                    d = 0
-                    If Not VDt(fv, r, 6, d) Then
-                        d = 0
-                        VDt fv, r, 3, d
-                    End If
+                d = FpEntDt(lt(i), r, fv, pv)
+                If d >= d1 And d <= d2 Then
+                    wt.Cells(rw, 2).NumberFormat = "@"
                     If d <> 0 Then
                         wt.Cells(rw, 1).NumberFormat = "dd.mm.yyyy"
                         wt.Cells(rw, 1).Value = d
                     End If
-                    wt.Cells(rw, 2).Value = "Factura " & VS(fv, r, 5)
-                    s = VS(fv, r, 8)
-                    d = 0
-                    If VDt(fv, r, 3, d) Then s = s & " (luna " & Format$(d, "mm.yyyy") & ")"
-                    wt.Cells(rw, 3).Value = s
-                    wt.Cells(rw, 4).Value = VD(fv, r, 9)
-                    sc = 0
-                    VDt fv, r, 7, sc
-                    so = Round(VD(fv, r, 9) - paid(r), 2)
-                    s = FpStare(so, paid(r), sc)
-                    If so > 0.005 Then s = s & " - sold " & Format$(so, "0.00")
-                    wt.Cells(rw, 7).Value = s
-                    If so > 0.005 Then
-                        wt.Range(wt.Cells(rw, 1), wt.Cells(rw, 7)).Interior.Color = RGB(255, 235, 156)
-                        If sc <> 0 And sc < Date Then
-                            wt.Range(wt.Cells(rw, 1), wt.Cells(rw, 7)).Interior.Color = RGB(255, 199, 206)
-                            scT = scT + so
+                    If lt(i) = 0 Then
+                        cumF = cumF + VD(fv, r, 9)
+                        wt.Cells(rw, 2).Value = "Factura " & VS(fv, r, 5)
+                        s = VS(fv, r, 8)
+                        d = 0
+                        If VDt(fv, r, 3, d) Then s = s & " (luna " & LunaTxt(d) & ")"
+                        wt.Cells(rw, 3).Value = s
+                        wt.Cells(rw, 4).Value = VD(fv, r, 9)
+                        sc = 0
+                        VDt fv, r, 7, sc
+                        so = Round(VD(fv, r, 9) - paid(r), 2)
+                        s = FpStare(so, paid(r), sc)
+                        If so > 0.005 Then s = s & " - sold " & Format$(so, "0.00")
+                        wt.Cells(rw, 7).Value = s
+                        If so > 0.005 Then
+                            wt.Range(wt.Cells(rw, 1), wt.Cells(rw, 7)).Interior.Color = RGB(255, 235, 156)
+                            If sc <> 0 And sc < Date Then
+                                wt.Range(wt.Cells(rw, 1), wt.Cells(rw, 7)).Interior.Color = RGB(255, 199, 206)
+                                scT = scT + so
+                            End If
                         End If
+                    Else
+                        cumP = cumP + VD(pv, r, 4)
+                        ob = VS(pv, r, 6)
+                        If ob = "" Then ob = "Plata"
+                        wt.Cells(rw, 2).Value = ob
+                        fr = 0
+                        On Error Resume Next
+                        fr = fk("k" & VS(pv, r, 2))
+                        On Error GoTo eh
+                        s = "Plata"
+                        If fr > 0 Then s = s & " factura " & VS(fv, fr, 5)
+                        s = s & " din " & Replace(VS(pv, r, 5), "Banca Banca", "Banca")
+                        If VS(pv, r, 7) <> "" Then s = s & " - " & VS(pv, r, 7)
+                        wt.Cells(rw, 3).Value = s
+                        wt.Cells(rw, 5).Value = VD(pv, r, 4)
                     End If
-                Else
-                    cumP = cumP + VD(pv, r, 4)
-                    d = 0
-                    If VDt(pv, r, 3, d) Then
-                        wt.Cells(rw, 1).NumberFormat = "dd.mm.yyyy"
-                        wt.Cells(rw, 1).Value = d
-                    End If
-                    ob = VS(pv, r, 6)
-                    If ob = "" Then ob = "Plata"
-                    wt.Cells(rw, 2).Value = ob
-                    fr = 0
-                    On Error Resume Next
-                    fr = fk("k" & VS(pv, r, 2))
-                    On Error GoTo eh
-                    s = "Plata"
-                    If fr > 0 Then s = s & " factura " & VS(fv, fr, 5)
-                    s = s & " din " & VS(pv, r, 5)
-                    If VS(pv, r, 7) <> "" Then s = s & " - " & VS(pv, r, 7)
-                    wt.Cells(rw, 3).Value = s
-                    wt.Cells(rw, 5).Value = VD(pv, r, 4)
+                    wt.Cells(rw, 6).Value = Round(op + cumF - cumP, 2)
+                    rw = rw + 1
                 End If
-                wt.Cells(rw, 6).Value = Round(cumF - cumP, 2)
-                rw = rw + 1
             Next i
-            wt.Cells(rw, 1).Value = "TOTAL"
-            wt.Cells(rw, 4).Value = cumF
-            wt.Cells(rw, 5).Value = cumP
-            wt.Cells(rw, 6).Value = Round(cumF - cumP, 2)
+            wt.Cells(rw, 3).Value = IIf(allP, "TOTAL", "TOTAL PERIOADA")
+            wt.Cells(rw, 4).Value = Round(cumF, 2)
+            wt.Cells(rw, 5).Value = Round(cumP, 2)
+            wt.Cells(rw, 6).Value = Round(op + cumF - cumP, 2)
             wt.Range(wt.Cells(rw, 1), wt.Cells(rw, 7)).Font.Bold = True
             wt.Range(wt.Cells(rw, 1), wt.Cells(rw, 7)).Interior.Color = RGB(221, 235, 247)
             wt.Range(wt.Cells(r0, 1), wt.Cells(rw, 7)).Borders.LineStyle = 1
-            wt.Range(wt.Cells(r0 + 1, 4), wt.Cells(rw, 6)).NumberFormat = "0.00"
+            wt.Range(wt.Cells(r0 + 1, 4), wt.Cells(rw, 6)).NumberFormat = "#,##0.00"
+            wt.Range(wt.Cells(r0 + 1, 1), wt.Cells(rw, 7)).VerticalAlignment = -4160
+            wt.Rows(CStr(r0 + 1) & ":" & CStr(rw)).AutoFit
             rw = rw + 2
-            wt.Cells(rw, 1).Value = "SOLD DE PLATA: " & Format$(cumF - cumP, "0.00") & " lei"
-            If scT > 0.005 Then wt.Cells(rw, 1).Value = wt.Cells(rw, 1).Value & "   (din care cu scadenta depasita: " & Format$(scT, "0.00") & " lei)"
+            wt.Cells(rw, 1).Value = "SOLD DE PLATA LA SFARSITUL PERIOADEI: " & Format$(op + cumF - cumP, "0.00") & " lei"
+            If scT > 0.005 Then wt.Cells(rw, 1).Value = wt.Cells(rw, 1).Value & "   (facturi din perioada cu scadenta depasita: " & Format$(scT, "0.00") & " lei)"
             wt.Cells(rw, 1).Font.Bold = True
-            rw = rw + 4
+            rw = rw + 2
+            rw = SignBlock(wt, rw, aid) + 1
         End If
     Next k
     If nsh = 0 Then
-        wt.Cells(1, 1).Value = "Nu exista facturi inregistrate pentru furnizorul / asociatia aleasa."
+        wt.Cells(1, 1).Value = "Nu exista facturi sau plati pentru furnizorii alesi in " & LCase$(Left$(per, 1)) & Mid$(per, 2) & "."
     End If
-    PSetup wt, False, True
+    PSetup wt, True, True
+    On Error Resume Next
+    wt.PageSetup.CenterFooter = "Pagina &P din &N"
+    On Error GoTo eh
     FastOff
     PShow wt
-    FpMsg "Fisa a fost generata in foaia FISA_FURNIZOR (" & CStr(nsh) & " furnizor/i) si previzualizata pentru tiparire (Shift = doar afisare).", True
-    Exit Sub
+    FpFisaSheet = "Raportul facturi si plati (" & CStr(nsh) & " furnizor/i) este in foaia FISA_FURNIZOR si a fost previzualizat pentru tiparire."
+    Exit Function
 eh:
     FastReset
-    FpMsg "Eroare la fisa furnizor: " & Err.Description, False
-End Sub
+    FpFisaSheet = "Eroare la raportul furnizorului: " & Err.Description
+End Function
 
 ' ---------------- mod repartizare ----------------
 
@@ -2428,12 +2686,8 @@ Public Sub RefreshRp()
     aid = SelAsId()
     keep = Ctl("lblRpCat").Caption
     Ctl("lstRp").Clear
-    Ctl("cboRpMod").Clear
+    RpModFill False
     md2 = ModList()
-    For i = 0 To UBound(md2)
-        Ctl("cboRpMod").AddItem md2(i)
-    Next i
-    Ctl("cboRpMod").ListIndex = 0
     Ctl("lblRpTitle").Caption = "Mod de repartizare a cheltuielilor - " & CellS(WsA(), AsRowOf(aid), 2)
     cats = CatList()
     ReDim rpCat(0 To UBound(cats) + 40)
@@ -2441,7 +2695,7 @@ Public Sub RefreshRp()
     For i = 0 To UBound(cats)
         rpCat(i) = cats(i)
     Next i
-    nf = LoadBlk(DbWb.Worksheets(SH_FA), fv, 12)
+    nf = LoadBlk(DbWb.Worksheets(SH_FA), fv, 13)
     For r = 2 To nf
         If VS(fv, r, 2) = CStr(aid) Then
             For i = 0 To cnt - 1
@@ -2462,34 +2716,345 @@ Public Sub RefreshRp()
         arr(i, 2) = src
     Next i
     Ctl("lstRp").List = arr
+    Ctl("cboRpCatNMod").Clear
+    For i = 0 To UBound(md2)
+        Ctl("cboRpCatNMod").AddItem md2(i)
+    Next i
+    Ctl("cboRpCatNMod").ListIndex = 0
     RpMsg "", True
     busy = old
+    ' categoria aleasa ramane selectata (cu modurile ei, la Garaj / Boxa cele ale garajelor)
+    For i = 0 To cnt - 1
+        If rpCat(i) = keep Then
+            Ctl("lstRp").ListIndex = i
+            Exit For
+        End If
+    Next i
+End Sub
+
+' Facturi in curs de distribuire: apartamentele pentru "Apartamente alese" si formularul facturii golit
+Public Sub FaEdReset()
+    Dim aid As Long, old As Boolean, apv As Variant, rws() As Long, na As Long, i As Long, r As Long, l As Object
+    old = busy
+    busy = True
+    aid = SelAsId()
+    rfRow = 0
+    Set l = Ctl("lstRpAp")
+    l.Clear
+    na = SortedApts(aid, apv, rws)
+    For i = 1 To na
+        r = rws(i - 1)
+        l.AddItem VS(apv, r, 3) & "/" & VS(apv, r, 4) & "/" & VS(apv, r, 5) & " - " & Trim$(VS(apv, r, 6) & " " & VS(apv, r, 7))
+        l.List(l.ListCount - 1, 1) = VS(apv, r, 3) & "/" & VS(apv, r, 4) & "/" & VS(apv, r, 5)
+    Next i
+    If Ctl("cboFaMod").ListCount > 0 Then Ctl("cboFaMod").ListIndex = 0
+    If Ctl("cboFaZona").ListCount > 0 Then Ctl("cboFaZona").ListIndex = 0
+    Ctl("cboRfCat").Text = ""
+    busy = old
+    ShowFaMode
+    RpApVis
+    RpNoteUpd
+End Sub
+
+Public Sub RpApVis()
+    Dim on1 As Boolean
+    on1 = (Ctl("cboFaZona").Text = SC_APS)
+    Ctl("lbRpAp").Visible = on1
+    Ctl("lstRpAp").Visible = on1
+End Sub
+
+Public Sub Do_cboFaZona_Change()
+    If busy Then Exit Sub
+    RpApVis
+End Sub
+
+' clic pe o factura (done = din tabelul Facturi repartizate): se incarca categoria, modul si la ce se aplica
+Public Sub Do_lstFaPick(ByVal done As Boolean)
+    Dim i As Long, ws As Worksheet, sc As String, l As Object, k As Long
+    If busy Then Exit Sub
+    busy = True
+    If done Then
+        i = Ctl("lstFaD").ListIndex
+        Ctl("lstFa").ListIndex = -1
+    Else
+        i = Ctl("lstFa").ListIndex
+        Ctl("lstFaD").ListIndex = -1
+    End If
+    busy = False
+    If i < 0 Then Exit Sub
+    If done Then rfRow = faRwD(i) Else rfRow = faRw(i)
+    If rfRow = -1 Then
+        FaMsg "Este partea garajelor din factura de curent: se calculeaza dupa modul categoriei Garaj / Boxa (Mod repartizare), din Setari lista de plata > Cheltuieli Garaj / Boxa si din Citire index lunar > Contoare garaje.", False
+        Exit Sub
+    End If
+    If rfRow < 2 Then
+        FaMsg "Este partea de penalitati a facturii: se repartizeaza dupa modul categoriei Penalizari furnizor (Mod repartizare >>, apoi Seteaza modul categoriei).", False
+        Exit Sub
+    End If
+    Set ws = DbWb.Worksheets(SH_FA)
+    busy = True
+    Ctl("cboRfCat").Text = CellS(ws, rfRow, 8)
+    If CellS(ws, rfRow, 10) = "" Then
+        Ctl("cboFaMod").ListIndex = 0
+    Else
+        SelCombo "cboFaMod", CellS(ws, rfRow, 10), False
+    End If
+    sc = CellS(ws, rfRow, 13)
+    Set l = Ctl("lstRpAp")
+    For k = 0 To l.ListCount - 1
+        l.Selected(k) = False
+    Next k
+    If sc = "" Then
+        Ctl("cboFaZona").ListIndex = 0
+    ElseIf Left$(sc, 12) = "Apartamente:" Then
+        SelCombo "cboFaZona", SC_APS, False
+        For k = 0 To l.ListCount - 1
+            If InStr(1, "," & Replace(Mid$(sc, 13), " ", "") & ",", "," & Replace(CStr(l.List(k, 1)), " ", "") & ",", vbTextCompare) > 0 Then l.Selected(k) = True
+        Next k
+    Else
+        SelCombo "cboFaZona", sc, False
+    End If
+    busy = False
+    ShowFaMode
+    RpApVis
+    FaMsg "", True
+End Sub
+
+' furnizorul fara categorie implicita o primeste de la prima factura careia i se alege categoria
+Public Sub FzCatDefault(ByVal fid As String, ByVal cat As String)
+    Dim ws As Worksheet, r As Long
+    If fid = "" Or cat = "" Then Exit Sub
+    Set ws = DbWb.Worksheets(SH_FZ)
+    For r = 2 To LastRow(ws)
+        If CellS(ws, r, 1) = fid Then
+            If CellS(ws, r, 8) = "" Then ws.Cells(r, 8).Value = cat
+            Exit Sub
+        End If
+    Next r
+End Sub
+
+Public Sub Do_cboRfCat_Change()
+    If busy Then Exit Sub
+    ShowFaMode
+    RpNoteUpd
+End Sub
+
+Public Sub Do_cboFaMod_Change()
+    If busy Then Exit Sub
+    RpNoteUpd
+End Sub
+
+Public Sub Do_cboRpMod_Change()
+    If busy Then Exit Sub
+    RpNoteUpd
+End Sub
+
+' nota din stanga: explicatia modului "Incalzire (pe tip)" cand e ales (pe categorie sau pe factura), altfel nota generala
+Public Sub RpNoteUpd()
+    Dim h As Boolean, md As String
+    If Norm(Ctl("cboRpMod").Text) = "incalzire (pe tip)" And Ctl("lstRp").ListIndex >= 0 Then h = True
+    If rfRow > 1 Then
+        If Ctl("cboFaMod").ListIndex > 0 Then
+            md = Ctl("cboFaMod").Text
+        Else
+            md = EffMode(SelAsId(), Trim$(Ctl("cboRfCat").Text), "")
+        End If
+        If Norm(md) = "incalzire (pe tip)" Then h = True
+    End If
+    If Norm(md) = Norm(MD_RES) Or (Norm(Ctl("cboRpMod").Text) = Norm(MD_RES) And Ctl("lstRp").ListIndex >= 0) Then
+        Ctl("lblRpNote").Caption = "RESTANTIERI (PONDERE RESTANTA): factura (de obicei penalitatile facturate de furnizor) se imparte doar apartamentelor cu restanta scadenta la sfarsitul lunii cheltuielilor, proportional cu restanta fiecaruia. Exemplu: restante 300 lei si 100 lei, penalitate 40 lei: 30 lei si 10 lei. Apartamentele fara restanta nu platesc nimic."
+        Ctl("lblRpNote").ForeColor = RGB(0, 0, 160)
+        Ctl("lblRpNote").Font.Size = 8
+    ElseIf h Then
+        Ctl("lblRpNote").Caption = HeatExplain(SelAsId())
+        Ctl("lblRpNote").ForeColor = RGB(0, 0, 160)
+        Ctl("lblRpNote").Font.Size = 7
+    Else
+        Ctl("lblRpNote").Caption = TextC("BuildRp_001")
+        Ctl("lblRpNote").ForeColor = RGB(89, 89, 89)
+        Ctl("lblRpNote").Font.Size = 8
+    End If
+End Sub
+
+' cum imparte modul "Incalzire (pe tip)" factura, cu datele si procentele asociatiei
+Public Function HeatExplain(ByVal aid As Long) As String
+    Dim pv As Variant, rws() As Long, m As Long, i As Long, r As Long, t As Long, n(0 To 4) As Long, s(0 To 4) As Double, su As Double
+    Dim cv As Variant, nc As Long, dd As Date, bd As Date, has As Boolean, pDeb As Double, pCol As Double, pCp As Double, x As String
+    m = SortedApts(aid, pv, rws)
+    For i = 1 To m
+        r = rws(i - 1)
+        t = HTip(VS(pv, r, 18))
+        su = VD(pv, r, 25)
+        If su <= 0 Then su = VD(pv, r, 11)
+        n(t) = n(t) + 1
+        s(t) = s(t) + su
+    Next i
+    nc = LoadBlk(DbWb.Worksheets(SH_CT), cv, 7)
+    For r = 2 To nc
+        If VS(cv, r, 1) = CStr(aid) And VS(cv, r, 3) = "-1" Then
+            If VDt(cv, r, 2, dd) Then
+                If Not has Or dd >= bd Then
+                    bd = dd
+                    has = True
+                    pDeb = VD(cv, r, 4)
+                    pCol = VD(cv, r, 5)
+                    pCp = VD(cv, r, 6)
+                End If
+            End If
+        End If
+    Next r
+    x = "INCALZIRE (PE TIP): factura se imparte pe mp (SET; unde lipseste, suprafata utila), dupa tipul de incalzire din fisa apartamentului." & vbLf
+    x = x & "1) Debransati (" & n(2) & " apartamente, " & Format$(s(2), "0.00") & " mp) si partial debransati (" & n(3) & " apartamente, " & Format$(s(3), "0.00") & " mp): din factura se ia " & CStr(Round(pCol, 2)) & "% (coloane, parti comune), impartit lor pe mp; debransatii platesc " & CStr(Round(pDeb, 2)) & "% din partea lor, partial debransatii toata partea." & vbLf
+    x = x & "2) Bransati (" & n(1) & " apartamente, " & Format$(s(1), "0.00") & " mp): restul facturii, pe mp." & vbLf
+    x = x & "3) Centrala proprie (" & n(4) & " apartamente): " & CStr(Round(pCp, 2)) & "% din costul pe mp al bransatilor." & vbLf
+    x = x & "4) Contract direct cu furnizorul (" & n(0) & " apartamente): nu platesc." & vbLf
+    x = x & "Procentele se schimba in Avizier > Setari lista de plata."
+    HeatExplain = x
+End Function
+
+Public Sub Do_btnRpFSave_Click()
+    Dim ws As Worksheet, md As String, sc As String, cn As String, fm As String, l As Object, k As Long, n As Long, cat As String
+    If rfRow < 2 Then
+        FaMsg "Selecteaza o factura din Facturi de repartizat (sau din Facturi repartizate, pentru modificare).", False
+        Exit Sub
+    End If
+    Set ws = DbWb.Worksheets(SH_FA)
+    If FaRpLock(rfRow) <> "" Then
+        FaMsg FaRpLock(rfRow), False
+        Exit Sub
+    End If
+    cat = Trim$(Ctl("cboRfCat").Text)
+    If cat = "" Then
+        FaMsg "Alege categoria cheltuielii pentru factura (fara categorie factura nu se poate repartiza).", False
+        Exit Sub
+    End If
+    ' modul ales (sau cel implicit al categoriei) se scrie pe factura: factura trece in Facturi repartizate
+    If Ctl("cboFaMod").ListIndex > 0 Then md = Ctl("cboFaMod").Text Else md = EffMode(SelAsId(), cat, "")
+    ' Garaj / Boxa: se imparte intotdeauna la garaje (curentul dupa modul categoriei, celelalte facturi in mod egal)
+    If Norm(cat) = Norm(CAT_GAR) Then md = MD_GAR
+    fm = FondOfMode(EffMode(SelAsId(), cat, md))
+    If fm <> "" Then
+        cn = Norm(cat)
+        If cn = "fond rulment" Or cn = "fond reparatii" Then
+            FaMsg TextC("FaCheck_001"), False
+            Exit Sub
+        End If
+        If fm = "Fond reparatii" And cn <> "reparatii" Then
+            FaMsg TextC("FaCheck_002"), False
+            Exit Sub
+        End If
+    End If
+    If Ctl("cboFaZona").Text = SC_APS Then
+        Set l = Ctl("lstRpAp")
+        For k = 0 To l.ListCount - 1
+            If l.Selected(k) Then
+                sc = sc & IIf(n > 0, ", ", "") & CStr(l.List(k, 1))
+                n = n + 1
+            End If
+        Next k
+        If n = 0 Then
+            FaMsg "Bifeaza cel putin un apartament la care se aplica factura.", False
+            Exit Sub
+        End If
+        sc = "Apartamente: " & sc
+    ElseIf Ctl("cboFaZona").ListIndex > 0 Then
+        sc = Ctl("cboFaZona").Text
+    End If
+    ws.Cells(rfRow, 8).Value = cat
+    FzCatDefault CellS(ws, rfRow, 4), cat
+    If md = "" Then ws.Cells(rfRow, 10).ClearContents Else ws.Cells(rfRow, 10).Value = md
+    If sc = "" Then
+        ws.Cells(rfRow, 13).ClearContents
+    Else
+        ws.Cells(rfRow, 13).NumberFormat = "@"
+        ws.Cells(rfRow, 13).Value = sc
+    End If
+    ws.Cells(rfRow, 12).ClearContents
+    RefreshFa
+    FaMsg "Factura repartizata: " & md & ", se aplica la " & IIf(sc = "", "toata asociatia", sc) & ". Apare in lista de plata dupa Intocmeste Lista de Plata.", True
+End Sub
+
+' repartizarea facturii de pe randul rr nu se mai schimba daca lista lunii ei e intr-o situatie a soldurilor validata ("" = se poate)
+Private Function FaRpLock(ByVal rr As Long) As String
+    Dim dl As Date
+    dl = CellDate(DbWb.Worksheets(SH_FA), rr, 3)
+    dl = DateSerial(Year(dl), Month(dl), 1)
+    If Not ListaExista(SelAsId(), dl) Then Exit Function
+    If PerLockMsg(SelAsId(), ListIssue(SelAsId(), dl)) <> "" Then FaRpLock = "Lista lunii " & LunaTxt(dl) & " intra intr-o situatie a soldurilor validata: repartizarea facturii nu se mai poate schimba."
+End Function
+
+' Anuleaza repartizarea: factura revine in Facturi de repartizat si iese din lista la urmatoarea Intocmeste Lista de Plata
+Public Sub Do_btnFaAnul_Click()
+    Dim ws As Worksheet, inL As Boolean, nm As String
+    If rfRow < 2 Then
+        FaMsg "Selecteaza o factura din Facturi repartizate.", False
+        Exit Sub
+    End If
+    Set ws = DbWb.Worksheets(SH_FA)
+    If CellS(ws, rfRow, 12) = "" And CellS(ws, rfRow, 10) = "" Then
+        FaMsg "Factura aleasa nu este repartizata.", False
+        Exit Sub
+    End If
+    If FaRpLock(rfRow) <> "" Then
+        FaMsg FaRpLock(rfRow), False
+        Exit Sub
+    End If
+    inL = (CellS(ws, rfRow, 12) <> "")
+    nm = FzNm(FzNames(), CellS(ws, rfRow, 4)) & " " & CellS(ws, rfRow, 5)
+    If MsgRo("Anulezi repartizarea facturii " & nm & "?" & vbLf & vbLf & "Factura revine in Facturi de repartizat (categoria ramane)" & _
+              IIf(inL, " si iese din lista de plata cand o intocmesti din nou.", "."), vbYesNo + vbQuestion, "Anulare repartizare") <> vbYes Then Exit Sub
+    ws.Cells(rfRow, 10).ClearContents
+    ws.Cells(rfRow, 12).ClearContents
+    ws.Cells(rfRow, 13).ClearContents
+    RefreshFa
+    FaMsg "Repartizarea facturii " & nm & " a fost anulata." & IIf(inL, " Apasa Intocmeste Lista de Plata ca factura sa iasa din lista.", ""), True
+End Sub
+
+' categorie noua doar pentru asociatia curenta, cu modul ei de repartizare
+Public Sub Do_btnRpCatAdd_Click()
+    Dim aid As Long, nm As String, md As String, cats As Variant, i As Long, ws As Worksheet, rr As Long, lst As String, ex As Boolean
+    aid = SelAsId()
+    nm = Trim$(Replace(Gt("txtRpCatN"), "|", "/"))
+    md = Ctl("cboRpCatNMod").Text
+    If aid = 0 Then Exit Sub
+    If nm = "" Then
+        RpMsg "Scrie denumirea categoriei noi.", False
+        Exit Sub
+    End If
+    If md = "" Then
+        RpMsg "Alege modul de repartizare al categoriei.", False
+        Exit Sub
+    End If
+    cats = CatList()
+    For i = 0 To UBound(cats)
+        If Norm(cats(i)) = Norm(nm) Then ex = True
+    Next i
+    If Not ex Then
+        lst = SetFrom(SetAll(aid), "cat_noi", "")
+        SetPut aid, "cat_noi", lst & IIf(lst <> "", "|", "") & nm
+    End If
+    RpDelRow aid, nm
+    Set ws = DbWb.Worksheets(SH_RP)
+    rr = LastRow(ws) + 1
+    ws.Cells(rr, 1).Value = aid
+    ws.Cells(rr, 2).Value = nm
+    ws.Cells(rr, 3).Value = md
+    SetT "txtRpCatN", ""
+    FaLoadCombos aid
+    RefreshRp
+    RpMsg IIf(ex, "Categoria " & nm & " exista deja; i s-a setat modul " & md & ".", "Categoria " & nm & " (mod " & md & ") a fost adaugata pentru aceasta asociatie."), True
 End Sub
 
 Public Sub Do_btnFaRp_Click()
     If SelAsId() = 0 Then
-        FaMsg "Selecteaza mai intai asociatia (alege asociatia din bara de sus).", False
+        FaMsg "Selecteaza mai intai asociatia (alege asociatia in tabul 1. Asociatie).", False
         Exit Sub
     End If
     RefreshRp
     Ctl("lblRpCat").Caption = "(alege din lista)"
-    SetT "txtRpOrar", SetFrom(SetAll(SelAsId()), "orar_inc", "")
     PageVis ncFa, False
     Ctl("frRp").Visible = True
     Ctl("frRp").ZOrder 0
-End Sub
-
-Public Sub Do_btnRpOrar_Click()
-    Dim aid As Long
-    aid = SelAsId()
-    If aid = 0 Then Exit Sub
-    SetPut aid, "orar_inc", Trim$(Gt("txtRpOrar"))
-    Ctl("lblRpMsg").ForeColor = RGB(0, 120, 0)
-    If Trim$(Gt("txtRpOrar")) = "" Then
-        Ctl("lblRpMsg").Caption = "Program de incasare sters; nu se mai tipareste."
-    Else
-        Ctl("lblRpMsg").Caption = TextC("Do_btnRpOrar_Click_001")
-    End If
 End Sub
 
 Public Sub Do_btnRpClose_Click()
@@ -2504,7 +3069,22 @@ Public Sub Do_lstRp_Click()
     i = Ctl("lstRp").ListIndex
     If i < 0 Then Exit Sub
     Ctl("lblRpCat").Caption = rpCat(i)
+    busy = True
+    RpModFill Norm(rpCat(i)) = Norm(CAT_GAR)
     SelCombo "cboRpMod", ModeOf(SelAsId(), rpCat(i), src), False
+    busy = False
+    RpNoteUpd
+End Sub
+
+' modurile din lista Mod repartizare: la Garaj / Boxa, cum platesc garajele curentul
+Private Sub RpModFill(ByVal gar As Boolean)
+    Dim md As Variant, i As Long
+    If gar Then md = GarModes() Else md = ModList()
+    Ctl("cboRpMod").Clear
+    For i = 0 To UBound(md)
+        Ctl("cboRpMod").AddItem md(i)
+    Next i
+    Ctl("cboRpMod").ListIndex = 0
 End Sub
 
 Public Sub RpDelRow(ByVal aid As Long, ByVal cat As String)
@@ -2530,7 +3110,7 @@ Public Sub Do_btnRpSet_Click()
     ws.Cells(rr, 2).Value = cat
     ws.Cells(rr, 3).Value = Ctl("cboRpMod").Text
     RefreshRp
-    RpMsg "Salvat: " & cat & " -> " & Ctl("cboRpMod").Text, True
+    RpMsg "Salvat: " & cat & " -> " & ModeOf(aid, cat, ""), True
 End Sub
 
 Public Sub Do_btnRpReset_Click()
@@ -2546,7 +3126,7 @@ End Sub
 ' ---------------- repartizarea lunii pe apartamente ----------------
 
 ' categoria dintr-un antet de coloana "cat - ..." sau "cat (lei)" ("" daca nu e coloana de categorie)
-'  Programul de incasare (setat in Mod repartizare), tiparit sus in dreapta pe lista de plata si pe centralizator
+'  Programul de incasare (setat in Setari lista de plata), tiparit sus in dreapta pe lista de plata si pe centralizator
 Public Sub OrarPut(ByVal ws As Worksheet, ByVal r As Long, ByVal c As Long, ByVal aid As Long)
     Dim t As String
     t = Trim$(SetFrom(SetAll(aid), "orar_inc", ""))
@@ -2563,7 +3143,9 @@ End Sub
 
 '  Soldul fondului de rulment al fiecarui apartament inainte de data dLim (deschidere + incasari - plati din fond),
 '  aceeasi regula ca in registrul fondului de rulment
-Public Sub FondAptStart(ByVal aid As Long, ByRef pv As Variant, ByRef rws() As Long, ByVal m As Long, ByVal dLim As Date, ByRef sold() As Double)
+' soldul achitat la fond pe apartament inainte de dLim (fond = "Fond rulment" sau "Fond reparatii")
+Public Sub FondAptStart(ByVal aid As Long, ByRef pv As Variant, ByRef rws() As Long, ByVal m As Long, ByVal dLim As Date, ByRef sold() As Double, _
+                        Optional ByVal fond As String = "Fond rulment")
     Dim iv As Variant, ni As Long, dv As Variant, nd As Long, i As Long, ii As Long, r As Long, k As String, dd As Date
     ReDim sold(1 To m)
     ni = LoadBlk(DbWb.Worksheets(SH_IN), iv, 9)
@@ -2571,16 +3153,16 @@ Public Sub FondAptStart(ByVal aid As Long, ByRef pv As Variant, ByRef rws() As L
     For i = 1 To m
         r = rws(i - 1)
         k = AptKey(pv, r)
-        sold(i) = VD(pv, r, 21)
+        sold(i) = VD(pv, r, IIf(fond = "Fond reparatii", 22, 21))
         For ii = 2 To ni
             If VS(iv, ii, 2) = CStr(aid) And VS(iv, ii, 3) = k Then
-                If Norm(VS(iv, ii, 6)) = "fond rulment" And VDt(iv, ii, 4, dd) Then
+                If Norm(VS(iv, ii, 6)) = Norm(fond) And VDt(iv, ii, 4, dd) Then
                     If dd < dLim Then sold(i) = sold(i) + VD(iv, ii, 5)
                 End If
             End If
         Next ii
         For ii = 2 To nd
-            If VS(dv, ii, 2) = CStr(aid) And VS(dv, ii, 19) = "" And VS(dv, ii, 3) = "Plata" And VS(dv, ii, 15) = "Fond rulment" And VS(dv, ii, 24) = k Then
+            If VS(dv, ii, 2) = CStr(aid) And VS(dv, ii, 19) = "" And VS(dv, ii, 3) = "Plata" And VS(dv, ii, 15) = fond And VS(dv, ii, 24) = k Then
                 If VDt(dv, ii, 7, dd) Then
                     If dd < dLim Then sold(i) = sold(i) - VD(dv, ii, 10)
                 End If
@@ -2604,7 +3186,56 @@ End Function
 '  Citiri lunare (apa rece / calda), incalzire pe tip
 ' ------------------------------------------------------------
 
-Public Function WOf(ByVal i As Long, ByRef pv As Variant, ByVal r As Long, ByVal md As String) As Double
+' factura care se aplica doar unui bloc / unei scari: celelalte apartamente au pondere 0
+Public Function InScope(ByVal sc As String, ByRef pv As Variant, ByVal r As Long) As Boolean
+    Dim p As Long, bl As String, scr As String
+    sc = Trim$(sc)
+    If sc = "" Or Norm(sc) = "toata asociatia" Then
+        InScope = True
+        Exit Function
+    End If
+    If Left$(sc, 12) = "Apartamente:" Then
+        InScope = (InStr(1, "," & Replace(Mid$(sc, 13), " ", "") & ",", "," & Replace(VS(pv, r, 3) & "/" & VS(pv, r, 4) & "/" & VS(pv, r, 5), " ", "") & ",", vbTextCompare) > 0)
+        Exit Function
+    End If
+    If Left$(sc, 5) <> "Bloc " Then
+        InScope = True
+        Exit Function
+    End If
+    p = InStr(sc, " / Scara ")
+    If p > 0 Then
+        bl = Trim$(Mid$(sc, 6, p - 6))
+        scr = Trim$(Mid$(sc, p + 9))
+        InScope = (VS(pv, r, 3) = bl And VS(pv, r, 4) = scr)
+    Else
+        bl = Trim$(Mid$(sc, 6))
+        InScope = (VS(pv, r, 3) = bl)
+    End If
+End Function
+
+' lista pentru "Se aplica la": toata asociatia, fiecare bloc, fiecare bloc / scara
+Public Sub ScopeFill(ByVal cn As String, ByVal aid As Long)
+    Dim ws As Worksheet, v As Variant, n As Long, r As Long
+    Ctl(cn).Clear
+    Ctl(cn).AddItem "Toata asociatia"
+    Set ws = DbWb.Worksheets(SH_S)
+    n = LoadBlk(ws, v, 3)
+    For r = 2 To n
+        If VS(v, r, 1) = CStr(aid) Then AddUniq cn, "Bloc " & VS(v, r, 2)
+    Next r
+    For r = 2 To n
+        If VS(v, r, 1) = CStr(aid) Then AddUniq cn, "Bloc " & VS(v, r, 2) & " / Scara " & VS(v, r, 3)
+    Next r
+    Ctl(cn).AddItem SC_APS
+    Ctl(cn).ListIndex = 0
+End Sub
+
+Public Function WOf(ByVal i As Long, ByRef pv As Variant, ByVal r As Long, ByVal md As String, Optional ByVal sc As String = "") As Double
+    If Left$(sc, 7) = "Garaje:" Then
+        WOf = GarW(sc, AptKey(pv, r))
+        Exit Function
+    End If
+    If Not InScope(sc, pv, r) Then Exit Function
     Select Case Norm(md)
         Case "consum apa rece"
             WOf = cwAR(i)
@@ -2612,6 +3243,8 @@ Public Function WOf(ByVal i As Long, ByRef pv As Variant, ByVal r As Long, ByVal
             WOf = cwAC(i)
         Case "consum agent termic"
             WOf = cwAG(i)
+        Case Norm(MD_RES)
+            WOf = cwRs(i)
         Case Else
             WOf = ModeW(pv, r, md)
     End Select
@@ -2623,7 +3256,9 @@ Public Function HTip(ByVal s As String) As Long
             HTip = 2
         Case "partial debransat"
             HTip = 3
-        Case "centrala proprie", "contract furnizor"
+        Case "centrala proprie"
+            HTip = 4
+        Case "contract furnizor"
             HTip = 0
         Case Else
             HTip = 1
@@ -2709,6 +3344,7 @@ Public Function GenList(ByVal aid As Long, ByRef gTip() As Long, ByRef gZone() A
 End Function
 
 Public Sub CtImport(ByVal aid As Long, ByVal d As Date)
+    Dim xg As Double
     Dim nm As String, wg As Worksheet, wc As Worksheet, cv As Variant, nc As Long, gv As Variant, n As Long
     Dim out() As Variant, no As Long, r As Long, dd As Date, c As Long, hr As Long
     nm = "CT_" & aid
@@ -2728,8 +3364,17 @@ Public Sub CtImport(ByVal aid As Long, ByVal d As Date)
     Set wc = DbWb.Worksheets(SH_CT)
     nc = LoadBlk(wc, cv, 7)
     ReDim out(1 To nc + n + 4, 1 To 7)
+    ' contoarele generale cu consum completat in foaie (celelalte raman cum au fost salvate din formular)
+    Dim gks As String
+    gks = "|"
+    For r = 12 To hr - 1
+        If CStr(gv(r, 10)) = "G" Then
+            If NumOf(gv(r, 5), xg) Then gks = gks & CStr(gv(r, 11)) & "|"
+        End If
+    Next r
     For r = 2 To nc
-        If VDt(cv, r, 2, dd) And VS(cv, r, 1) = CStr(aid) And Year(dd) = Year(d) And Month(dd) = Month(d) Then
+        If VDt(cv, r, 2, dd) And VS(cv, r, 1) = CStr(aid) And Year(dd) = Year(d) And Month(dd) = Month(d) _
+           And Not (VS(cv, r, 3) = "-2" And InStr(gks, "|" & VS(cv, r, 6) & "|") = 0) And VS(cv, r, 3) <> "-5" Then
             ' inlocuit
         Else
             no = no + 1
@@ -2740,8 +3385,9 @@ Public Sub CtImport(ByVal aid As Long, ByVal d As Date)
     Next r
     no = no + 1
     out(no, 1) = aid: out(no, 2) = d: out(no, 3) = -1
-    out(no, 4) = Val(CStr(gv(3, 5)))
-    out(no, 5) = Val(CStr(gv(4, 5)))
+    If NumOf(gv(3, 5), xg) Then out(no, 4) = xg Else out(no, 4) = 0
+    If NumOf(gv(4, 5), xg) Then out(no, 5) = xg Else out(no, 5) = 0
+    If NumOf(gv(10, 5), xg) Then out(no, 6) = xg Else out(no, 6) = 0
     no = no + 1
     out(no, 1) = aid: out(no, 2) = d: out(no, 3) = -3
     out(no, 4) = CStr(gv(5, 5))
@@ -2749,32 +3395,64 @@ Public Sub CtImport(ByVal aid As Long, ByVal d As Date)
     out(no, 6) = IIf(Norm(CStr(gv(7, 5))) = "da", "1", "0") & "|" & IIf(Norm(CStr(gv(8, 5))) = "da", "1", "0") & "|" & IIf(Norm(CStr(gv(9, 5))) = "da", "1", "0")
     For r = 12 To hr - 1
         If CStr(gv(r, 10)) = "G" Then
-            If IsNumeric(gv(r, 5)) And Not IsEmpty(gv(r, 5)) Then
+            If NumOf(gv(r, 5), xg) Then
                 no = no + 1
                 out(no, 1) = aid: out(no, 2) = d: out(no, 3) = -2
-                out(no, 4) = gv(r, 5)
-                If IsNumeric(gv(r, 3)) And Not IsEmpty(gv(r, 3)) Then out(no, 5) = gv(r, 3)
-                If IsNumeric(gv(r, 2)) And Not IsEmpty(gv(r, 2)) Then out(no, 7) = gv(r, 2)
+                out(no, 4) = xg
+                If NumOf(gv(r, 3), xg) Then out(no, 5) = xg
+                If NumOf(gv(r, 2), xg) Then out(no, 7) = xg
                 out(no, 6) = gv(r, 11)
             End If
         End If
     Next r
+    Dim mb As Long, xv As Double, xo As Double
+    mb = n + 1
     For r = hr + 1 To n
+        If Left$(CStr(gv(r, 1)), 14) = "INDEX APOMETRE" Then
+            mb = r
+            Exit For
+        End If
+    Next r
+    For r = hr + 1 To mb - 1
         If CStr(gv(r, 10)) <> "" Then
-            If Not IsEmpty(gv(r, 8)) Or Not IsEmpty(gv(r, 9)) Or Norm(CStr(gv(r, 12))) = "da" Then
+            ' randul se scrie mereu, ca bifa Nelocuit (Da sau Nu) sa ramana salvata si fara citiri
+            no = no + 1
+            out(no, 1) = aid: out(no, 2) = d: out(no, 3) = 1
+            out(no, 6) = gv(r, 10)
+            If Not CtBlank(gv(r, 8)) Then out(no, 4) = gv(r, 8)
+            If Not CtBlank(gv(r, 9)) Then out(no, 5) = gv(r, 9)
+            If Norm(CStr(gv(r, 12))) = "da" Then out(no, 7) = "Da" Else out(no, 7) = "Nu"
+        End If
+    Next r
+    ' indexurile pe apometre (Id ap. = -4): index nou, index vechi, cheie apometru, consum
+    For r = mb + 1 To n
+        If CStr(gv(r, 10)) = "A" And CStr(gv(r, 11)) <> "" Then
+            If NumOf(gv(r, 9), xg) Then
                 no = no + 1
-                out(no, 1) = aid: out(no, 2) = d: out(no, 3) = 1
-                out(no, 6) = gv(r, 10)
-                If Not IsEmpty(gv(r, 8)) Then out(no, 4) = gv(r, 8)
-                If Not IsEmpty(gv(r, 9)) Then out(no, 5) = gv(r, 9)
-                If Norm(CStr(gv(r, 12))) = "da" Then out(no, 7) = "Da"
+                out(no, 1) = aid: out(no, 2) = d: out(no, 3) = -4
+                out(no, 4) = xg
+                If NumOf(gv(r, 8), xo) Then
+                    out(no, 5) = xo
+                    out(no, 7) = Round(xg - xo, 3)
+                End If
+                out(no, 6) = CStr(gv(r, 11))
             End If
         End If
     Next r
     If nc >= 2 Then wc.Range(wc.Cells(2, 1), wc.Cells(nc, 7)).ClearContents
     If no > 0 Then wc.Range("A2").Resize(no, 7).Value = out
-    wc.Range(wc.Cells(2, 2), wc.Cells(no + 1, 2)).NumberFormat = "mm.yyyy"
+    wc.Range(wc.Cells(2, 2), wc.Cells(no + 1, 2)).NumberFormat = "[$-418]mmmm yyyy"
 End Sub
+
+Private Function CtBlank(ByVal v As Variant) As Boolean
+    If IsEmpty(v) Then
+        CtBlank = True
+    ElseIf IsError(v) Then
+        CtBlank = True
+    Else
+        CtBlank = (Trim$(CStr(v)) = "")
+    End If
+End Function
 
 Public Function DiffW(ByRef pv As Variant, ByVal r As Long, ByVal md As String, ByVal c As Double, _
     ByVal fC As Boolean, ByVal fP As Boolean, ByVal fN As Boolean, ByVal nel As Boolean) As Double
@@ -2794,7 +3472,7 @@ Public Function DiffW(ByRef pv As Variant, ByVal r As Long, ByVal md As String, 
             DiffW = VD(pv, r, 11)
         Case "set (energo-termica)"
             DiffW = VD(pv, r, 25)
-        Case "nr. camere"
+        Case "nr. camere", "numar de camere"
             DiffW = VD(pv, r, 17)
         Case Else
             If pers > 0 Then
@@ -2818,6 +3496,19 @@ Public Sub ParseFlags(ByVal t As String, ByRef fC As Boolean, ByRef fP As Boolea
     End If
 End Sub
 
+' ponderea fiecarui apartament la facturile de penalizari ale furnizorilor: restanta scadenta (depasita)
+' la sfarsitul lunii cheltuielilor; apartamentele fara restanta nu primesc nimic
+Public Sub CwRest(ByVal aid As Long, ByVal d As Date, ByVal m As Long, ByRef pv As Variant, ByRef rws() As Long)
+    Dim rest() As Double, pen() As Double, tc() As Double, tp() As Double, i As Long
+    ReDim cwRs(1 To m)
+    On Error GoTo eh
+    CalcRest aid, DateSerial(2100, 1, 1), DateSerial(Year(d), Month(d) + 1, 0), pv, rws, m, rest, pen, tc, tp, True
+    For i = 1 To m
+        If gRestOvd(i) > 0.005 Then cwRs(i) = gRestOvd(i)
+    Next i
+eh:
+End Sub
+
 Public Sub CtPrepare(ByVal aid As Long, ByVal d As Date, ByVal m As Long, ByRef pv As Variant, ByRef rws() As Long)
     Dim wc As Worksheet, cv As Variant, nc As Long, r As Long, i As Long, k As Long, g As Long, dd As Date, bestD As Date, hasP As Boolean
     Dim idx As Collection, rdR() As Double, rdC() As Double, sumR As Double, sw As Double, w As Double, wa() As Double
@@ -2826,6 +3517,7 @@ Public Sub CtPrepare(ByVal aid As Long, ByVal d As Date, ByVal m As Long, ByRef 
     Dim claimR() As Boolean, claimC() As Boolean, nelA() As Boolean, nelD() As Date
     Dim mdR As String, mdC As String, fC As Boolean, fP As Boolean, fN As Boolean, md As String, c As Double
     CtImport aid, d
+    CwRest aid, d, m, pv, rws
     ReDim cwAR(1 To m)
     ReDim cwAC(1 To m)
     ReDim cwAG(1 To m)
@@ -2842,6 +3534,7 @@ Public Sub CtPrepare(ByVal aid As Long, ByVal d As Date, ByVal m As Long, ByRef 
     ReDim wa(1 To m)
     cPDeb = 0
     cPCol = 0
+    cPCp = 0
     cHeatGap = 0
     mdR = "Pe persoana"
     mdC = "Pe persoana"
@@ -2863,6 +3556,7 @@ Public Sub CtPrepare(ByVal aid As Long, ByVal d As Date, ByVal m As Long, ByRef 
                     hasP = True
                     cPDeb = VD(cv, r, 4)
                     cPCol = VD(cv, r, 5)
+                    cPCp = VD(cv, r, 6)
                 End If
             ElseIf id = -3 Then
                 If dd <= d And (Not hasS Or dd >= bestS) Then
@@ -2960,7 +3654,7 @@ End Sub
 
 Public Function HeatAlloc(ByVal amt As Double, ByVal m As Long, ByRef mat() As Double, ByVal ci As Long, ByRef warn As String, ByVal cat As String) As Double
     Dim i As Long, sb As Double, sd As Double, sc As Double, d10 As Double, f9 As Double, f10 As Double
-    Dim x As Double, tot As Double, sumB As Double, bigI As Long, bigS As Double
+    Dim x As Double, tot As Double, sumB As Double, bigI As Long, bigS As Double, sp As Double
     For i = 1 To m
         Select Case cTip(i)
             Case 1
@@ -2969,6 +3663,8 @@ Public Function HeatAlloc(ByVal amt As Double, ByVal m As Long, ByRef mat() As D
                 sd = sd + cSU(i)
             Case 3
                 sc = sc + cSU(i)
+            Case 4
+                sp = sp + cSU(i)
         End Select
     Next i
     If sb <= 0 Then
@@ -2977,7 +3673,8 @@ Public Function HeatAlloc(ByVal amt As Double, ByVal m As Long, ByRef mat() As D
         Exit Function
     End If
     If sd + sc > 0 Then d10 = Round(amt * cPCol / 100, 2)
-    f9 = (amt - d10) / sb
+    ' cei cu centrala proprie platesc cPCp % din costul /mp al celor bransati (sb + sp*cPCp/100 suporta suma)
+    f9 = (amt - d10) / (sb + sp * cPCp / 100)
     If sd + sc > 0 Then f10 = d10 / (sd + sc)
     For i = 1 To m
         x = 0
@@ -2993,6 +3690,11 @@ Public Function HeatAlloc(ByVal amt As Double, ByVal m As Long, ByRef mat() As D
                 x = Round(cSU(i) * f10 * cPDeb / 100, 2)
             Case 3
                 x = Round(cSU(i) * f10, 2)
+            Case 4
+                If cPCp > 0 Then
+                    x = Round(cSU(i) * f9 * cPCp / 100, 2)
+                    sumB = sumB + x
+                End If
         End Select
         mat(i, ci) = mat(i, ci) + x
         tot = tot + x
@@ -3031,21 +3733,22 @@ Public Function SumFormula(ByVal zone As String, ByVal colL As String, ByVal r1 
 End Function
 
 Public Sub Do_btnFaCt_Click()
+    Dim xg As Double
     Dim aid As Long, d As Date, pv As Variant, rws() As Long, m As Long, i As Long, r As Long
     Dim wc As Worksheet, cv As Variant, nc As Long, nm As String, ws As Worksheet, prev As Object
     Dim arr() As Variant, dd As Date, k As Long, id As Long, idx As Collection, bestD As Date, hasP As Boolean
-    Dim pD As Variant, pC As Variant, ng As Long, g As Long, hr As Long, r1 As Long, r2 As Long, kk As String, fm As String
+    Dim pD As Variant, pC As Variant, pP As Variant, ng As Long, g As Long, hr As Long, r1 As Long, r2 As Long, kk As String, fm As String
     Dim gTip() As Long, gZone() As String, gKey() As String, gLbl() As String, gv() As Variant
     Dim nelD() As Date, nelV() As String, mdR As String, mdC As String, fl As String, bestS As Date, hasS As Boolean, q As Long
     Dim gPrev() As Double, gPrevOk() As Boolean, gPd() As Date, gIdx() As Variant, gPa() As Variant, ini As Double, mStart As Date
     CtLunaSync
     aid = SelAsId()
     If aid = 0 Then
-        FaMsg "Selecteaza mai intai asociatia (alege asociatia din bara de sus).", False
+        FaMsg "Selecteaza mai intai asociatia (alege asociatia in tabul 1. Asociatie).", False
         Exit Sub
     End If
     If Not ParseMon(Ctl("cboFaLuna").Text, d) Then
-        FaMsg "Alege luna cheltuielilor (ll.aaaa).", False
+        FaMsg "Alege luna cheltuielilor (de exemplu Noiembrie 2026).", False
         Exit Sub
     End If
     FastOn
@@ -3096,6 +3799,7 @@ Public Sub Do_btnFaCt_Click()
                     hasP = True
                     pD = cv(r, 4)
                     pC = cv(r, 5)
+                    pP = cv(r, 6)
                 End If
             ElseIf id = -3 Then
                 If dd <= d And (Not hasS Or dd >= bestS) Then
@@ -3117,11 +3821,11 @@ Public Sub Do_btnFaCt_Click()
                     Next g
                 ElseIf dd < mStart Then
                     If Not IsEmpty(cv(r, 5)) Then
-                        If IsNumeric(cv(r, 5)) Then
+                        If NumOf(cv(r, 5), xg) Then
                             For g = 1 To ng
                                 If gKey(g) = kk Then
                                     If Not gPrevOk(g) Or dd >= gPd(g) Then
-                                        gPrev(g) = CDbl(cv(r, 5))
+                                        gPrev(g) = xg
                                         gPd(g) = dd
                                         gPrevOk(g) = True
                                     End If
@@ -3169,7 +3873,7 @@ Public Sub Do_btnFaCt_Click()
     ws.Cells(1, 1).Font.Size = 14
     ws.Cells(2, 1).Value = "Luna:"
     ws.Cells(2, 2).NumberFormat = "@"
-    ws.Cells(2, 2).Value = Format$(d, "mm.yyyy")
+    ws.Cells(2, 2).Value = LunaTxt(d)
     ws.Cells(3, 1).Value = "% din costul incalzirii platit de debransati (din costul /mp al celor bransati)"
     ws.Cells(4, 1).Value = "% din cost pentru debransati+coloane (la partial debransat = coloane)"
     If hasP Then
@@ -3180,6 +3884,9 @@ Public Sub Do_btnFaCt_Click()
         ws.Cells(4, 5).Value = 0
     End If
     ws.Range("E3:E4").Interior.Color = RGB(255, 242, 204)
+    ws.Cells(10, 1).Value = "% din costul /mp al celor bransati platit de cei cu centrala proprie"
+    If hasP And Not IsEmpty(pP) Then ws.Cells(10, 5).Value = pP Else ws.Cells(10, 5).Value = 0
+    ws.Cells(10, 5).Interior.Color = RGB(255, 242, 204)
     ws.Cells(5, 1).Value = "Mod impartire diferenta APA RECE"
     ws.Cells(6, 1).Value = "Mod impartire diferenta APA CALDA"
     ws.Cells(7, 1).Value = "Apartamentul cu consum ZERO primeste diferenta? (Da/Nu)"
@@ -3259,6 +3966,7 @@ Public Sub Do_btnFaCt_Click()
     ws.Range(ws.Cells(r1, 8), ws.Cells(r2, 9)).Interior.Color = RGB(255, 242, 204)
     ws.Range(ws.Cells(r1, 8), ws.Cells(r2, 9)).NumberFormat = "0.000"
     ws.Range(ws.Cells(hr, 1), ws.Cells(r2, 12)).Borders.LineStyle = 1
+    CtMeterBlock aid, d, ws, m, pv, rws, idx, r1, r2
     ws.Columns(1).ColumnWidth = 60
     ws.Columns(2).ColumnWidth = 14
     ws.Columns(3).ColumnWidth = 14
@@ -3272,316 +3980,21 @@ Public Sub Do_btnFaCt_Click()
     ws.Columns(11).ColumnWidth = 10
     ws.Columns(11).Hidden = True
     ws.Columns(12).ColumnWidth = 16
+    ws.Columns(13).Hidden = True
     DbWb.Activate: ws.Activate
     ws.Cells(r1, 8).Select
     FastOff
-    FaMsg "Completeaza indexurile in foaia " & nm & " (celulele galbene), apoi apasa 'Repartizeaza luna'.", True
+    FaMsg "Completeaza indexurile in foaia " & nm & " (celulele galbene), apoi apasa 'Intocmeste Lista de Plata'.", True
+    If avSub = 4 And Not ciNoOpen Then
+        FaMsg "Scrie citirile in formularul de mai jos (apartament cu apartament). Se salveaza in foaia " & nm & ".", True
+        CiOpen
+    End If
     Exit Sub
 eh:
     FastReset
     FaMsg "Eroare la pregatirea citirilor: " & Err.Description, False
 End Sub
 
-' ------------------------------------------------------------
-'  Import consumuri furnizate de un tert (fisier Excel / CSV)
-' ------------------------------------------------------------
-
-Public Function ImpNum(ByVal x As Variant, ByRef ok As Boolean) As Double
-    Dim t As String
-    ok = False
-    If IsError(x) Then Exit Function
-    If IsEmpty(x) Then Exit Function
-    If VarType(x) = vbString Then
-        t = Trim$(Replace(CStr(x), ",", "."))
-        If t = "" Then Exit Function
-        If Not IsNumeric(t) Then Exit Function
-        ImpNum = Val(t)
-        ok = True
-    ElseIf IsNumeric(x) Then
-        ImpNum = CDbl(x)
-        ok = True
-    End If
-End Function
-
-Public Function ImpTxt(ByVal x As Variant) As String
-    If IsError(x) Then Exit Function
-    If IsEmpty(x) Then Exit Function
-    ImpTxt = Trim$(CStr(x))
-    If InStr(ImpTxt, ".") > 0 And IsNumeric(ImpTxt) Then
-        If CDbl(ImpTxt) = Int(CDbl(ImpTxt)) Then ImpTxt = CStr(CLng(CDbl(ImpTxt)))
-    End If
-End Function
-
-Public Function ImpS(ByVal x As Variant) As String
-    Dim t As String
-    t = Norm(ImpTxt(x))
-    t = Replace(Replace(Replace(t, ".", ""), " ", ""), "_", "")
-    ImpS = t
-End Function
-
-Public Sub Do_btnFaIm_Click()
-    Dim aid As Long, d As Date, fn As Variant, wb As Workbook, ws As Worksheet, v As Variant, nr As Long, nc As Long
-    Dim hr As Long, r As Long, c As Long, cAp As Long, cSc As Long, cBl As Long, cAR As Long, cAC As Long, sRa As Long, sCa As Long
-    Dim t As String, tp As String, pv As Variant, rws() As Long, m As Long, i As Long, k As Long, bl As String, sc As String, ap As String
-    Dim mF As Collection, mS As Collection, mA As Collection, qS As Collection, qA As Collection
-    Dim resR() As Double, resC() As Double, hasR() As Boolean, hasC() As Boolean, x As Double, ok As Boolean, okc As Boolean
-    Dim nOk As Long, nBad As Long, nMiss As Long, bad As String, found As Boolean, idxOnly As Boolean
-    Dim wc As Worksheet, cv As Variant, nq As Long, dd As Date, idr As Collection, ext() As Variant, ne As Long, key As String, wr As Worksheet, rr As Long
-    Dim sh As Worksheet
-    CtLunaSync
-    aid = SelAsId()
-    If aid = 0 Then
-        FaMsg "Selecteaza mai intai asociatia (alege asociatia din bara de sus).", False
-        Exit Sub
-    End If
-    If Not ParseMon(Ctl("cboFaLuna").Text, d) Then
-        FaMsg "Alege luna cheltuielilor (ll.aaaa), apoi importa citirile.", False
-        Exit Sub
-    End If
-    m = SortedApts(aid, pv, rws)
-    If m = 0 Then
-        FaMsg "Asociatia nu are apartamente.", False
-        Exit Sub
-    End If
-    fn = Application.GetOpenFilename("Fisiere Excel / CSV (*.xlsx;*.xlsm;*.xls;*.csv),*.xlsx;*.xlsm;*.xls;*.csv", , "Alege fisierul cu consumurile (mc) pe apartament")
-    If VarType(fn) = vbBoolean Then Exit Sub
-    FastOn
-    On Error GoTo eh
-    Set wb = Workbooks.Open(CStr(fn), 0, True)
-    For Each sh In wb.Worksheets
-        If sh.Visible = -1 Then
-            If Application.WorksheetFunction.CountA(sh.UsedRange) > 3 Then
-                v = sh.UsedRange.Value
-                If IsArray(v) Then
-                    nr = UBound(v, 1)
-                    nc = UBound(v, 2)
-                    If nc > 60 Then nc = 60
-                    hr = 0
-                    For r = 1 To IIf(nr > 30, 30, nr)
-                        cAp = 0: cSc = 0: cBl = 0: cAR = 0: cAC = 0: sRa = -1: sCa = -1: idxOnly = False
-                        For c = 1 To nc
-                            t = ImpS(v(r, c))
-                            tp = ""
-                            If r > 1 Then tp = Norm(ImpTxt(v(r - 1, c)))
-                            Select Case t
-                                Case "ap", "nrap", "apartament", "nrapartament", "apart", "nrapart", "numarapartament"
-                                    If cAp = 0 Then cAp = c
-                                Case "sc", "scara", "nrscara"
-                                    If cSc = 0 Then cSc = c
-                                Case "bl", "bloc", "nrbloc"
-                                    If cBl = 0 Then cBl = c
-                            End Select
-                            t = Norm(ImpTxt(v(r, c)) & " " & tp)
-                            If InStr(t, "rece") > 0 And InStr(t, "total") = 0 Then
-                                k = 0
-                                If InStr(t, "consum") > 0 Then k = k + 3
-                                If InStr(t, "mc") > 0 Or InStr(t, "m3") > 0 Then k = k + 1
-                                If InStr(t, "index") > 0 Or InStr(t, "vechi") > 0 Or InStr(t, "nou") > 0 Then k = k - 2
-                                If k > sRa Then
-                                    sRa = k
-                                    cAR = c
-                                End If
-                            End If
-                            If InStr(t, "calda") > 0 And InStr(t, "total") = 0 Then
-                                k = 0
-                                If InStr(t, "consum") > 0 Then k = k + 3
-                                If InStr(t, "mc") > 0 Or InStr(t, "m3") > 0 Then k = k + 1
-                                If InStr(t, "index") > 0 Or InStr(t, "vechi") > 0 Or InStr(t, "nou") > 0 Then k = k - 2
-                                If k > sCa Then
-                                    sCa = k
-                                    cAC = c
-                                End If
-                            End If
-                        Next c
-                        If cAp > 0 And (cAR > 0 Or cAC > 0) Then
-                            hr = r
-                            Exit For
-                        End If
-                    Next r
-                    If hr > 0 Then Exit For
-                End If
-            End If
-        End If
-    Next sh
-    If hr = 0 Then
-        wb.Close False
-        FastOff
-        FaMsg TextC("Do_btnFaIm_Click_001"), False
-        Exit Sub
-    End If
-    If (cAR > 0 And sRa < 0) Or (cAC > 0 And sCa < 0) Then
-        wb.Close False
-        FastOff
-        FaMsg TextC("Do_btnFaIm_Click_002"), False
-        Exit Sub
-    End If
-    Set mF = New Collection
-    Set mS = New Collection
-    Set mA = New Collection
-    Set qS = New Collection
-    Set qA = New Collection
-    For i = 1 To m
-        r = rws(i - 1)
-        On Error Resume Next
-        Err.Clear
-        mF.Add i, "k" & Norm(VS(pv, r, 3)) & "|" & Norm(VS(pv, r, 4)) & "|" & Norm(VS(pv, r, 5))
-        Err.Clear
-        mS.Add i, "k" & Norm(VS(pv, r, 4)) & "|" & Norm(VS(pv, r, 5))
-        If Err.Number <> 0 Then
-            Err.Clear
-            qS.Add 1, "k" & Norm(VS(pv, r, 4)) & "|" & Norm(VS(pv, r, 5))
-            Err.Clear
-        End If
-        Err.Clear
-        mA.Add i, "k" & Norm(VS(pv, r, 5))
-        If Err.Number <> 0 Then
-            Err.Clear
-            qA.Add 1, "k" & Norm(VS(pv, r, 5))
-            Err.Clear
-        End If
-        On Error GoTo eh
-    Next i
-    ReDim resR(1 To m)
-    ReDim resC(1 To m)
-    ReDim hasR(1 To m)
-    ReDim hasC(1 To m)
-    Set wr = Nothing
-    For r = hr + 1 To nr
-        ap = ImpTxt(v(r, cAp))
-        If ap <> "" And Norm(ap) <> "total" Then
-            sc = ""
-            bl = ""
-            If cSc > 0 Then sc = ImpTxt(v(r, cSc))
-            If cBl > 0 Then bl = ImpTxt(v(r, cBl))
-            k = 0
-            On Error Resume Next
-            If cBl > 0 And cSc > 0 Then
-                k = mF("k" & Norm(bl) & "|" & Norm(sc) & "|" & Norm(ap))
-            ElseIf cSc > 0 Then
-                k = mS("k" & Norm(sc) & "|" & Norm(ap))
-            Else
-                k = mA("k" & Norm(ap))
-            End If
-            On Error GoTo eh
-            If k > 0 And cBl = 0 Or k > 0 And cSc = 0 Then
-                found = False
-                On Error Resume Next
-                If cSc > 0 Then
-                    found = (qS("k" & Norm(sc) & "|" & Norm(ap)) = 1)
-                Else
-                    found = (qA("k" & Norm(ap)) = 1)
-                End If
-                On Error GoTo eh
-                If found Then k = 0
-            End If
-            If k = 0 Then
-                nBad = nBad + 1
-                If nBad <= 6 Then bad = bad & " " & ap & IIf(sc <> "", "/sc." & sc, "") & ";"
-            Else
-                nOk = nOk + 1
-                If cAR > 0 Then
-                    x = ImpNum(v(r, cAR), ok)
-                    If ok Then
-                        resR(k) = resR(k) + x
-                        hasR(k) = True
-                    End If
-                End If
-                If cAC > 0 Then
-                    x = ImpNum(v(r, cAC), ok)
-                    If ok Then
-                        resC(k) = resC(k) + x
-                        hasC(k) = True
-                    End If
-                End If
-            End If
-        End If
-    Next r
-    wb.Close False
-    Set wb = Nothing
-    DbWb.Activate
-    If nOk = 0 Then
-        FastOff
-        FaMsg "Niciun rand din fisier nu s-a potrivit cu apartamentele asociatiei (" & nBad & " negasite:" & bad & ").", False
-        Exit Sub
-    End If
-    CtImport aid, d
-    Set wc = DbWb.Worksheets(SH_CT)
-    nq = LoadBlk(wc, cv, 7)
-    Set idr = New Collection
-    For r = 2 To nq
-        If VS(cv, r, 1) = CStr(aid) And VDt(cv, r, 2, dd) Then
-            If Year(dd) = Year(d) And Month(dd) = Month(d) And VD(cv, r, 3) > 0 Then
-                On Error Resume Next
-                idr.Add r, "k" & Norm(VS(cv, r, 6))
-                On Error GoTo eh
-            End If
-        End If
-    Next r
-    ReDim ext(1 To m + 1, 1 To 7)
-    For i = 1 To m
-        If hasR(i) Or hasC(i) Then
-            key = AptKey(pv, rws(i - 1))
-            k = 0
-            On Error Resume Next
-            k = idr("k" & Norm(key))
-            On Error GoTo eh
-            If k > 0 Then
-                If hasR(i) Then cv(k, 4) = resR(i)
-                If hasC(i) Then cv(k, 5) = resC(i)
-            Else
-                ne = ne + 1
-                ext(ne, 1) = aid
-                ext(ne, 2) = d
-                ext(ne, 3) = 1
-                If hasR(i) Then ext(ne, 4) = resR(i)
-                If hasC(i) Then ext(ne, 5) = resC(i)
-                ext(ne, 6) = key
-            End If
-        Else
-            nMiss = nMiss + 1
-        End If
-    Next i
-    If nq >= 2 Then wc.Range(wc.Cells(2, 1), wc.Cells(nq, 7)).Value = cv
-    If ne > 0 Then
-        wc.Range(wc.Cells(nq + 1, 1), wc.Cells(nq + ne, 7)).Value = ext
-        wc.Range(wc.Cells(nq + 1, 2), wc.Cells(nq + ne, 2)).NumberFormat = "mm.yyyy"
-    End If
-    If nBad > 0 Or nMiss > 0 Then
-        If SheetExists("RAPORT_IMPORT") Then
-            Set wr = DbWb.Worksheets("RAPORT_IMPORT")
-            wr.Cells.Clear
-        Else
-            Set wr = DbWb.Worksheets.Add(After:=DbWb.Worksheets(DbWb.Worksheets.Count))
-            wr.Name = "RAPORT_IMPORT"
-        End If
-        wr.Cells(1, 1).Value = "RAPORT IMPORT CITIRI - " & CellS(WsA(), AsRowOf(aid), 2) & " - " & Format$(d, "mm.yyyy")
-        wr.Cells(1, 1).Font.Bold = True
-        wr.Cells(2, 1).Value = "Importate: " & nOk & " randuri | negasite in asociatie: " & nBad & " | apartamente fara citire in fisier: " & nMiss
-        rr = 4
-        wr.Cells(rr, 1).Value = "Apartamente din asociatie FARA citire in fisier:"
-        wr.Cells(rr, 1).Font.Bold = True
-        For i = 1 To m
-            If Not (hasR(i) Or hasC(i)) Then
-                rr = rr + 1
-                wr.Cells(rr, 1).Value = "Bloc " & VS(pv, rws(i - 1), 3) & " / Scara " & VS(pv, rws(i - 1), 4) & " / Ap. " & VS(pv, rws(i - 1), 5) & " - " & Trim$(VS(pv, rws(i - 1), 6) & " " & VS(pv, rws(i - 1), 7))
-            End If
-        Next i
-        wr.Columns(1).ColumnWidth = 70
-    End If
-    Application.DisplayAlerts = False
-    If SheetExists("CT_" & aid) Then DbWb.Worksheets("CT_" & aid).Delete
-    Application.DisplayAlerts = True
-    FastOff
-    Do_btnFaCt_Click
-    FaMsg "Import: " & nOk & " randuri potrivite" & IIf(nBad > 0, ", " & nBad & " negasite (" & Trim$(bad) & ")", "") & IIf(nMiss > 0, ", " & nMiss & " apartamente fara citire", "") & IIf(nBad + nMiss > 0, " - vezi foaia RAPORT_IMPORT.", "."), (nBad + nMiss = 0)
-    Exit Sub
-eh:
-    On Error Resume Next
-    If Not wb Is Nothing Then wb.Close False
-    Application.DisplayAlerts = True
-    FastReset
-    FaMsg "Eroare la import: " & Err.Description, False
-End Sub
 
 ' ------------------------------------------------------------
 '  Inchidere
@@ -3590,6 +4003,34 @@ End Sub
 ' ============================================================
 '  Faza 5: setari, jurnal intretinere, incasari, restante, penalizari
 ' ============================================================
+
+' scadenta listei lunii d: data afisarii listei (salvata la repartizare) + zilele pana la scadenta;
+' fara data salvata (luni preluate): 1 al lunii urmatoare + zilele pana la scadenta
+Public Function ListDue(ByVal aid As Long, ByVal d As Date, ByVal zs As Long) As Date
+    Dim e As Date
+    If ListIssueKnown(aid, d, e) Then
+        ListDue = e + zs
+    Else
+        ListDue = DateSerial(Year(d), Month(d) + 1, 1) + zs
+    End If
+End Function
+
+' data afisarii listei lunii d (salvata la repartizare); False pentru lunile fara data (preluate)
+Public Function ListIssueKnown(ByVal aid As Long, ByVal d As Date, ByRef e As Date) As Boolean
+    Static cAid As Long, cT As Single, cS As Collection
+    If cS Is Nothing Or cAid <> aid Or Abs(Timer - cT) > 2 Then
+        Set cS = SetAll(aid)
+        cAid = aid
+        cT = Timer
+    End If
+    ListIssueKnown = ParseDt(SetFrom(cS, "lista_" & Format$(d, "yyyymm"), ""), e)
+End Function
+
+' data de la care lista lunii d exista (data afisarii; fara data salvata: 1 al lunii)
+Public Function ListIssue(ByVal aid As Long, ByVal d As Date) As Date
+    Dim e As Date
+    If ListIssueKnown(aid, d, e) Then ListIssue = e Else ListIssue = DateSerial(Year(d), Month(d), 1)
+End Function
 
 Public Function SetAll(ByVal aid As Long) As Collection
     Dim c As Collection, v As Variant, n As Long, r As Long
@@ -3671,7 +4112,7 @@ Public Function ListaJurnal(ByVal aid As Long, ByVal d As Date, ByRef lk() As St
         w.Cells(r, 1).Value = Format$(Now, "dd.mm.yyyy hh:nn")
         w.Cells(r, 2).Value = aid
         w.Cells(r, 3).NumberFormat = "@"
-        w.Cells(r, 3).Value = Format$(d, "mm.yyyy")
+        w.Cells(r, 3).Value = LunaTxt(d)
         w.Cells(r, 4).Value = motiv
         w.Cells(r, 5).NumberFormat = "@"
         w.Cells(r, 5).Value = oldDt
@@ -3682,7 +4123,7 @@ Public Function ListaJurnal(ByVal aid As Long, ByVal d As Date, ByRef lk() As St
         w.Range(w.Cells(r, 7), w.Cells(r, 9)).NumberFormat = "0.00"
         ListaJurnal = " Lista reemisa: " & nCh & " apartamente cu total schimbat, diferenta " & Format$(newT - oldT, "0.00") & " lei (jurnal: foaia " & SH_MD & ")."
     End If
-    SetPut aid, "lista_" & Format$(d, "yyyymm"), Format$(Date, "dd.mm.yyyy")
+    SetPut aid, "lista_" & Format$(d, "yyyymm"), Format$(IIf(gListDt = 0, Date, gListDt), "dd.mm.yyyy")
 End Function
 
 Public Sub LedgerPut(ByVal aid As Long, ByVal d As Date, ByRef lk() As String, ByRef lt() As Double, ByRef lf() As Double, ByVal m As Long)
@@ -3729,22 +4170,25 @@ Public Sub LedgerPut(ByVal aid As Long, ByVal d As Date, ByRef lk() As String, B
     If n >= 2 Then ws.Range(ws.Cells(2, 1), ws.Cells(n, 5)).ClearContents
     If k > 0 Then
         ws.Range(ws.Cells(2, 3), ws.Cells(k + 1, 3)).NumberFormat = "@"
-        ws.Range(ws.Cells(2, 2), ws.Cells(k + 1, 2)).NumberFormat = "mm.yyyy"
+        ws.Range(ws.Cells(2, 2), ws.Cells(k + 1, 2)).NumberFormat = "[$-418]mmmm yyyy"
         ws.Range(ws.Cells(2, 4), ws.Cells(k + 1, 5)).NumberFormat = "0.00"
         ws.Cells(2, 1).Resize(k, 5).Value = o
     End If
 End Sub
 
 Public Sub CalcRest(ByVal aid As Long, ByVal dLim As Date, ByVal asOf As Date, ByRef pv As Variant, ByRef rws() As Long, _
-                     ByVal m As Long, ByRef rest() As Double, ByRef pen() As Double, ByRef tChg() As Double, ByRef tPay() As Double)
+                     ByVal m As Long, ByRef rest() As Double, ByRef pen() As Double, ByRef tChg() As Double, ByRef tPay() As Double, _
+                     Optional ByVal byIssue As Boolean = False)
     Dim rate As Double, grace As Long, zs As Long, ds As Date, hasDs As Boolean, ar As Long
     Dim lv As Variant, nl As Long, iv As Variant, ni As Long, dl As Object, dp As Object, dq As Object
     Dim i As Long, r As Long, q As Long, j As Long, t As Long, k As String, dd As Date, parts() As String
     Dim cD() As Date, cA() As Double, cP() As Double, cN() As Double, nC As Long, cF() As Double, fct As Double, frIn As Boolean
     Dim pD() As Date, pA() As Double, nP As Long, rmn As Double, take As Double, late As Long, ptr As Long
     Dim credit As Double, payTot As Double, sumU As Double, sumPen As Double, sumC As Double, u As Double, capP As Double, stopD As Long
+    Dim cdLbl As String, sumO As Double
     ReDim rest(1 To m)
     ReDim pen(1 To m)
+    ReDim gRestOvd(1 To m)
     ReDim tChg(1 To m)
     ReDim tPay(1 To m)
     ar = AsRowOf(aid)
@@ -3765,7 +4209,8 @@ Public Sub CalcRest(ByVal aid As Long, ByVal dLim As Date, ByVal asOf As Date, B
     For r = 2 To nl
         If VS(lv, r, 1) = CStr(aid) Then
             If VDt(lv, r, 2, dd) Then
-                If dd < dLim Then
+                ' byIssue: lista intra de la data afisarii ei (situatia soldurilor la o data); altfel dupa luna
+                If IIf(byIssue, ListIssue(aid, dd), dd) < dLim Then
                     k = VS(lv, r, 3)
                     If dl.Exists(k) Then
                         dl(k) = dl(k) & "," & CStr(r)
@@ -3817,13 +4262,17 @@ Public Sub CalcRest(ByVal aid As Long, ByVal dLim As Date, ByVal asOf As Date, B
                 cA(0) = VD(pv, r, 19)
                 nC = 1
             End If
+            If dLim >= ds Then
+                cA(nC) = CurDebt(aid, pv, r, ds, cD(nC), cdLbl)
+                If cA(nC) > 0 Then nC = nC + 1
+            End If
         End If
         If dl.Exists(k) Then
             parts = Split(CStr(dl(k)), ",")
             For q = 0 To UBound(parts)
                 j = CLng(parts(q))
                 If VDt(lv, j, 2, dd) And nC < 300 Then
-                    dd = DateSerial(Year(dd), Month(dd) + 1, 1) + zs
+                    dd = ListDue(aid, dd, zs)
                     t = nC
                     Do While t > 0
                         If cD(t - 1) <= dd Then Exit Do
@@ -3875,13 +4324,17 @@ Public Sub CalcRest(ByVal aid As Long, ByVal dLim As Date, ByVal asOf As Date, B
                 If cA(ptr) - cP(ptr) <= 0.005 Then ptr = ptr + 1
             Loop
             If rmn > 0.005 Then credit = credit + rmn
+            ' restituire avans: incasare negativa, scade avansul
+            If rmn < -0.005 Then credit = credit + rmn
         Next q
         sumU = 0
+        sumO = 0
         sumPen = 0
         sumC = 0
         For q = 0 To nC - 1
             u = cA(q) - cP(q)
             If u < 0.005 Then u = 0
+            If cD(q) < asOf Then sumO = sumO + u
             late = CLng(asOf - cD(q)) - grace
             fct = 1
             If cA(q) > 0.005 Then fct = (cA(q) - cF(q)) / cA(q)
@@ -3897,8 +4350,123 @@ Public Sub CalcRest(ByVal aid As Long, ByVal dLim As Date, ByVal asOf As Date, B
         If dq.Exists(k) Then sumPen = sumPen - dq(k)
         If sumPen < 0 Then sumPen = 0
         rest(i) = Round(sumU - credit, 2)
+        gRestOvd(i) = Round(sumO, 2)
+        If gRestOvd(i) > rest(i) Then gRestOvd(i) = IIf(rest(i) > 0, rest(i), 0)
         pen(i) = Round(sumPen, 2)
         tChg(i) = Round(sumC, 2)
         tPay(i) = Round(payTot, 2)
     Next i
 End Sub
+
+' ------------------------------------------------------------
+'  Foaia de citire lunara: blocul INDEX APOMETRE (index vechi -> index nou -> consum)
+'  Consumul apartamentului (apa rece / calda) devine suma consumurilor apometrelor lui.
+' ------------------------------------------------------------
+Public Sub CtMeterBlock(ByVal aid As Long, ByVal d As Date, ByVal ws As Worksheet, ByVal m As Long, ByRef pv As Variant, ByRef rws() As Long, _
+                        ByVal idx As Collection, ByVal r1 As Long, ByVal r2 As Long)
+    Dim wo As Worksheet, ov As Variant, no As Long, r As Long, i As Long, k As Long, cv As Variant, nc As Long
+    Dim b0 As Long, rr As Long, nm As Long, ord() As Long, ordR() As Long, j As Long, t As Long, tp As String
+    Dim vV As Double, hV As Boolean, vN As Double, hN As Boolean, a1 As Long, a2 As Long
+    Dim hasR() As Boolean, hasC() As Boolean, idxM() As Boolean, f As String, kk As String
+    AoEnsureIds
+    Set wo = DbWb.Worksheets(SH_O)
+    no = LastRow(wo)
+    If no < 2 Then Exit Sub
+    ov = wo.Range(wo.Cells(1, 1), wo.Cells(no, 10)).Value
+    ' apometrele asociatiei, in ordinea apartamentelor din lista
+    ReDim ord(1 To no)
+    ReDim ordR(1 To no)
+    For r = 2 To no
+        If CStr(ov(r, 1)) = CStr(aid) Then
+            k = 0
+            On Error Resume Next
+            k = idx("k" & Norm(CStr(ov(r, 2)) & "|" & CStr(ov(r, 3)) & "|" & CStr(ov(r, 4))))
+            On Error GoTo 0
+            If k > 0 Then
+                nm = nm + 1
+                ord(nm) = k
+                ordR(nm) = r
+            End If
+        End If
+    Next r
+    If nm = 0 Then Exit Sub
+    For i = 2 To nm
+        t = ordR(i): k = ord(i): j = i - 1
+        Do While j >= 1
+            If ord(j) <= k Then Exit Do
+            ord(j + 1) = ord(j): ordR(j + 1) = ordR(j)
+            j = j - 1
+        Loop
+        ord(j + 1) = k: ordR(j + 1) = t
+    Next i
+    nc = LoadBlk(DbWb.Worksheets(SH_CT), cv, 7)
+    b0 = r2 + 3
+    ws.Cells(b0, 1).Value = "INDEX APOMETRE - scrie indexul nou in coloana galbena; consumul apartamentului se calculeaza singur"
+    ws.Cells(b0, 1).Font.Bold = True
+    ws.Range(ws.Cells(b0 + 1, 1), ws.Cells(b0 + 1, 12)).Value = Array("Nr.", "Bloc", "Scara", "Ap.", "Proprietar", "Apometru", "Tip", "Index vechi", "Index nou", "", "", "Consum (mc)")
+    ws.Range(ws.Cells(b0 + 1, 1), ws.Cells(b0 + 1, 12)).Font.Bold = True
+    ws.Range(ws.Cells(b0 + 1, 1), ws.Cells(b0 + 1, 12)).Interior.Color = RGB(31, 78, 121)
+    ws.Range(ws.Cells(b0 + 1, 1), ws.Cells(b0 + 1, 12)).Font.Color = RGB(255, 255, 255)
+    a1 = b0 + 2
+    a2 = b0 + 1 + nm
+    ws.Range(ws.Cells(a1, 2), ws.Cells(a2, 4)).NumberFormat = "@"
+    ReDim hasR(1 To m)
+    ReDim hasC(1 To m)
+    ReDim idxM(1 To m)
+    For i = 1 To nm
+        rr = b0 + 1 + i
+        r = ordR(i)
+        k = ord(i)
+        If Norm(CStr(ov(r, 6))) = "apa calda" Then
+            tp = "Apa calda"
+            hasC(k) = True
+        Else
+            tp = "Apa rece"
+            hasR(k) = True
+        End If
+        kk = "M" & CStr(ov(r, 10))
+        AoIdx cv, nc, aid, kk, d, CStr(ov(r, 9)), vV, hV, vN, hN
+        ws.Cells(rr, 1).Value = i
+        ws.Cells(rr, 2).Value = CStr(ov(r, 2))
+        ws.Cells(rr, 3).Value = CStr(ov(r, 3))
+        ws.Cells(rr, 4).Value = CStr(ov(r, 4))
+        ws.Cells(rr, 5).Value = Trim$(VS(pv, rws(k - 1), 6) & " " & VS(pv, rws(k - 1), 7))
+        ws.Cells(rr, 6).Value = Trim$(CStr(ov(r, 5)) & IIf(CStr(ov(r, 7)) <> "", " (" & CStr(ov(r, 7)) & ")", ""))
+        ws.Cells(rr, 7).Value = tp
+        If hV Then ws.Cells(rr, 8).Value = vV
+        If hN Then
+            ws.Cells(rr, 9).Value = vN
+            idxM(k) = True
+        End If
+        ws.Cells(rr, 10).Value = "A"
+        ws.Cells(rr, 11).Value = kk
+        ws.Cells(rr, 12).Formula = "=IF(OR(I" & rr & "="""",H" & rr & "=""""),"""",I" & rr & "-H" & rr & ")"
+        ws.Cells(rr, 13).Value = AptKey(pv, rws(k - 1))
+    Next i
+    ws.Range(ws.Cells(a1, 8), ws.Cells(a2, 8)).Interior.Color = RGB(242, 242, 242)
+    ws.Range(ws.Cells(a1, 9), ws.Cells(a2, 9)).Interior.Color = RGB(255, 242, 204)
+    ws.Range(ws.Cells(a1, 8), ws.Cells(a2, 9)).NumberFormat = "0.000"
+    ws.Range(ws.Cells(a1, 12), ws.Cells(a2, 12)).NumberFormat = "0.000"
+    ws.Range(ws.Cells(b0 + 1, 1), ws.Cells(a2, 12)).Borders.LineStyle = 1
+    ' consumul apartamentelor cu apometre = suma consumurilor apometrelor (gol pana se scriu toate indexurile)
+    For i = 1 To m
+        rr = r1 + i - 1
+        If hasR(i) And (idxM(i) Or CtBlank(ws.Cells(rr, 8).Value)) Then
+            ws.Cells(rr, 8).Formula = CtSumF("Apa rece", rr, a1, a2)
+            ws.Cells(rr, 8).Interior.Color = RGB(226, 239, 218)
+        End If
+        If hasC(i) And (idxM(i) Or CtBlank(ws.Cells(rr, 9).Value)) Then
+            ws.Cells(rr, 9).Formula = CtSumF("Apa calda", rr, a1, a2)
+            ws.Cells(rr, 9).Interior.Color = RGB(226, 239, 218)
+        End If
+    Next i
+End Sub
+
+Public Function CtSumF(ByVal tp As String, ByVal rr As Long, ByVal a1 As Long, ByVal a2 As Long) As String
+    Dim rM As String, rG As String, rI As String, rL As String
+    rM = "$M$" & a1 & ":$M$" & a2
+    rG = "$G$" & a1 & ":$G$" & a2
+    rI = "$I$" & a1 & ":$I$" & a2
+    rL = "$L$" & a1 & ":$L$" & a2
+    CtSumF = "=IF(COUNTIFS(" & rM & ",$J" & rr & "," & rG & ",""" & tp & """," & rI & ","""")>0,"""",SUMIFS(" & rL & "," & rM & ",$J" & rr & "," & rG & ",""" & tp & """))"
+End Function

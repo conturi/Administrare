@@ -93,3 +93,643 @@ REGULI PENTRU CE CONSTRUIESTI DE ACUM
   * Exporta regulat modulele (File > Export) - sunt copia ta de siguranta.
 
 Folderul "original" contine codul extras din versiunea primita, nemodificat.
+
+IMPORT DATE PROPRIETARI (nou, modul modImport)
+----------------------------------------------
+Tab 3 Proprietari > buton "Import date >>" (sus, dreapta). Pasi:
+ 1. "Alege fisierul..." (Excel sau CSV), apoi foaia. Programul propune singur foaia si randul cu titluri.
+    Bloc si scara se iau din titlul foii (ex. "Bloc 7A - Scara A") sau le scrii tu.
+ 2. Potrivirea coloanelor: apartament, nume si prenume (obligatorii), suprafata utila, SET, camere,
+    persoane, restanta, penalitati, fond rulment, fond reparatii, bloc, scara. Se recunosc dupa titlu;
+    poti schimba orice. Potrivirea se tine minte pentru asociatie.
+ 3. Coloane in plus (3): orice coloana din fisier se poate pune in Observatii, Prenume, CNP, Telefon,
+    Email, Tip incalzire, Tip proprietate, Alte fonduri sau denumirea lor.
+ 4. Previzualizeaza: vezi NOU / ACTUALIZARE / SARIT / EROARE pe fiecare rand, apoi "Importa acum".
+Reguli: potrivirea apartamentelor se face dupa bloc + scara + apartament; celulele goale nu sterg date;
+numele intreg intra in campul Nume (Prenume se goleste); restantele si fondurile nu se importa daca
+deschiderea este validata; valorile negative (avans) se ignora cu avertisment.
+Corectura: dupa inchiderea ecranului Apometre se reascund campurile care trebuie sa ramana ascunse.
+
+MODIFICARI 20.11.2026
+---------------------
+ * Proprietari: casute noi la "Preluare sold la luna de inceput": Datorie luna curenta,
+   Fond rulment restant, Fond reparatii restant (coloanele 27, 28, 29 din APARTAMENTE).
+   - Datoria lunii curente = totalul listei din luna dinaintea lunii de inceput; intra in
+     restante, penalizari (scadenta: 1 a lunii de inceput + zilele de scadenta), chitanta, fisa.
+   - Fondurile restante apar la incasare (chitanta) ca datorii de fond, se achita primele din
+     platile la fond, apar in registrele de fond (coloana "Restant preluat ramas de incasat")
+     si in fisa apartamentului.
+   - Activ-pasiv la deschidere: activul include datoria lunii curente si fondurile restante;
+     pasivul include fondurile restante in fondul de rulment / reparatii.
+ * Import: Nume si prenume se separa - primul cuvant = Nume, restul = Prenume.
+   Campuri noi de potrivit: Datorie luna curenta (total cheltuieli luna), Fond rulment restant,
+   Fond reparatii restant.
+ * Sume: virgula si punctul sunt ambele zecimale (12,50 = 12.50). Daca apar amandoua
+   (1.234,56), ultimul semn este cel zecimal. Sumele din casute se afiseaza cu punct.
+ * Corectura: previzualizarea importului (lista cu peste 10 coloane) nu mai da eroarea 380.
+
+VERSIUNEA 3.2 (20.11.2026)
+--------------------------
+ * Versiunea apare in formular, dreapta jos sub "Inchide", si in titlul ferestrei.
+   La fiecare livrare noua se mareste APP_VER / APP_DATA in modStare.
+ * Lunile se afiseaza in litere peste tot in program: "Decembrie 2026" (nu 12.2026).
+   Listele de luni contin numele lunii; se accepta si scris de mana "12.2026".
+   Celulele cu luna din foi folosesc formatul "decembrie 2026".
+ * Regula generala pentru sume: virgula si punctul sunt zecimale in orice casuta si in
+   orice valoare citita din foi (VD / CellD / ToD / IsNum / NumOf). 12,5 = 12.5.
+
+VERSIUNEA 3.3 (20.11.2026)
+--------------------------
+ * 3. Proprietari are subtaburi: Date proprietari / Preluare solduri / Apometre / Import date
+   (butoanele "Apometre >>" si "Import date >>" au devenit subtaburi).
+ * Preluare solduri: lista cu soldurile tuturor apartamentelor + totaluri; alegi apartamentul,
+   completezi sumele, "Salveaza soldurile". Se blocheaza dupa generarea primei luni.
+ * Date proprietari reasezat pe 3 coloane: Proprietati / Date proprietar / Date suplimentare
+   (plus rezumatul soldurilor si starea apometrelor apartamentului).
+ * Apometre: apartamentul se alege direct din fereastra (dupa apartament sau dupa proprietar).
+ * "Urmatorul necompletat" verifica: nume, prenume, suprafata utila, numar camere, numar persoane
+   (la spatii comerciale si garaje doar nume si suprafata) si spune ce lipseste.
+
+VERSIUNEA 3.4 (20.11.2026)
+--------------------------
+ * Preluare solduri: "Luna soldurilor" = luna ultimei liste de dinainte de program (cea din care s-a
+   introdus datoria lunii curente). Programul face prima lista pentru luna urmatoare (ASOCIATII col. 14).
+   Se blocheaza dupa generarea primei luni.
+ * Datoria lunii curente sta acum inaintea restantei (in tabel si in casute); tabelul arata si penalitatile.
+ * Corectura: dupa completarea proprietarilor (Salveaza / Sterge / Import / Salveaza soldurile) taburile
+   se actualizeaza imediat - 4. Contabilitate apare fara redeschiderea programului.
+
+VERSIUNEA 3.5 (20.11.2026)
+--------------------------
+ * Contabilitate > Registru furnizor: coloana "Categorie" (categoria implicita a furnizorului sau, daca
+   lipseste, categoriile facturilor lui) si lista "Arata furnizorii din categoria" care filtreaza tabelul.
+
+VERSIUNEA 3.6 (20.11.2026)
+--------------------------
+ * Index pe fiecare apometru. Foaia de citire lunara (CT_<asociatie>, din Avizier > Citire index lunar)
+   are un bloc nou "INDEX APOMETRE": pentru fiecare apometru index vechi (luna trecuta sau indexul
+   initial), index nou (celula galbena) si consum. Consumul apartamentului (apa rece / calda) devine
+   automat suma consumurilor apometrelor lui (celule verzi); apartamentele fara apometre se completeaza
+   ca pana acum, direct in mc.
+ * Citirile pe apometre se pastreaza in CITIRI cu Id ap. = -4 (col.4 index nou, col.5 index vechi,
+   col.6 M<id apometru>, col.7 consum). APOMETRE col.10 = id stabil al apometrului.
+ * 3. Proprietari > Apometre: lista "Luna citirii" si coloanele Index vechi, Index nou, Consum (mc).
+
+VERSIUNEA 3.7 (20.11.2026)
+--------------------------
+ * Avizier > Citire index lunar: cate un tab pentru fiecare contor general (din 2. Structura > Contoare).
+   Pe fiecare tab: index anterior (luna trecuta sau indexul initial al contorului), index nou dupa care
+   factureaza furnizorul (RAJA, RADET), "Salveaza indexul contorului", consumul contorului, suma
+   consumurilor apartamentelor din zona lui si diferenta (mc si %), plus istoricul ultimelor 12 luni.
+   Indexul se salveaza in CITIRI (Id ap. -2) si, daca foaia CT_ e pentru aceeasi luna, si in foaie.
+
+VERSIUNEA 3.8 (20.11.2026)
+--------------------------
+ * Avizier > Citire index lunar > "Citire index apartamente": foaia CT_ se pregateste in spate si se
+   deschide un formular de citire, apartament cu apartament (alegere din lista, Anterior / Urmatorul /
+   Urmatorul necompletat). Pentru fiecare apometru: index vechi si index nou (consumul se calculeaza);
+   fara apometre: consum direct in mc. Bifa Nelocuit. "Salveaza si treci la urmatorul" (tasta Enter).
+ * Verificare permanenta: cate apartamente sunt necompletate si care. La ultimul apartament si la
+   "Inchide citirea" programul atentioneaza daca mai sunt apartamente necompletate.
+ * Pausal pentru necompletate: apa rece 5.1 mc / persoana si apa calda 6.3 mc / persoana (valori
+   modificabile), aplicat la toate apartamentele necompletate odata (celule portocalii in foaia CT_).
+
+VERSIUNEA 3.9 (20.11.2026)
+--------------------------
+ * Avizier > Citire index lunar: butonul "Setari lista de plata" deschide setarile pe luna (preluate si
+   in lunile urmatoare): modul de impartire a diferentei de apa rece / apa calda, daca primesc diferenta
+   apartamentele cu consum zero, cu zero persoane si cele nelocuite, procentele de incalzire pentru
+   debransati si coloane. Se salveaza in CITIRI si in foaia CT_ din aceeasi luna.
+ * Bifa "Nelocuit" se salveaza mereu, si cand o debifezi fara citiri (inainte ramanea nelocuit).
+ * "Nr. camere" devine "Numar de camere" in lista modurilor de impartire.
+
+VERSIUNEA 3.10 (21.11.2026)
+---------------------------
+ * Setari lista de plata: procent nou "% din costul /mp al celor bransati platit de cei cu centrala
+   proprie". Apartamentele cu tip incalzire "Centrala proprie" platesc acest procent din costul pe mp
+   (sau SET) al apartamentelor bransate; restul costului se imparte la cele bransate. 0 % = nu platesc
+   nimic (ca pana acum). Rand nou in foaia CT_ (randul 10) si in CITIRI (Id ap. -1, coloana 6).
+ * Procentele de incalzire din foaia CT_ accepta si virgula (10,5).
+ * Sectiunea Incalzire mutata in dreapta panoului Setari lista de plata.
+
+VERSIUNEA 3.11 (21.11.2026)
+---------------------------
+ * Avizier > Citire index lunar > "Importa citiri": panou nou, ca la Proprietari > Import date.
+   Alegi fisierul firmei de citire (ex. DECOR PRESS), foaia si randul cu titluri; programul potriveste
+   singur coloanele, tu le verifici (14 campuri: bloc, scara, apartament, nume, tip / serie / index nou /
+   consum apometru, consum apa rece / calda pe apartament, valori in lei apa rece / apa calda / caldura
+   repartitoare / serviciu citire). Previzualizeaza arata apartamentul gasit pentru fiecare rand.
+ * Consum (mc): se scrie in foaia CT_ a lunii. Un rand pe apometru (cu serie): indexul nou al apometrului
+   gasit dupa serie se actualizeaza (index vechi + consum sau indexul din fisier). Consum pe apartament:
+   la un singur apometru de acel tip se actualizeaza indexul; la mai multe, consumul ramane pe apartament
+   si programul anunta ca indexurile raman de completat.
+ * Valori in lei: popup cu comparatia fata de facturile lunii pe categorie (EGALE / DIFERITE si diferenta);
+   Da = folosesti valorile importate, Nu = anulezi importul. Valorile se salveaza in foaia VALORI_IMPORT si
+   la "Repartizeaza luna" intra direct in lista de plata a fiecarui apartament, in locul repartizarii
+   facturilor acelei categorii (diferenta fata de facturi apare la atentionari). Apar si in Explicatii
+   si in Centralizatorul facturilor.
+ * Categorie noua de cheltuiala: "Citire apometre / repartitoare".
+ * Vechiul import automat de consumuri a fost inlocuit de acest panou (nu mai exista doua importuri).
+
+VERSIUNEA 3.12 (21.11.2026)
+---------------------------
+ * Avizier > Facturi lunare > Coloane lista arata acum toate coloanele care pot intra in lista de plata,
+   exact ca in lista (o singura definitie a coloanelor, folosita si de lista si de panou):
+   - la apa rece / apa calda: coloane noi "index vechi apometre" si "index nou apometre" (cu mai multe
+     apometre de acelasi tip, indexurile se scriu despartite prin " / ");
+   - fondurile: "Fond rulment achitat la inceput de luna", "Fond rulment neachitat", "Fond reparatii achitat
+     la inceput de luna", "Fond reparatii neachitat" (neachitat = restantul preluat la inceput + majorarile
+     de fond inca neincasate); sunt informative, nu intra in TOTAL DE PLATA;
+   - categoriile cu valori importate fara factura si majorarile de fonduri apar si ele in panou.
+ * Coloanele noi sunt debifate la inceput; le bifezi in Coloane lista si refaci lista.
+ * Antete fara prescurtari: Apartament, Persoane, Cota parte (%).
+
+VERSIUNEA 3.13 (21.11.2026)
+---------------------------
+ Contabilitate - logica de incasari si plati (dupa modelul analizat in BlocManager), pastrand taburile:
+ * Conturi bancare: fiecare cont din IBANURI este o sursa separata. La chitante, dispozitii si plata
+   facturilor alegi "Numerar" / "Casa" sau un cont anume. Registrul de banca se face pe fiecare cont
+   (BANCA_<id>, BANCA_<id>_2, ...), iar soldul disponibil se verifica pe contul ales.
+ * Dispozitii: tip nou "Transfer intre conturi" (cont sursa -> cont destinatie). Depunerea si ridicarea
+   de numerar se fac pe contul ales. Nicio plata nu poate depasi soldul casei / contului la data platii.
+ * Plata din fondul de rulment / reparatii: butonul "Apartamentele care platesc..." alege apartamentele
+   (toate, pe bloc, pe scara sau bifate); suma se imparte dupa cota parte si scade din fondul fiecarui
+   apartament (foaia FOND_REPART, folosita de registrele de fond si de limita la restituire).
+ * Plata facturilor: "Tip document" dupa sursa - casa: chitanta furnizor, bon fiscal, dispozitie de plata,
+   stat de salarii, proces verbal, nota contabila; banca: ordin de plata, extras de cont, nota contabila.
+ * O singura functie aduna toate miscarile de bani (MovLoad) pentru registre si pentru verificarea soldului.
+
+VERSIUNEA 3.14 (21.11.2026)
+---------------------------
+ * Facturi cu mod de repartizare "din fond de rulment / reparatii", platite din Facturi / Bon fiscal:
+   plata se imparte pe apartamente si scade din fondul fiecaruia. Butonul "Apartamentele care platesc
+   din fond..." apare cand bifezi o astfel de factura; fara alegere, plata se imparte la toate
+   apartamentele dupa cota parte (la fel si dispozitiile din fond si platile mai vechi).
+ * Dispozitii, tip nou "Restituire avans proprietar": alegi proprietarul, suma propusa este avansul lui;
+   avansul scade (incasare negativa la intretinere), iar banii ies din casa / contul ales.
+ * Dispozitii, tip nou "Restituire de la furnizor": alegi factura sau nota de credit cu bani de primit
+   inapoi; banii intra in casa / contul ales, iar factura nu mai are sold.
+ * Facturi: suma poate fi negativa, cu confirmare, pentru nota de credit (factura storno).
+
+VERSIUNEA 3.15 (21.11.2026)
+---------------------------
+ * Situatia soldurilor elementelor de activ si de pasiv (cod 14-6-30/d, OMFP 3103/2017), la orice data:
+   Documente > "Situatia soldurilor activ / pasiv", cu data scrisa in dreapta (implicit azi).
+   Toate soldurile se iau la data situatiei:
+     Activ 1 = soldul final din registrul de casa la data D; Activ 2 = soldurile registrelor de banca
+     (fiecare cont); Activ 3 = ce este neachitat din ultima lista de plata emisa pana la D; Activ 4 =
+     restantele mai vechi, fondurile neachitate si penalizarile calculate la D; Activ 5 = debitori
+     (bani de primit de la furnizori, plati fara factura); Activ 6 = facturile nerepartizate inca in
+     lista; Activ 7 = facturile din fonduri neplatite.
+     Pasiv 1-2 = fondurile ca "sold si datorii" (banii din fond plus ce datoreaza proprietarii la fond);
+     Pasiv 3 = sume speciale; Pasiv 4 = penalizari (incasate si de incasat), alte fonduri preluate si
+     diferenta la preluarea soldurilor (rand separat); Pasiv 5 = furnizori neachitati; Pasiv 6 =
+     creditori (avansuri ale proprietarilor, diferente pozitive de rotunjire, incasari fara destinatie).
+   Foaia ACTIVPASIV_<id> are formularul oficial, cheile de control (DA / NU) si detaliile fiecarui rand.
+ * Butonul "Valideaza situatia": cere soldul din extras pentru fiecare cont si valideaza doar daca
+   activ = pasiv, casa = registrul de casa, extrasele = registrele de banca, nimic negativ, deschiderea
+   validata. Situatia validata se salveaza in foaia SITUATII_SOLDURI.
+ * Dupa validare, chitantele, dispozitiile, platile, facturile si listele cu data pana la data situatiei
+   nu mai pot fi adaugate, modificate, anulate sau sterse; corectiile se fac cu operatii ulterioare.
+ * A disparut situatia dubla (SOLDURI_<id> si "Activ-Pasiv la sfarsit de luna"): o singura functie
+   (SitBuild) face situatia si la repartizarea lunii si in setul de documente.
+
+VERSIUNEA 3.16 (21.11.2026)
+---------------------------
+Corecturi dupa testul complet pe o asociatie noua (7 AB, o luna de activitate):
+ * Asociatie noua: fisierul nou porneste gol, chiar daca Sablon_Asociatie.xlsm contine deja o asociatie.
+   Denumirea fisierului nu mai transforma ghilimelele in "_" (ex. ASOCIATIA DE PROPRIETARI 7 AB.xlsm).
+ * Setari contabile: valorile implicite (15 zile pana la scadenta, 0 zile de gratie, 0,02 % / zi) se
+   salveaza la prima deschidere; inainte lista arata scadenta = data afisarii si penalizari 0.
+ * Scadenta unei liste = data afisarii listei + zilele pana la scadenta (inainte: 1 al lunii urmatoare +
+   zilele, ceea ce dadea penalizari inainte ca lista sa fie afisata). Aceeasi regula in chitante,
+   restante, notificari, fisa apartamentului, situatia soldurilor si email (o singura functie: ListDue).
+ * Facturi lunare: lista lunilor se reface cand se schimba luna soldurilor (incepea de la luna gresita).
+ * Lista de plata pentru avizier (fara nume): textul facturilor de sub "FACTURILE LUNII" nu se mai pierde.
+ * Proprietari: coloana Cota din tabel arata cota calculata (era 0,0000 dupa import).
+ * Import proprietari: coloana "Datorie luna curenta" se potriveste automat.
+ * Notificari de restanta: nu se mai emit pentru un apartament fara datorie; numerotarea continua pe an
+   (nu mai reincepe de la 1 la fiecare tiparire).
+ * Conturi: eticheta nu mai repeta "Banca Banca ...".
+ * Trimitere email: etichetele de sus nu se mai suprapun.
+
+VERSIUNEA 3.54 (28.11.2026)
+----------------------------
+ * BuildDc: trei coloane (Apartament / Restante / Alte documente, etichete lbDcG1-3); btnDcClose eliminat (si handlerul).
+ * btnDcApo "Fisa apometre >>" -> DaOpen "apo" -> DoFisaApo (modDocumente): foaia FISA_APOMETRE, pe fiecare apometru al
+   apartamentului (APOMETRE col. 2-4, id col. 10) citirile CITIRI cu Id ap. = -4 si cheia "M<id>", sortate pe luna;
+   index vechi = col. 5, altfel indexul nou anterior (prima luna: indexul initial, col. 9); consum = col. 7 sau nou - vechi.
+
+VERSIUNEA 3.53 (28.11.2026)
+----------------------------
+ * btnFaCh = "Intocmeste Lista de Plata"; mesajele "Repartizeaza luna" inlocuite peste tot.
+ * FaDone(fv, r): factura repartizata = are categorie si (col. 10 scrisa sau col. 12 = in lista); partile fara rand propriu
+   urmeaza factura (FaRealRow). RefreshFa si ListCats (modIncasari) folosesc FaDone: in lista intra doar facturile repartizate.
+   FaPendList (in locul FaUnsetList / FaNoCat): intrebare "Intocmesti lista fara ele?" inainte de orice alta intrebare.
+ * btnFaAnul "Anuleaza repartizarea" -> Do_btnFaAnul_Click: sterge col. 10, 12, 13 dupa confirmare; FaRpLock comun cu Repartizeaza.
+ * Garaje: CAT_GAR = "Garaj / Boxa" (in CatList), MD_GAR = "Pe garaje / boxe"; EffMode / FaModeTxt dau MD_GAR pentru categorie.
+   GarMode(aid) = modul categoriei (GarModes, implicit Nu foloseste curent), acelasi pentru toate garajele; GarSf = "gar_sf".
+   GarSetRead, frGa, lstGa, GaFill, Do_btnGa*, Do_btnSlGa_Click eliminate. GarDirect: facturile puse pe Garaj / Boxa se impart egal
+   la garajele din zona (col. 13 in memorie = "Garaje:cheie=suma;..."). Mod repartizare: RpModFill (modurile garajelor la Garaj / Boxa);
+   RefreshRp pastreaza categoria aleasa.
+ * frSl (Setari lista de plata, inaltime 340): txtStZile, txtStAf, txtStCo, txtRpOrar, txtGaSum, txtGaPct, txtGaHot, lblSlGa;
+   SlLoad / Do_btnSlSave_Click le incarca si salveaza (GarSlLoad, GarSlCheck, GarSlSave); RebuildIfAny daca s-a schimbat scadenta.
+   Do_btnSet_Click (Setari contabile) nu mai are scadenta si termenele; frCs: sectiunea 5 Format, 6 Seria chitantelor.
+ * frRp fara Curent garaje si program de incasare (Do_btnRpOrar_Click eliminat, texte Do_btnRpOrar_Click_001 sters).
+
+VERSIUNEA 3.52 (28.11.2026)
+----------------------------
+ * Avizier > Facturi in curs de distribuire: lstFa (Facturi de repartizat: fara categorie sau fara mod stabilit si
+   necuprinse in lista) si lstFaD (Facturi repartizate, coloana "In lista"), ambele WithEvents -> Do_lstFaPick.
+   faRw / faRwD (modStare): randul din FACTURI; -1 = partea garajelor, -2 = partea de penalitati (nu se editeaza).
+   cboRfCat / cboFaMod / cboFaZona / lstRpAp / btnRpFSave ("Repartizeaza") mutate din frRp pe pagina; mesajele prin FaMsg.
+   chkFaAll, lstRpF, rfRw, RpFFill eliminate; RpFFill -> FaEdReset (apartamente + golire). FaListPut copiaza n randuri.
+ * Do_btnRpFSave_Click: modul implicit se scrie pe factura (EffMode), ca factura sa treaca in Facturi repartizate;
+   oprire doar daca lista lunii e intr-o situatie a soldurilor validata (ListaExista + PerLockMsg(ListIssue)).
+ * btnFaCh_Click: FaNoCat (facturi fara categorie) verificat inainte de orice intrebare (mod nestabilit, refacere,
+   motiv); verificarea dupa ListCats eliminata.
+ * frRp: ramane modul pe categorie (lstRp inalt 366), Curent garaje / boxe, program de incasare.
+ * CAT_NONE: "(fara categorie - se alege la repartizare)".
+
+VERSIUNEA 3.51 (28.11.2026)
+----------------------------
+ * Proprietari: Adauga garaj / boxa porneste de la apartamentul ales (copiaza proprietarul, leaga garajul prin PrApSet,
+   numar G urmator in acelasi bloc / scara). cboPrAp / lbPrAp ascunse (raman doar ca stare).
+ * cboPrCp redenumit "Transfer garaj / boxa, proprietar nou": doar la garaje; lista = apartamente + "Proprietar din afara
+   asociatiei" (deschide Schimba proprietarul). Transferul scrie istoricul prin PrOwnerSet (comun cu Do_btnVzOk_Click).
+ * Salvare garaj fara suprafata (Do_btnSalv_Click, ApMissingV).
+ * lstAp: coloana "Nume proprietar" mai lata, fara rand dublu; butoane rearanjate.
+ * frGa (Curent garaje / boxe) mutat in Avizier > Mod repartizare (BuildGa frRp, btnSlGa pe frRp).
+ * Repartizeaza luna cu facturi fara categorie: MsgRo "Repartizare oprita".
+ * Do_btnRpFSave_Click: categoria unei facturi fara categorie se poate salva si in perioada validata (FaLockMsg doar
+   daca factura avea deja categorie).
+
+VERSIUNEA 3.50 (28.11.2026)
+----------------------------
+ * APARTAMENTE col. 30 (COL_GL): la garaj / boxa, cheia apartamentului proprietar (bloc|scara|ap); goala = rand propriu.
+   Proprietari: lista "Apartine apartamentului" (cboPrAp, vizibila doar la tipul Garaj / boxa), propunere dupa CNP / nume
+   (PrApPropose / PrApShow), legatura actualizata la redenumire si stergere (PrGarRelink), la vanzare (vzSrc / propunere).
+ * btnFaCh_Click: repartizarea se face pe toate proprietatile; apoi garajele legate nu au rand (gTo), suma lor din
+   facturi (categoriile < ncInv) intra in coloana "Cheltuieli garaj / boxe (lei)" (ColTail, cheia "gar") a apartamentului
+   si in totalul / jurnalul lui (lgT, lgF cu fondul de rulment); majorarile de fond ale garajului trec in coloanele de
+   majorari ale apartamentului; garajul fara apartament (gOwn) are suma doar in coloana garajului. mo = randurile listei.
+   Sold vechi ramas pe un garaj legat: atentionare sub lista.
+ * Trimitere email: randul din CH_ se cauta dupa bloc / scara / apartament (ChRowOf), nu dupa pozitie.
+ * Incasari: garajul legat fara sold nu mai apare in lista (se plateste pe apartament).
+
+VERSIUNEA 3.49 (27.11.2026)
+----------------------------
+ * modProprietar.bas (nou): Do_btnPrGa_Click (garaj / boxa nou, numar G urmator in bloc/scara, tip Garaj / boxa),
+   PrStGarSync (numarul de garaje din STRUCTURA col. 7 = garajele scarii, la salvare si la stergere),
+   PrCopyFill / cboPrCp / cboVzCp (preia nume, prenume, CNP, telefon, email de la alta proprietate),
+   frVz "Schimba proprietarul": data, act, proprietar nou, persoane; scrie foaia ISTORIC_PROPRIETARI (SH_IP)
+   cu restanta si penalizarile din acel moment (CalcRest), apoi actualizeaza APARTAMENTE col. 6-10 (si 26).
+ * Proprietari: lista mai scurta (205), butoane Adauga garaj / boxa, Schimba proprietarul, Curent garaje / boxe >>.
+   frGa (curentul garajelor) se muta din Setari lista de plata pe pagina Proprietari; lblSlGa e acum in frGa.
+ * Stergere: mesajele spun "proprietatea"; modInstalare face add-in-ul modificabil daca e deschis doar in citire.
+
+VERSIUNEA 3.48 (27.11.2026)
+----------------------------
+ * SignBlock (modDocumente): presedinte, cenzor, administrator pe acelasi rand, in trei grupe de coloane
+   (randurile: functia, numele, "Semnatura"), grupele alese cat mai aproape de o treime din latime (minim 24),
+   celule unite cu ShrinkToFit; foile cu sub 3 coloane primesc doua randuri de text. Parametru comitet (membrii
+   comitetului executiv dedesubt). Folosit acum si la fisa apartamentului, adeverinta, situatia financiara, buget,
+   inventar, plaja chitantelor, venituri / cheltuieli, pontaj, stat de plata, fisa furnizorului.
+
+VERSIUNEA 3.47 (27.11.2026)
+----------------------------
+ * modDialog.bas (nou): MsgRo / InputRo / OpenFileRo inlocuiesc MsgBox / InputBox / GetOpenFilename in tot add-in-ul.
+   Un hook WH_CBT (SetWindowsHookEx) rescrie butoanele la activarea ferestrei: OK, Anuleaza, Da, Nu, Abandoneaza,
+   Reincearca, Ignora, Ajutor. OpenFileRo foloseste FileDialog (ButtonName "Deschide") si un temporizator care traduce
+   etichetele (Fisier, Deschide, Anuleaza) cat timp fereastra e deschisa. Titlul implicit: "Registru proprietari".
+   Meniurile Excel (previzualizare tiparire) si bara Windows a ferestrei de fisiere (Organize, New folder, Tools) raman
+   in limba Office / Windows.
+ * Texte: "Dublu clic", "Clic pe o factura", "Bifeaza (clic)", coloana "Stare" in raportul apometrelor.
+ * modInstalare: se opreste daca add-in-ul deschis nu e din folderul ales (Excel incarca automat si copia veche din
+   Desktop\Claude working); butonul ferestrei de folder: "Alege folderul".
+
+VERSIUNEA 3.46 (27.11.2026)
+----------------------------
+ * Registre contabile: fereastra frRx (BuildRx in formular; RxOpen / RxFillAp / Do_btnRxOk_Click in modTiparReg).
+   Controalele de perioada (cboRrPer, cboRrLuna, txtRrD1, txtRrD2), contul (cboRrCont, doar la banca) si cboRrAp (ascuns)
+   au acelasi nume, deci TrCtx a ramas neschimbat. Apartamentul se alege din lstRxAp cu cautare (txtRxQ) doar la
+   Jur / Unic / Fr / Frep / Fpen / PiC / PiB; la Inv / Ss / Casa cboRrAp se pune pe "toate apartamentele".
+ * Butoanele registrelor urca in locul randului de selectie; frSp urca la y252.
+
+VERSIUNEA 3.45 (27.11.2026)
+---------------------------
+ * Documente: fereastra frDa (BuildDa in formular, DaOpen / DaFill / Do_btnDaOk_Click in modDocumente) pentru
+   Fisa apartamentului, Notificare de restanta (un apartament), Notificari toti restantierii si Adeverinta lipsa datorii.
+   Cautare dupa numele proprietarului sau numarul apartamentului (lista din Incasari, lstInAp / inK); apartamentul ales
+   devine inCur, apoi ruleaza documentul existent. Termenul de plata (txtDaZ) se salveaza in SETARI ("notif_zile").
+ * txtDcZile ramane ascuns (memorie pentru DoNotif); butoanele paginii Documente urca in locul campului de termen.
+
+VERSIUNEA 3.44 (27.11.2026)
+---------------------------
+ * Calendar pentru casutele de data: modCalendar (fereastra frCal, construita in UserForm_Initialize prin CalBuild Me)
+   si clasa clsDataEv (evenimente: dublu click / F4 pe casuta, click pe zi, butoanele < > Azi Inchide).
+   Lista casutelor de data: CalDateBoxes(). Calendarul se ascunde la schimbarea tabului (CalHide in GoTab, AcctNav, AvGo, PsNav, PrNav, mp_Change).
+ * ParseDt accepta si virgula ca separator: zz.ll.aaaa, zz/ll/aaaa, zz,ll,aaaa, zz-ll-aaaa.
+ * modInstalare importa si clasele cls*.cls din folder.
+
+VERSIUNEA 3.43 (27.11.2026)
+---------------------------
+ * Verificarea textelor vizibile: "ex." -> "de exemplu" in toate mesajele; "zi.luna.an" -> "zz.ll.aaaa"; in documente
+   Bl. / Sc. / Ap. -> Bloc / scara / apartament, "max." -> "maximum", "pct. 4" -> "punctul 4", "(seria, nr.)" -> "(seria, numarul)",
+   "Nr. persoane" -> "Numar persoane", "jud." -> "judetul"; "paguburile" -> "pagubele" (texte.txt).
+ * Formatul de tiparire "3 exemplare pe A4 orizontal" (indexul 7 neschimbat, setarile salvate raman valabile).
+ * Personal: "Salariu brut (lei)"; coloanele listei de angajati reasezate (Salariu brut pe un rand); "Retipareste contractul / adeverinta".
+ * Setari contabile > Alte solduri: butoanele debitorilor "Salveaza" / "Sterge"; lbSoldNo si lbDbt4 scurtate.
+ * Raman intentionat: citarile din lege (art., alin., lit., Legea nr.), numerele documentelor (nr.), titlurile inguste de
+   coloana din documentele tiparite (Nr., Ap., Pers.) si cheile interne (de exemplu "(ap. ...)" din registre, "nr." din documentul bancii).
+
+VERSIUNEA 3.42 (27.11.2026)
+---------------------------
+ * Modul nou modGaraje: curentul folosit de garaje / boxe (tipul Garaj / boxa) din facturile Energie electrica spatii comune.
+   Setari in SETARI: "gar|bloc|scara|ap" = "mod|suma fixa|hotarare", "gar_pct" = procentul. Moduri: Nu foloseste curent,
+   Contor separat (kWh x suma facturii / consumul contorului general de energie electrica), Suma fixa, Procent din factura
+   (impartit egal la garajele cu procent). Citirile contoarelor de garaj: CITIRI, Id = -5 (cheia in col. 6).
+ * GarSplit (apelat din FaSplitLoad): grupeaza facturile de curent pe asociatie / luna / zona, calculeaza suma fiecarui
+   garaj si adauga randuri separate (Id & "G", categoria CAT_GAR, modul MD_GAR, col. 13 = "Garaje:cheie=suma;...");
+   WOf citeste suma garajului din col. 13 (GarW). Randul principal ramane cu restul facturii.
+ * GarIssue: index lipsa, contor general lipsa, procent nesetat sau partea garajelor peste factura -> avertisment in
+   Facturi in curs de distribuire si oprirea repartizarii (btnFaCh).
+ * Interfata: Setari lista de plata -> sectiunea Curent garaje + fereastra frGa; Citire index lunar -> tabul Contoare garaje (frCtGa).
+ * modFacturi: la salvarea citirilor din foaie nu se mai sterg randurile Id = -5 ale lunii.
+
+VERSIUNEA 3.41 (27.11.2026)
+---------------------------
+ * Avizier: luna cheltuielilor se alege doar in Facturi in curs de distribuire (cboFaLuna). cboAvLuna, cboCtLuna si
+   cboMlLuna raman ascunse (folosite de cod) si sunt sincronizate de modAvizier.AvLunaSync, apelat la inceputul si
+   sfarsitul AvGo; pe ecran apar etichetele de informare lblAvLunaI, lblCtLunaI, lblMlLunaI (fundal galben).
+ * Mesajele "Alege luna" trimit la Facturi in curs de distribuire; texte.txt BuildAv_001 / BuildCt_001 actualizate.
+
+VERSIUNEA 3.40 (27.11.2026)
+---------------------------
+ * FACTURI: coloana 14 "Din care penalitati (lei)" (txtFaPen in formular, validare 0..suma). modStare: CAT_PEN.
+ * modFacturi.FaSplitLoad: incarca FACTURI si adauga pentru fiecare factura cu penalitati un rand virtual
+   (Id & "P", acelasi numar, categoria Penalizari furnizor, suma = penalitatile; col. 16 = randul real);
+   randul principal ramane cu suma minus penalitati. Folosit de Avizier (RefreshAv, ExplicBuild, CentrBuild),
+   ListCats, RefreshFa, RpFFill, FaUnsetList. FaRealRow pentru scrierea col. 12. PaidArr: plata acopera intai penalitatile.
+ * Mod repartizare nou "Din fond de penalizari" (FondOfMode -> "Fond penalizari"): FondInvList / FondInvSpent,
+   verificarea fondului la dispozitii, registrul fondului, SitCalc (A7 = penalitati neplatite din fond, A6 fara ele).
+
+VERSIUNEA 3.39 (27.11.2026)
+---------------------------
+ * Inchide: QuitExcel programeaza InchideRegistrul (modUtil) in locul QuitNow (Module1, ramas nefolosit):
+   salveaza DbWb; daca mai sunt alte fisiere deschise (non add-in, non PERSONAL) inchide doar DbWb si
+   Registru_Central.xlam, altfel Application.Quit.
+ * Me.Repaint la sfarsitul GoTab, AcctNav, AvGo, PsNav, btnTab7/8; GiRepaint in PrNav.
+ * Texte pe ecran fara prescurtari: liste Proprietari / Solduri / Import (Apartament), Incasari (Scara, Apartament,
+   Numar chitanta, Intretinere, Fond rulment, Fond reparatii, Penalizari; capete pe doua randuri la y 264, lista la 278),
+   "Actualizeaza" in loc de "Salveaza modif.", Structura, Setari contabile, Personal, Corespondenta, Dispozitii,
+   mesaje si liste (bloc / scara / apartament), subiecte email (apartamentul), texte.txt (de exemplu, maximum).
+   Raman: "Nr. crt." si "Nr." pe formularele tiparite, "art." / "alin." / "Legea nr." (notatie legala),
+   "AG ordinara / extraordinara" (valori salvate in registru), antetele foilor de date.
+
+VERSIUNEA 3.38 (27.11.2026)
+---------------------------
+ * modFacturi: FaModeTxt (mod pe factura col. 10 > mod setat pe categorie in REPARTIZARE > altfel "NESTABILIT: <implicit>")
+   si FaUnsetList (facturile lunii fara mod stabilit; inList=False = doar cele care nu sunt inca in lista).
+ * lstFa: 8 coloane (Furnizor, Numar factura, Data, Categorie, Mod repartizare, Suma, Achitat, Sold); eticheta rosie
+   lblFaWarn sub lista. btnFaCh_Click: MsgBox Da / Nu inainte de refacerea listei daca exista facturi fara mod stabilit.
+
+VERSIUNEA 3.37 (27.11.2026)
+---------------------------
+ * Din Documente (frDc) in Contabilitate > Registre contabile (frRr), grupul "Situatii si rapoarte contabile":
+   btnRrSem (DoSemestrial), btnRrBug (DoBuget), btnRrExc (DoExcDef), btnRrChq (DoChqRange); fostele btnDc*
+   au fost redenumite, iar Do_btnRr*_Click nu mai apeleaza DcBack.
+ * frRr: randurile 256 / 290 / 324, btnRrSit la 290; fereastra frSp compacta (284, 290, 540 x 78), lblSpMsg ascunsa
+   (mesajele merg in lblRrMsg, mutat la 372).
+ * frDc reasezat; texte fara prescurtari si pe doua randuri unde nu incapeau (WordWrap + vbLf dupa crearea butonului).
+ * Incasari: eticheta "Cauta apartament / nume:" (fara "ap.").
+
+VERSIUNEA 3.36 (26.11.2026)
+---------------------------
+ * Asociatia in lucru: eticheta lblAsLucru jos, in mijloc (214, 547, 420 x 15), doar informare.
+   Lista cboAs ramane, ascunsa, ca sursa pentru SelAsId; AsInfoRefresh (modUtil) actualizeaza eticheta
+   din ReloadAsCombo si cboAs_Change. Asociatia se schimba din tabul 1 (lstAsoc).
+ * Mesajele "alege asociatia din bara de sus" devin "alege asociatia in tabul 1. Asociatie".
+ * APP_DATA = 26.11.2026.
+
+VERSIUNEA 3.35 (26.11.2026)
+---------------------------
+ * Situatia soldurilor activ / pasiv (SitBuild, modDocumente): A4 landscape, PrintArea A1:F, FitToPagesWide 1
+   (Tall 1 fara detalii), CenterHorizontally. Cheile de control nu se mai scriu in foaie: SitKey aduna cheile
+   care nu se verifica in gSitBad; daca exista, MsgBox pe ecran. Apoi intrebare Da / Nu / Anuleaza: cu detalii,
+   doar formularul sau fara tiparire. Detaliile incep pe pagina noua (HPageBreak); antetele au bordura, nu fond.
+ * PrintBW (modPersonal): scoate fondul celulelor, face textul negru si seteaza PageSetup.BlackAndWhite.
+   Apelata in PrintDirect (toate previzualizarile) si in AvOut (avizier, PrintOut).
+ * DocSheet: Cells.Delete dupa Clear, ca inaltimile vechi ale randurilor sa nu ramana de la generarea anterioara.
+
+VERSIUNEA 3.34 (26.11.2026)
+---------------------------
+ * Modul nou modDebitori. Foi noi: DEBITORI (Id, Id asoc., Debitor, Suma la preluare, Explicatie, Tip: "DIF" = lipsa
+   la preluare) si DEBITORI_SCOSI (Id, Id asoc., Id debitor, Data, Suma, Hotararea AG, Fondul, Anulata).
+ * Setari contabile > Alte solduri de deschidere: lista de debitori (lstOpDeb, Adauga / modifica, Sterge).
+   "Activ - bani lipsa" se salveaza ca debitor "Lipsa la preluare" (op_dif ramane doar pentru bani in plus).
+   op_deb / op_debx si op_dif negativ din 3.33 se muta automat in lista (DbtMigrate).
+ * Dispozitii: tipul "Recuperare de la debitor" (col. 23 = "Recuperare debitor", col. 26 = id debitor);
+   nu intra la P6 creditori diversi. Butonul "Debitori" deschide frDbt: situatia si scoaterea din evidenta.
+ * Scoaterea din evidenta scade fondul ales: ex1/ex2/chel (BuildRegistre), SUME_SPECIALE_, registrele de tiparit
+   (TrFond) si verificarea fondului de penalizari la dispozitii.
+ * SitCalc randul A5: DbtSit (preluat - recuperat - scos din evidenta, la data situatiei).
+
+VERSIUNEA 3.33 (26.11.2026)
+---------------------------
+ * Setari contabile, pct. 4: butonul "Alte solduri de deschidere" deschide fereastra frOp (BuildOpX).
+   Setari pe asociatie: op_ss (sume speciale), op_fpen (fond de penalizari), op_deb + op_debx (debitori),
+   op_dif (diferenta la preluare: pozitiva = pasiv, negativa = activ) + op_difpv (proces-verbal).
+ * Facturile de la preluare = luna cheltuielilor (sau data) inainte de luna de inceput (OpStart, OpInvIs, OpFurn);
+   intra la Pasiv - Furnizori si nu mai apar la "acte de plata nerepartizate".
+ * OpCalc include toate sumele noi (globalele gOp*); SitCalc pune debitorii si diferenta pe randurile lor.
+ * Sumele speciale si fondul de penalizari preluate intra ca sold la inceput in SUME_SPECIALE_, in fondul de
+   penalizari (gFpen) si in registrele de tiparit (TrFond).
+ * PerLockMsg: dupa validarea deschiderii, operatiile cu data dinaintea lunii de inceput sunt refuzate.
+
+VERSIUNEA 3.32 (26.11.2026)
+---------------------------
+ * CashAlerts(aid): suma "nedepusa in cont" = incasari in numerar pana ieri - depuneri, dar cel mult soldul
+   casei la sfarsitul zilei de ieri (bani in casa la inceput + intrari - iesiri din casa). Inainte nu scadea
+   platile din casa si putea arata mai mult decat exista in casa.
+
+VERSIUNEA 3.31 (26.11.2026)
+---------------------------
+ * Contabilitate: subtabul "Registre plati si incasari" devine "Registre contabile".
+ * Situatia soldurilor activ / pasiv (cod 14-6-30/d) s-a mutat din Documente in Registre contabile (butonul
+   btnRrSit). Data situatiei, Genereaza situatia, Valideaza situatia si data ultimei validari sunt intr-o
+   fereastra (frame frSp, construita de BuildSp) care apare doar la apasarea butonului; Inchide o ascunde.
+   Controalele txtDcSitD, btnDcSitVal, lbDc3 si-au pastrat numele; btnDcSold si Do_btnDcSold_Click au fost scoase.
+   Mesajele (InMsg) apar si in fereastra (lblSpMsg).
+
+VERSIUNEA 3.30 (26.11.2026)
+---------------------------
+ * Import chitante si import citiri: in previzualizare selectezi randul, alegi dedesubt apartamentul si
+   apesi Atribuie (sau "(nu se importa)"). Alegerile raman cat lucrezi cu acelasi fisier si aceeasi foaie.
+   Functii comune in modImpGen: AptLbl, AptCboFill, ManGet, ManSet, ManCheck (folosite si de extrasul bancar).
+ * Potrivirea apartamentului: numarul se ia si din texte lungi ("[Scara 7B A] Ap. 13 Aldea M."), numele fara
+   prefixe intre paranteze drepte ("[Propr] Aldea M.").
+ * Datele cu luna in litere se inteleg: "24 Nov 26", "24 noiembrie 2026", "24-nov-2026".
+
+VERSIUNEA 3.29 (25.11.2026)
+---------------------------
+ * 8. Importuri > "Facturi direct din SPV (ANAF e-Factura)": 1) datele aplicatiei inregistrate pe anaf.ro
+   (Client ID, Client Secret, Callback URL https); 2) autorizare o data cu certificatul calificat: se deschide
+   pagina ANAF in browser, adresa din bara de adrese (cu code=...) se lipeste in program in cel mult 60 s;
+   accesul tine 90 de zile si se reinnoieste singur pana la un an; 3) descarcare facturi primite (1-60 zile)
+   pe CUI-ul asociatiei in lucru -> previzualizarea importului de facturi XML.
+   Datele de acces si arhivele descarcate stau doar pe calculator, in %APPDATA%\RegistruCentral
+   (anaf_efactura.txt si spv\<CUI>\<id mesaj>); mesajele descarcate deja nu se mai cer de la ANAF.
+   Modul nou: modAnaf.bas.
+
+VERSIUNEA 3.28 (25.11.2026)
+---------------------------
+ * Tab nou "8. Importuri" (taburile de sus sunt putin mai inguste): un loc pentru toate importurile -
+   proprietari, citiri, chitante (deschid ecranele lor, butoanele vechi raman) si doua importuri noi:
+   - Facturi furnizori: Excel / CSV cu potrivirea coloanelor sau fisiere XML e-Factura din SPV (mai multe
+     odata). Furnizorul dupa CUI / denumire; furnizorii noi se adauga in Registru furnizor. Luna = luna
+     datei facturii. Nu se importa dublurile (furnizor + numar + data), datele in viitor / perioada
+     blocata, categoriile platite din fond.
+   - Extras bancar: intrarile -> incasari prin banca pe apartamente (dupa "ap 12", bloc, scara, numele
+     proprietarului); iesirile -> plati pe facturi (furnizor dupa CUI / denumire; factura dupa numar,
+     suma unei facturi sau suma tuturor). Ce nu se potriveste se atribuie in previzualizare.
+ * Avizier: "Facturi lunare" se numeste "Facturi in curs de distribuire"; "Setari lista de plata" este
+   sub-tab in Avizier (cu luna proprie), nu mai e buton in Citire index lunar.
+ * Cod comun: modImpGen.bas (motorul importurilor cu potrivirea coloanelor), FaSaveRow, PlSave, FzFillNew.
+   Module noi: modImpGen.bas, modImpFx.bas, modImpBk.bas.
+
+VERSIUNEA 3.27 (25.11.2026)
+---------------------------
+ * Contabilitate > Emite chitante / Incasari > "Importa chitante din fisier (Excel / CSV)": acelasi fel de
+   ecran ca importul de proprietari - fisier, foaie, randul cu titluri, potrivirea coloanelor (tinuta minte
+   pentru importul urmator), apoi Previzualizeaza (stare pe fiecare rand) si Importa acum.
+   Campuri: apartament, nume, bloc, scara, data, numar chitanta / document banca, suma totala, din care
+   intretinere / fond rulment / fond reparatii / penalizari, modalitate, observatii. Data si modalitatea pot
+   fi date pentru tot fisierul. Numarul din fisier se pastreaza (seria din text); fara numar - urmatorul din
+   seria curenta. Nu se importa: apartament negasit, sume gresite, data in viitor sau in perioada blocata,
+   chitanta / incasarea care exista deja, numar repetat in fisier, banca fara document. Chitantele
+   importate nu se tiparesc. Modul nou: modImpCh.bas.
+ * Fereastra Incaseaza: "Emite si tipareste" (ca pana acum) si "Emite fara tiparire" (doar salveaza).
+ * Cod comun: citirea fisierelor externe (FiRead, FiTxt, FiNum, FiCol, FiTn in modUtil) si potrivirea
+   apartamentului (AptMatch) sunt folosite de toate importurile; scrierea chitantei (ChSave) e comuna pentru
+   fereastra Incaseaza si import.
+ * Factura cu acelasi numar: mesajul arata data ca zz.ll.aaaa si suma cu doua zecimale.
+
+VERSIUNEA 3.26 (25.11.2026)
+---------------------------
+ * Setari contabile > 7. Seria si numarul chitantelor: seria (litere, cifre, cratima), primul numar si
+   "Reia numerotarea de la primul numar in fiecare an" (bifat implicit). Sub ele apare urmatoarea chitanta.
+   Numarul = cel mai mare numar folosit in aceeasi serie si perioada + 1, dar nu mai mic decat primul numar
+   (pentru un chitantier nou). Cu resetare anuala numarul are forma SERIE nr/an; fara resetare, SERIE nr.
+   Foaia CHITANTE are doua coloane noi: 20 Serie, 21 Perioada numerotarii (anul; 0 = continua). Chitantele
+   vechi sunt considerate seria CH, numerotate pe an.
+ * Documente > "Plaja chitantelor folosite (pe serii)": raport A4 landscape cu cate un rand pentru fiecare serie
+   si perioada (de la o resetare la alta): de la / pana la numarul, emise, anulate, numere lipsa, prima si
+   ultima emitere, suma incasata.
+
+VERSIUNEA 3.25 (25.11.2026)
+---------------------------
+ * Contabilitate > Emite chitante / Incasari: la "Emite chitanta" chitanta se si pregateste de tiparire -
+   se deschide previzualizarea (apesi Print acolo), fara drum inapoi la "Tipareste chitanta sel.".
+   Butonul ramane pentru retiparire. Incasarea prin banca nu are chitanta, deci nu se tipareste nimic.
+ * Format nou de tiparire "3 exemplare pe A4 landscape" (Setari contabile > Format tiparire): aceeasi
+   chitanta de 3 ori, una langa alta, cu linie punctata de taiere si "Exemplarul 1/2/3". Este formatul
+   implicit (trecut automat o data la fiecare asociatie). Cu acest format, dispozitiile se tiparesc pe A4.
+
+VERSIUNEA 3.24 (25.11.2026)
+---------------------------
+ * Contabilitate > Facturi / Bon fiscal: "Luna cheltuielilor" nu se mai afiseaza - luna listei este luna
+   datei facturii (fara data: luna aleasa in Avizier). Tabelul facturilor este mai mare; vizibile raman
+   "Pune plata pe facturile selectate" (deschide optiunile platii: data, suma, sursa, document, selectie,
+   Inregistreaza plata / Renunta) si "Corecteaza platile facturii". Au iesit de aici "Fisa furnizor" si
+   "Inapoi la incasari" (fisa furnizorului se tipareste din Registru furnizor).
+ * Penalitati facturate de furnizori: categoria "Penalizari furnizor" are implicit modul nou "Restantieri
+   (pondere restanta)" - factura se imparte apartamentelor cu restanta scadenta la sfarsitul lunii,
+   proportional cu restanta fiecaruia.
+ * O factura cu acelasi numar (si data) ca una existenta la acelasi furnizor se poate inregistra separat,
+   dupa confirmare; cea existenta nu se modifica.
+
+VERSIUNEA 3.23 (25.11.2026)
+---------------------------
+ * Facturi / Bon fiscal si Registru furnizor: categoria cheltuielii implicita poate ramane necompletata
+   ("(fara categorie - se alege in Mod repartizare)").
+ * Avizier > Facturi lunare > Mod repartizare: la fiecare factura se alege si categoria cheltuielii; la
+   salvare, furnizorul fara categorie implicita o primeste pe aceasta. "Repartizeaza luna" refuza facturile
+   fara categorie si le enumera.
+ * Modul "Incalzire (pe tip)": cand e ales (pe categorie sau pe factura), in stanga apare explicatia
+   impartirii, cu numarul de apartamente si mp pe fiecare tip si procentele asociatiei (debransati,
+   coloane, centrala proprie).
+
+VERSIUNEA 3.22 (25.11.2026)
+---------------------------
+ * Categoria noua se creeaza din Avizier > Facturi lunare > Mod repartizare si este doar a asociatiei in
+   care lucrezi (cu modul ei de repartizare). Fisierul categorii_personalizate.txt din 3.21 nu se mai foloseste.
+ * Modul de repartizare si "Se aplica la" s-au mutat din Contabilitate > Facturi / Bon fiscal in Avizier >
+   Facturi lunare > Mod repartizare, pe fiecare factura a lunii. "Se aplica la" poate fi: toata asociatia,
+   un bloc, o scara sau "Apartamente alese" (bifate individual).
+ * Factura cu un furnizor care nu e in Registru furnizor: avertizare; la confirmare furnizorul se adauga in
+   registru (cu CUI-ul si categoria facturii).
+ * Eticheta "Categorie cheltuiala implicita" in Facturi / Bon fiscal si in Registru furnizor.
+
+VERSIUNEA 3.21 (25.11.2026)
+---------------------------
+ * Inregistrarea facturilor s-a mutat din Avizier > Facturi lunare in Contabilitate > Facturi / Bon fiscal
+   (formularul din stanga: luna cheltuielilor, furnizor, numar, date, suma, categorie, mod, se aplica la,
+   observatii; Adauga / Salveaza modif. / Sterge / Formular gol). Click pe o factura din lista din dreapta o
+   incarca in formular. In dreapta raman facturile neachitate, plata si fisa furnizorului.
+ * Avizier > Facturi lunare arata facturile lunii pe toata latimea, doar pentru consultare, plus Coloane
+   lista, Mod repartizare si Repartizeaza luna.
+ * Categorie noua: butonul de langa Categorie creeaza o categorie cu modul de repartizare implicit ales,
+   valabila pentru toate asociatiile (se pastreaza in fisierul categorii_personalizate.txt, in folderul
+   programului). O denumire existenta isi schimba modul.
+
+VERSIUNEA 3.20 (25.11.2026)
+---------------------------
+ * Contabilitate > Registru furnizor: raport facturi si plati pentru furnizorii bifati (Toti / Niciunul),
+   pe toata perioada sau pe un interval de date. Fiecare furnizor are pagina lui (sold la inceputul
+   perioadei, facturi, plati, sold dupa fiecare operatiune, total, sold de plata), tiparit landscape,
+   potrivit pe latimea paginii.
+ * Acelasi raport se foloseste si pentru "Fisa furnizorului" si "Fisele tuturor furnizorilor" din plata
+   facturilor (vechiul RAPORT_FURNIZORI a fost inlocuit).
+
+VERSIUNEA 3.19 (24.11.2026)
+---------------------------
+ * Fara dubluri: din Documente au iesit Registru-jurnal, Registru-inventar si "Registre plati si
+   incasari / fonduri" (sunt in Contabilitate > Registre plati si incasari).
+ * "Repartizeaza luna" ramane doar in Avizier > Facturi lunare (Tipareste / Vizualizeaza din Liste si
+   documente lunare repartizeaza singure luna, daca lipseste lista).
+ * Lista de documente lunare foloseste aceleasi nume ca Documente: Situatia soldurilor activ / pasiv
+   (cod 14-6-30/d), Buget anual si executie, Raport semestrial venituri / cheltuieli.
+ * Foaia JURNAL_ nu se mai genereaza (registrul-jurnal 14-1-1/A se face din Registre).
+ * Foile de lucru CASA_, BANCA_, FOND_..., SUME_SPECIALE_ sunt ascunse; raman vizibile registrele de
+   tiparit (TIPAR_...).
+
+VERSIUNEA 3.18 (24.11.2026)
+---------------------------
+ * Contabilitate > Registre plati si incasari: registrele se actualizeaza la deschiderea ecranului.
+ * Filtre: toata perioada / o luna / un interval de date, plus un apartament (optional).
+ * Butoane de vizualizare si tiparire (se deschide previzualizarea), fiecare pe formularul cu codul lui:
+   Registrul-jurnal de incasari si plati (14-1-1/A, coloane numerar / banca), Registrul-inventar (14-1-2,
+   la sfarsitul perioadei), Registrul unic de venituri si cheltuieli (fara depuneri si transferuri),
+   Registrele fondului de rulment (14-6-25/a), de reparatii (14-6-25/b), sumelor speciale (14-6-25/c),
+   de penalizari (14-6-25/d), Registrul de casa (14-4-7A, o pagina pe zi, doua exemplare), registrele de
+   plati si incasari pentru casa si pentru fiecare cont bancar.
+ * Fiecare registru are sold la inceputul perioadei, totalul perioadei, sold final si semnaturile.
+ * Documente > Registru-jurnal foloseste acelasi formular 14-1-1/A.
+
+VERSIUNEA 3.17 (21.11.2026)
+---------------------------
+ * Facturi lunare: "Se aplica la" (toata asociatia / bloc / bloc si scara). Factura se imparte doar pe
+   apartamentele blocului sau scarii alese (ex. ENEL pe scara); in lista apare "doar Bloc 7B / Scara A".
+ * Facturi lunare: "Data afisarii listei" se alege la repartizare (implicit azi). Din ea curg scadenta si
+   penalizarile; apare in antetul listei.
+ * Restante: restantier = are datorii cu scadenta depasita. Lista restantierilor, notificarile si emailul
+   de notificare arata separat restanta, penalizarile si lista curenta inca in termen, plus totalul datorat.
+ * Majorari de fonduri: rata unei luni devine datorie cand se emite lista lunii (nu mai apare in avans la
+   incasari si in situatia soldurilor).
+ * Fondurile restante preluate la deschidere intra in TOTAL DE PLATA (coloana noua "Fonduri restante
+   preluate").
+ * Categorii noi: Indemnizatii (presedinte, cenzor, comitet); Cheltuieli asociatie (consumabile, transport,
+   comision banca); Penalizari furnizor (implicit pe apartament).
+ * Incasari prin banca: nu se mai emite chitanta; se scrie documentul bancii (extras / ordin de plata), care
+   apare in registre. Chitantele numerotate raman doar pentru numerar.

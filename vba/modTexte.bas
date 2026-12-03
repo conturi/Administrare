@@ -26,7 +26,7 @@ Public Function TextC(ByVal k As String) As String
         On Error GoTo 0
         If Not txWarn Then
             txWarn = True
-            MsgBox "Lipseste textul '" & k & "' din foaia " & SH_TX & " a add-in-ului." & vbCrLf & _
+            MsgRo "Lipseste textul '" & k & "' din foaia " & SH_TX & " a add-in-ului." & vbCrLf & _
                    "Reinstaleaza textele (InstaleazaRefactorizarea) sau adauga cheia in foaie.", vbExclamation
         End If
         TextC = "[text lipsa: " & k & "]"

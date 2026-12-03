@@ -25,6 +25,9 @@ Public Declare Function GetKeyState Lib "user32" (ByVal nVirtKey As Long) As Int
 #End If
 
 Public Const SH_A As String = "ASOCIATII"
+' Versiunea programului (se afiseaza in formular, dreapta jos, sub "Inchide"). Se mareste la fiecare livrare.
+Public Const APP_VER As String = "3.54"
+Public Const APP_DATA As String = "28.11.2026"
 Public Const SH_P As String = "APARTAMENTE"
 Public Const SH_B As String = "BLOCURI"
 Public Const SH_S As String = "STRUCTURA"
@@ -35,6 +38,10 @@ Public Const SH_FZ As String = "FURNIZORI"
 Public Const SH_FA As String = "FACTURI"
 Public Const SH_PL As String = "PLATI"
 Public Const SH_MJ As String = "MAJORARI"
+Public Const CAT_NONE As String = "(fara categorie - se alege la repartizare)"
+Public Const MD_RES As String = "Restantieri (pondere restanta)"
+Public Const CAT_PEN As String = "Penalizari furnizor"
+Public Const SC_APS As String = "Apartamente alese (bifeaza mai jos)"
 Public Const SH_RP As String = "REPART"
 Public Const SH_CT As String = "CITIRI"
 Public Const SH_IN As String = "INCASARI"
@@ -51,6 +58,13 @@ Public Const SH_SB As String = "SARBATORI"
 Public Const SH_SP As String = "STATPLATA"
 Public Const SH_CO As String = "CONTRACTE"
 Public Const SH_AD As String = "ADEVERINTE"
+Public Const SH_FR As String = "FOND_REPART"
+Public Const SH_SL As String = "SITUATII_SOLDURI"
+Public Const SH_DB As String = "DEBITORI"
+Public Const SH_DS As String = "DEBITORI_SCOSI"
+Public gListDt As Date
+' din ultimul CalcRest: datoria cu scadenta depasita (restanta propriu-zisa), pe apartament
+Public gRestOvd() As Double
 
 Public wndSet As Boolean
 Public inRs As Boolean
@@ -78,6 +92,7 @@ Public curPl As Long
 Public curFz As Long
 Public faAid As Long
 Public faRw() As Long
+Public faRwD() As Long
 Public plRw() As Long
 Public fzRw() As Long
 Public rpCat() As String
@@ -92,10 +107,13 @@ Public mlRws() As Long
 Public mlM As Long
 Public mlRest() As Double
 Public mlPen() As Double
+Public mlCur() As Double
 Public mlExp As String
 Public mjScK() As String
 Public mjLstRw() As Long
 Public avSub As Long
+Public prSub As Long          ' subtabul activ din 3. Proprietari (1 date, 2 solduri, 3 apometre, 4 import)
+Public aoPrIx() As Long       ' apometre: pozitia din lista proprietarilor (alfabetic) -> indexul apartamentului
 Public noPrev As Boolean
 Public avRw() As Long
 Public docTab As Boolean
@@ -139,15 +157,11 @@ Public inHit() As Long
 Public inHitN As Long
 Public inHitK As Long
 Public fzAnafD As Date
-Public fpMode As Long
 Public fpN As Long
-Public fpLn As Long
 Public fpRw() As Long
 Public fpSo() As Double
 Public fpFz() As String
 Public fpSc() As Date
-Public fpLt() As Long
-Public fpLr() As Long
 Public acSub As Long
 Public rgBal As Double
 Public gCasa As Double
@@ -166,6 +180,17 @@ Public dpFa() As Long
 Public rgN As Long
 Public rgC() As Boolean
 Public rgT() As Boolean
+Public rgA() As String
+Public gMvLim As Date
+Public mvNb As Long
+Public mvIb() As String
+Public mvLb() As String
+Public mvOp() As Double
+Public gBk() As Double
+Public dpAp() As Double
+Public dpApOn As Boolean
+Public dpPn As Long
+Public dpApCtx As String
 Public gAlert As String
 Public rgD() As Date
 Public rgDoc() As String
@@ -174,6 +199,8 @@ Public rgIn() As Double
 Public rgOut() As Double
 Public zPrevAll As Boolean
 Public cwAR() As Double
+Public cwRs() As Double
+Public fpPayOn As Boolean
 Public cwAC() As Double
 Public cwAG() As Double
 Public cRdR() As Double
@@ -182,12 +209,14 @@ Public cTip() As Long
 Public cSU() As Double
 Public cPDeb As Double
 Public cPCol As Double
+Public cPCp As Double          ' % din costul /mp al bransatilor platit de cei cu centrala proprie
 Public cHeatGap As Double
 Public plFaRw() As Long
 Public fastDepth As Long
 Public calcPrev As Long
 Public ncSt As Collection
 Public ncPr As Collection
+Public ncIp As Collection
 Public aoRw() As Long
 Public aoB As String
 Public aoS As String
@@ -231,6 +260,7 @@ Public Sub ResetState()
     Erase apRow
     apN = 0
     curAp = 0
+    prSub = 1
     curAs = 0
     Erase lstAsRow
     Erase stRw
@@ -244,6 +274,7 @@ Public Sub ResetState()
     curFz = 0
     faAid = 0
     Erase faRw
+    Erase faRwD
     Erase plRw
     Erase fzRw
     Erase rpCat
@@ -258,6 +289,7 @@ Public Sub ResetState()
     mlM = 0
     Erase mlRest
     Erase mlPen
+    Erase mlCur
     mlExp = vbNullString
     Erase mjScK
     Erase mjLstRw
@@ -305,15 +337,11 @@ Public Sub ResetState()
     inHitN = 0
     inHitK = 0
     fzAnafD = 0
-    fpMode = 0
     fpN = 0
-    fpLn = 0
     Erase fpRw
     Erase fpSo
     Erase fpFz
     Erase fpSc
-    Erase fpLt
-    Erase fpLr
     acSub = 0
     rgBal = 0
     gCasa = 0
@@ -332,6 +360,17 @@ Public Sub ResetState()
     rgN = 0
     Erase rgC
     Erase rgT
+    Erase rgA
+    gMvLim = 0
+    mvNb = 0
+    Erase mvIb
+    Erase mvLb
+    Erase mvOp
+    Erase gBk
+    Erase dpAp
+    dpApOn = False
+    dpPn = 0
+    dpApCtx = vbNullString
     gAlert = vbNullString
     Erase rgD
     Erase rgDoc
@@ -354,6 +393,7 @@ Public Sub ResetState()
     calcPrev = 0
     Set ncSt = Nothing
     Set ncPr = Nothing
+    Set ncIp = Nothing
     Erase aoRw
     aoB = vbNullString
     aoS = vbNullString

@@ -79,7 +79,7 @@ Public Sub UpdateTot()
         For r = 2 To n
             If VS(v, r, 1) = sid Then
                 cnt = cnt + 1
-                If VS(v, r, 6) = "" Or VD(v, r, 11) <= 0 Then inc = inc + 1
+                If ApMissingV(v, r) <> "" Then inc = inc + 1
                 s = s + VD(v, r, 11)
                 st = st + VD(v, r, 25)
                 q = q + VD(v, r, 14)
@@ -110,7 +110,7 @@ End Sub
 Public Sub ListAp()
     Dim ws As Worksheet, r As Long, n As Long, aid As Long, f As String, hay As String, ok As Boolean
     Dim i As Long, j As Long, tk As String, tr As Long, keys() As String, rws() As Long, m As Long
-    Dim v As Variant, arr() As String, sid As String
+    Dim v As Variant, arr() As String, sid As String, totS As Double, q As Double
     Set ws = WsP()
     aid = SelAsId()
     Ctl("lstAp").Clear
@@ -124,6 +124,9 @@ Public Sub ListAp()
     sid = CStr(aid)
     ReDim keys(0 To n)
     ReDim rws(0 To n)
+    For r = 2 To n
+        If VS(v, r, 1) = sid Then totS = totS + VD(v, r, 11)
+    Next r
     For r = 2 To n
         If VS(v, r, 1) = sid Then
             ok = True
@@ -162,11 +165,21 @@ Public Sub ListAp()
             arr(i, 2) = VS(v, rws(i), 5)
             arr(i, 3) = Trim$(VS(v, rws(i), 6) & " " & VS(v, rws(i), 7))
             arr(i, 4) = Format$(VD(v, rws(i), 11), "0.00")
-            arr(i, 5) = Format$(VD(v, rws(i), 14), "0.0000")
+            ' cota se calculeaza aici (formula din foaie poate fi inca necalculata dupa import)
+            If VS(v, rws(i), 13) <> "" Then
+                q = VD(v, rws(i), 13)
+            ElseIf totS > 0 Then
+                q = VD(v, rws(i), 11) / totS * 100
+            Else
+                q = 0
+            End If
+            arr(i, 5) = Format$(q, "0.0000")
         Next i
         Ctl("lstAp").List = arr
     End If
     apN = m
+    PrSelRefresh
+    PrCopyFill
 End Sub
 
 Public Sub Do_txtCauta_Change()
@@ -195,7 +208,7 @@ Public Sub ShowAp(ByVal r As Long)
     SetT "txtCnp", CellS(ws, r, 8)
     SetT "txtTel", CellS(ws, r, 9)
     SetT "txtMail", CellS(ws, r, 10)
-    SetT "txtSup", Format$(CellD(ws, r, 11), "0.00")
+    SetT "txtSup", NumTxt(CellD(ws, r, 11))
     SetT "txtObs", CellS(ws, r, 15)
     SetTip CellS(ws, r, 16)
     SetT "txtCam", CellS(ws, r, 17)
@@ -205,6 +218,9 @@ Public Sub ShowAp(ByVal r As Long)
     SetN "txtPenR", ws, r, 20
     SetN "txtFr", ws, r, 21
     SetN "txtFrep", ws, r, 22
+    SetN "txtLunaC", ws, r, 27
+    SetN "txtFrR", ws, r, 28
+    SetN "txtFrepR", ws, r, 29
     SetN "txtAlt", ws, r, 23
     SetT "txtAltD", CellS(ws, r, 24)
     SetN "txtSet", ws, r, 25
@@ -212,7 +228,7 @@ Public Sub ShowAp(ByVal r As Long)
     If man <> "" Then
         Ctl("chkMan").Value = True
         Ctl("txtCotaM").Enabled = True
-        SetT "txtCotaM", Format$(CellD(ws, r, 13), "0.0000")
+        SetT "txtCotaM", NumTxt(CellD(ws, r, 13), "0.0000")
     Else
         Ctl("chkMan").Value = False
         Ctl("txtCotaM").Enabled = False
@@ -222,8 +238,11 @@ Public Sub ShowAp(ByVal r As Long)
     ShowCnp
     ShowCota
     Msg ""
+    PrApShow r
     ShowApInfo
     SoldVis
+    SoInfo
+    SoShowSel
 End Sub
 
 Public Sub NewAp()
@@ -249,6 +268,9 @@ Public Sub NewAp()
     SetT "txtPenR", ""
     SetT "txtFr", ""
     SetT "txtFrep", ""
+    SetT "txtLunaC", ""
+    SetT "txtFrR", ""
+    SetT "txtFrepR", ""
     SetT "txtAlt", ""
     SetT "txtAltD", ""
     SetT "txtSet", ""
@@ -256,11 +278,15 @@ Public Sub NewAp()
     Ctl("chkMan").Value = False
     Ctl("txtCotaM").Enabled = False
     busy = old
+    PrApSet ""
+    PrApVis
     ShowCnp
     ShowCota
     Msg ""
     ShowApInfo
     SoldVis
+    SoInfo
+    SoShowSel
 End Sub
 
 ' ------------------------------------------------------------
@@ -358,18 +384,23 @@ Public Sub Do_btnSalv_Click()
         Msg "Completeaza numele proprietarului."
         Exit Sub
     End If
-    If Not IsNum(Gt("txtSup")) Then
-        Msg "Suprafata utila trebuie sa fie un numar (ex. 52.40)."
-        Exit Sub
-    End If
-    sup = ToD(Gt("txtSup"))
-    If sup <= 0 Then
-        Msg "Suprafata utila trebuie sa fie mai mare ca zero."
-        Exit Sub
+    ' la garaj / boxa suprafata utila e optionala (fara ea garajul nu participa la cheltuielile pe cota parte)
+    If Norm(Ctl("cboTip").Text) = Norm("Garaj / boxa") And Gt("txtSup") = "" Then
+        sup = 0
+    Else
+        If Not IsNum(Gt("txtSup")) Then
+            Msg "Suprafata utila trebuie sa fie un numar (de exemplu 52.40)."
+            Exit Sub
+        End If
+        sup = ToD(Gt("txtSup"))
+        If sup < 0 Or (sup = 0 And Norm(Ctl("cboTip").Text) <> Norm("Garaj / boxa")) Then
+            Msg "Suprafata utila trebuie sa fie mai mare ca zero."
+            Exit Sub
+        End If
     End If
     If cnp <> "" Then
         If Not CnpOk(cnp) Then
-            If MsgBox("CNP-ul pare invalid. Salvezi oricum?", vbYesNo + vbQuestion, "CNP") = vbNo Then Exit Sub
+            If MsgRo("CNP-ul pare invalid. Salvezi oricum?", vbYesNo + vbQuestion, "CNP") = vbNo Then Exit Sub
         End If
     End If
     If mail <> "" Then
@@ -406,6 +437,9 @@ Public Sub Do_btnSalv_Click()
     If Not FinOk("txtPenR", "Restanta - penalitati") Then Exit Sub
     If Not FinOk("txtFr", "Fond rulment achitat") Then Exit Sub
     If Not FinOk("txtFrep", "Fond reparatii achitat") Then Exit Sub
+    If Not FinOk("txtLunaC", "Datorie luna curenta") Then Exit Sub
+    If Not FinOk("txtFrR", "Fond rulment restant") Then Exit Sub
+    If Not FinOk("txtFrepR", "Fond reparatii restant") Then Exit Sub
     If Not FinOk("txtAlt", "Alte fonduri achitate") Then Exit Sub
     If Not FinOk("txtSet", "SET (suprafata energo-termica)") Then Exit Sub
 
@@ -427,14 +461,16 @@ Public Sub Do_btnSalv_Click()
     lockOp = OpLocked(aid)
     If lockOp Then
         If isNew Then
-            If ToD(Gt("txtRest")) <> 0 Or ToD(Gt("txtPenR")) <> 0 Or ToD(Gt("txtFr")) <> 0 Or ToD(Gt("txtFrep")) <> 0 Or ToD(Gt("txtAlt")) <> 0 Then
+            If ToD(Gt("txtRest")) <> 0 Or ToD(Gt("txtPenR")) <> 0 Or ToD(Gt("txtFr")) <> 0 Or ToD(Gt("txtFrep")) <> 0 Or ToD(Gt("txtAlt")) <> 0 Or _
+               ToD(Gt("txtLunaC")) <> 0 Or ToD(Gt("txtFrR")) <> 0 Or ToD(Gt("txtFrepR")) <> 0 Then
                 Msg TextC("Do_btnSalv_Click_001")
                 Exit Sub
             End If
         Else
             If Abs(ToD(Gt("txtRest")) - CellD(ws, curAp, 19)) > 0.005 Or Abs(ToD(Gt("txtPenR")) - CellD(ws, curAp, 20)) > 0.005 Or _
                Abs(ToD(Gt("txtFr")) - CellD(ws, curAp, 21)) > 0.005 Or Abs(ToD(Gt("txtFrep")) - CellD(ws, curAp, 22)) > 0.005 Or _
-               Abs(ToD(Gt("txtAlt")) - CellD(ws, curAp, 23)) > 0.005 Then
+               Abs(ToD(Gt("txtAlt")) - CellD(ws, curAp, 23)) > 0.005 Or Abs(ToD(Gt("txtLunaC")) - CellD(ws, curAp, 27)) > 0.005 Or _
+               Abs(ToD(Gt("txtFrR")) - CellD(ws, curAp, 28)) > 0.005 Or Abs(ToD(Gt("txtFrepR")) - CellD(ws, curAp, 29)) > 0.005 Then
                 Msg TextC("Do_btnSalv_Click_002")
                 Exit Sub
             End If
@@ -475,6 +511,12 @@ Public Sub Do_btnSalv_Click()
     ws.Cells(rr, 14).Formula = "=IF(M" & rr & "<>"""",M" & rr & ",L" & rr & ")"
     ws.Cells(rr, 15).Value = Gt("txtObs")
     ws.Cells(rr, 16).Value = Ctl("cboTip").Text
+    ws.Cells(rr, COL_GL).NumberFormat = "@"
+    If Norm(Ctl("cboTip").Text) = Norm("Garaj / boxa") Then
+        If Norm(PrApKey()) = Norm(bl & "|" & sc & "|" & ap) Then ws.Cells(rr, COL_GL).Value = "" Else ws.Cells(rr, COL_GL).Value = PrApKey()
+    Else
+        ws.Cells(rr, COL_GL).Value = ""
+    End If
     PutNum ws, rr, 17, "txtCam"
     PutNum ws, rr, 26, "txtPers"
     ws.Cells(rr, 18).Value = Ctl("cboInc").Text
@@ -484,6 +526,9 @@ Public Sub Do_btnSalv_Click()
         PutNum ws, rr, 21, "txtFr"
         PutNum ws, rr, 22, "txtFrep"
         PutNum ws, rr, 23, "txtAlt"
+        PutNum ws, rr, 27, "txtLunaC"
+        PutNum ws, rr, 28, "txtFrR"
+        PutNum ws, rr, 29, "txtFrepR"
     End If
     ws.Cells(rr, 24).Value = Gt("txtAltD")
     PutNum ws, rr, 25, "txtSet"
@@ -491,9 +536,11 @@ Public Sub Do_btnSalv_Click()
     If Not isNew Then
         If Norm(oB) <> Norm(bl) Or Norm(oS) <> Norm(sc) Or Norm(oA) <> Norm(ap) Then
             RenameApo aid, oB, oS, oA, bl, sc, ap
+            PrGarRelink aid, oB & "|" & oS & "|" & oA, bl & "|" & sc & "|" & ap
         End If
     End If
     ws.Range(ws.Cells(rr, 19), ws.Cells(rr, 23)).NumberFormat = "0.00"
+    ws.Range(ws.Cells(rr, 27), ws.Cells(rr, 29)).NumberFormat = "0.00"
     ws.Range(ws.Cells(rr, 11), ws.Cells(rr, 11)).NumberFormat = "0.00"
     ws.Range(ws.Cells(rr, 12), ws.Cells(rr, 14)).NumberFormat = "0.0000"
 
@@ -504,9 +551,10 @@ Public Sub Do_btnSalv_Click()
     UpdateTot
     ReloadAsList
     RebuildIfAny aid
+    If Norm(Ctl("cboTip").Text) = Norm("Garaj / boxa") Then PrStGarSync aid, bl, sc
     If isNew Then
         NewAp
-        Msg "Apartament adaugat."
+        Msg "Proprietate adaugata."
     Else
         curAp = rr
         ShowCota
@@ -517,14 +565,20 @@ Public Sub Do_btnSalv_Click()
 End Sub
 
 Public Sub Do_btnSterge_Click()
+    Dim dB As String, dS As String, dG As Boolean
     If curAp = 0 Then
-        Msg "Selecteaza un apartament din lista."
+        Msg "Selecteaza o proprietate din lista."
         Exit Sub
     End If
-    If MsgBox("Stergi apartamentul " & Gt("txtAp") & " (" & Gt("txtNume") & ")?", _
+    If MsgRo("Stergi proprietatea " & Gt("txtAp") & " (" & Gt("txtNume") & ")?", _
               vbYesNo + vbExclamation, "Stergere") = vbNo Then Exit Sub
+    dB = CellS(WsP(), curAp, 3)
+    dS = CellS(WsP(), curAp, 4)
+    dG = (Norm(CellS(WsP(), curAp, 16)) = Norm("Garaj / boxa"))
     DelApoOf SelAsId(), CellS(WsP(), curAp, 3), CellS(WsP(), curAp, 4), CellS(WsP(), curAp, 5)
+    PrGarRelink SelAsId(), CellS(WsP(), curAp, 3) & "|" & CellS(WsP(), curAp, 4) & "|" & CellS(WsP(), curAp, 5), ""
     WsP().Rows(curAp).Delete
+    If dG Then PrStGarSync SelAsId(), dB, dS
     RebuildIfAny SelAsId()
     busy = True
     FillBlocScara
@@ -533,7 +587,7 @@ Public Sub Do_btnSterge_Click()
     ListAp
     UpdateTot
     ReloadAsList
-    Msg "Apartament sters."
+    Msg "Proprietate stearsa."
     Ctl("lblMsg").ForeColor = RGB(0, 120, 0)
 End Sub
 
@@ -582,24 +636,53 @@ Public Sub NewAsocFile()
     Dim tpl As String, nm As String, fp As String, nwb As Workbook
     tpl = CentralDir() & "Sablon_Asociatie.xlsm"
     If Dir(tpl) = "" Then
-        MsgBox "Nu gasesc sablonul: " & tpl, vbExclamation
+        MsgRo "Nu gasesc sablonul: " & tpl, vbExclamation
         Exit Sub
     End If
     nm = "Asociatie_noua_" & Format$(Now, "yyyymmdd_hhnnss")
     fp = DbWb.Path & "\" & nm & ".xlsm"
     If Dir(fp) <> "" Then
-        MsgBox "Exista deja fisierul " & fp, vbExclamation
+        MsgRo "Exista deja fisierul " & fp, vbExclamation
         Exit Sub
     End If
     FileCopy tpl, fp
+    Application.EnableEvents = False
+    Set nwb = Workbooks.Open(fp)
+    Application.EnableEvents = True
+    EmptyAsocWb nwb
+    nwb.Save
+    nwb.Close False
     Set nwb = Workbooks.Open(fp)
     Unload frmProprietari
+End Sub
+
+' fisierul nou porneste gol chiar daca sablonul a fost folosit: raman doar capetele de tabel,
+' foile generate pentru asociatii (LP_1, CASA_1, ...) se sterg; listele comune (functii, sarbatori, texte) raman
+Public Sub EmptyAsocWb(ByVal wb As Workbook)
+    Dim i As Long, ws As Worksheet, nm As String, n As Long
+    Application.DisplayAlerts = False
+    For i = wb.Worksheets.Count To 1 Step -1
+        Set ws = wb.Worksheets(i)
+        nm = ws.Name
+        If nm = "START" Or nm = "FUNCTII" Or nm = "SARBATORI" Or nm = "TEXTE" Then
+        ElseIf nm Like "*_#*" Or nm = "RAPORT_APOMETRE" Then
+            ws.Delete
+        Else
+            n = ws.UsedRange.Row + ws.UsedRange.Rows.Count
+            If n > 2 Then ws.Range(ws.Rows(2), ws.Rows(n)).Delete
+        End If
+    Next i
+    Application.DisplayAlerts = True
 End Sub
 
 Public Sub RenameDbFile(ByVal den As String)
     Dim nm As String, i As Long, ch As String, op As String, np As String, k As Long
     If Left$(DbWb.Name, 14) <> "Asociatie_noua" Then Exit Sub
-    nm = Trim$(den)
+    ' ghilimelele din denumire (ASOCIATIA DE PROPRIETARI "7 AB") se scot, nu devin "_"
+    nm = Trim$(Replace(Replace(Replace(den, """", ""), ChrW(8222), ""), ChrW(8221), ""))
+    Do While InStr(nm, "  ") > 0
+        nm = Replace(nm, "  ", " ")
+    Loop
     For i = 1 To Len("\/:*?""<>|")
         ch = Mid$("\/:*?""<>|", i, 1)
         nm = Replace(nm, ch, "_")
@@ -803,4 +886,353 @@ Public Sub Do_btnAsCui_Click()
         Ctl("lblAsMsg").ForeColor = RGB(160, 0, 0)
         Ctl("lblAsMsg").Caption = "ATENTIE - starea la Agentia Nationala de Administrare Fiscala: " & cls & ". " & det
     End If
+End Sub
+
+
+' ============================================================
+'  Subtaburile din 3. Proprietari: Date proprietari / Preluare solduri / Apometre / Import date
+' ============================================================
+
+Public Sub PrPaint()
+    Dim i As Long, c As Object, vis As Boolean
+    On Error Resume Next
+    vis = (Ctl("mpMain").Value = 2)
+    If prSub < 1 Or prSub > 4 Then prSub = 1
+    For i = 1 To 4
+        Set c = Ctl("btnPr" & CStr(i))
+        c.Visible = vis
+        If i = prSub Then
+            c.BackColor = RGB(31, 78, 121)
+            c.ForeColor = RGB(255, 255, 255)
+        Else
+            c.BackColor = RGB(221, 235, 247)
+            c.ForeColor = RGB(0, 0, 0)
+        End If
+    Next i
+End Sub
+
+Public Sub PrNav(ByVal k As Long)
+    CalHide
+    If k > 1 And SelAsId() = 0 Then
+        Msg "Selecteaza mai intai o asociatie."
+        Exit Sub
+    End If
+    Ctl("frAo").Visible = False
+    Ctl("frImp").Visible = False
+    Ctl("frSo").Visible = False
+    Select Case k
+        Case 2
+            PageVis ncPr, False
+            SoLunaFill
+            SoFill
+            SoldVis
+            SoShowSel
+            Ctl("lblSoMsg").Caption = ""
+            Ctl("frSo").Visible = True
+            Ctl("frSo").ZOrder 0
+        Case 3
+            If curAp = 0 And apN > 0 Then ShowIdx 0
+            If curAp = 0 Then
+                Msg "Nu exista apartamente in lista. Adauga-le mai intai."
+                k = 1
+                PageVis ncPr, True
+            Else
+                AoSelFill
+                Do_btnApo_Click
+            End If
+        Case 4
+            Do_btnImp_Click
+        Case Else
+            k = 1
+            PageVis ncPr, True
+            Ctl("txtAsF").Visible = False
+            SoldVis
+            ShowApInfo
+            UpdateTot
+    End Select
+    prSub = k
+    PrPaint
+    GiRepaint
+End Sub
+
+' dupa reincarcarea listei de apartamente, reimprospateaza si selectoarele din subtaburi
+Public Sub PrSelRefresh()
+    On Error Resume Next
+    If Ctl("frSo").Visible Then SoFill
+    If Ctl("frAo").Visible Then AoSelFill
+End Sub
+
+' ---------------- Preluare solduri ----------------
+
+Private Function SoN(ByVal x As Double) As String
+    If Abs(x) < 0.005 Then SoN = "" Else SoN = NumTxt(x)
+End Function
+
+Public Sub SoFill()
+    Dim ws As Worksheet, n As Long, v As Variant, i As Long, r As Long, arr() As String, old As Boolean
+    Dim tR As Double, tL As Double, tP As Double, tF As Double, tFR As Double, tE As Double, tER As Double, tA As Double
+    old = busy
+    busy = True
+    Ctl("lstSo").Clear
+    Set ws = WsP()
+    n = LastRow(ws)
+    If apN > 0 And n >= 2 Then
+        v = Blk(ws, n)
+        ReDim arr(0 To apN - 1, 0 To 10)
+        For i = 0 To apN - 1
+            r = apRow(i)
+            arr(i, 0) = VS(v, r, 3)
+            arr(i, 1) = VS(v, r, 4)
+            arr(i, 2) = VS(v, r, 5)
+            arr(i, 3) = Trim$(VS(v, r, 6) & " " & VS(v, r, 7))
+            arr(i, 4) = SoN(VD(v, r, 27))
+            arr(i, 5) = SoN(VD(v, r, 19))
+            arr(i, 6) = SoN(VD(v, r, 20))
+            arr(i, 7) = SoN(VD(v, r, 21))
+            arr(i, 8) = SoN(VD(v, r, 28))
+            arr(i, 9) = SoN(VD(v, r, 22))
+            arr(i, 10) = SoN(VD(v, r, 29))
+            tR = tR + VD(v, r, 19): tL = tL + VD(v, r, 27): tP = tP + VD(v, r, 20)
+            tF = tF + VD(v, r, 21): tFR = tFR + VD(v, r, 28)
+            tE = tE + VD(v, r, 22): tER = tER + VD(v, r, 29): tA = tA + VD(v, r, 23)
+        Next i
+        Ctl("lstSo").List = arr
+        For i = 0 To apN - 1
+            If apRow(i) = curAp Then Ctl("lstSo").ListIndex = i
+        Next i
+    End If
+    Ctl("lblSoTot").Caption = "TOTAL: luna curenta " & NumTxt(tL) & "  |  restante " & NumTxt(tR) & "  |  penalitati " & NumTxt(tP) & vbLf & _
+        "Fond rulment: achitat " & NumTxt(tF) & ", restant " & NumTxt(tFR) & "  |  Fond reparatii: achitat " & NumTxt(tE) & ", restant " & NumTxt(tER) & "  |  Alte fonduri " & NumTxt(tA)
+    busy = old
+End Sub
+
+Public Sub SoShowSel()
+    Dim ws As Worksheet
+    On Error Resume Next
+    If curAp = 0 Then
+        Ctl("lblSoAp").Caption = "Alege apartamentul din lista din stanga."
+        Exit Sub
+    End If
+    Set ws = WsP()
+    Ctl("lblSoAp").Caption = "Bloc " & CellS(ws, curAp, 3) & ", Scara " & CellS(ws, curAp, 4) & ", Apartament " & CellS(ws, curAp, 5) & _
+        vbLf & Trim$(CellS(ws, curAp, 6) & " " & CellS(ws, curAp, 7))
+End Sub
+
+'  rezumatul soldurilor apartamentului, in coloana din dreapta a subtabului Date proprietari
+Public Sub SoInfo()
+    Dim ws As Worksheet, s As String
+    On Error Resume Next
+    If curAp = 0 Then
+        Ctl("lblSoSum").Caption = ""
+        Exit Sub
+    End If
+    Set ws = WsP()
+    s = "Luna curenta " & NumTxt(CellD(ws, curAp, 27)) & "  |  restanta " & NumTxt(CellD(ws, curAp, 19)) & vbLf & _
+        "Penalitati " & NumTxt(CellD(ws, curAp, 20)) & vbLf & _
+        "Fond rulment: achitat " & NumTxt(CellD(ws, curAp, 21)) & ", restant " & NumTxt(CellD(ws, curAp, 28)) & vbLf & _
+        "Fond reparatii: achitat " & NumTxt(CellD(ws, curAp, 22)) & ", restant " & NumTxt(CellD(ws, curAp, 29)) & vbLf & _
+        "(se modifica in subtabul Preluare solduri)"
+    Ctl("lblSoSum").Caption = s
+End Sub
+
+Public Sub Do_lstSo_Click()
+    Dim i As Long
+    If busy Then Exit Sub
+    i = Ctl("lstSo").ListIndex
+    If i < 0 Or i >= apN Then Exit Sub
+    busy = True
+    Ctl("lstAp").ListIndex = i
+    busy = False
+    ShowAp apRow(i)
+    Ctl("lblSoMsg").Caption = ""
+End Sub
+
+Private Sub SoMsg(ByVal t As String, ByVal ok As Boolean)
+    If ok Then
+        Ctl("lblSoMsg").ForeColor = RGB(0, 120, 0)
+    Else
+        Ctl("lblSoMsg").ForeColor = RGB(160, 0, 0)
+    End If
+    Ctl("lblSoMsg").Caption = t
+End Sub
+
+Public Sub Do_btnSoSalv_Click()
+    Dim aid As Long, ws As Worksheet, k As Variant, lb As Variant, i As Long, nm As String, keep As Long
+    aid = SelAsId()
+    If aid = 0 Then Exit Sub
+    If curAp = 0 Then
+        SoMsg "Alege mai intai apartamentul din lista.", False
+        Exit Sub
+    End If
+    If HasLedger(aid) Then
+        SoMsg "Soldurile de inceput nu se mai pot modifica: prima luna a fost generata.", False
+        Exit Sub
+    End If
+    If OpLocked(aid) Then
+        SoMsg TextC("Do_btnSalv_Click_002"), False
+        Exit Sub
+    End If
+    k = Array("txtLunaC", "txtRest", "txtPenR", "txtFr", "txtFrR", "txtFrep", "txtFrepR", "txtAlt")
+    lb = Array("Datorie luna curenta", "Restanta - datorie", "Restanta - penalitati", "Fond rulment achitat", "Fond rulment restant", _
+               "Fond reparatii achitat", "Fond reparatii restant", "Alte fonduri achitate")
+    For i = 0 To UBound(k)
+        nm = CStr(k(i))
+        If Gt(nm) <> "" And Not IsNum(Gt(nm)) Then
+            SoMsg CStr(lb(i)) & ": scrie o suma pozitiva (de exemplu 125.50 sau 125,50).", False
+            FocusC nm
+            Exit Sub
+        End If
+    Next i
+    Set ws = WsP()
+    PutNum ws, curAp, 19, "txtRest"
+    PutNum ws, curAp, 20, "txtPenR"
+    PutNum ws, curAp, 21, "txtFr"
+    PutNum ws, curAp, 22, "txtFrep"
+    PutNum ws, curAp, 23, "txtAlt"
+    ws.Cells(curAp, 24).Value = Gt("txtAltD")
+    PutNum ws, curAp, 27, "txtLunaC"
+    PutNum ws, curAp, 28, "txtFrR"
+    PutNum ws, curAp, 29, "txtFrepR"
+    ws.Range(ws.Cells(curAp, 19), ws.Cells(curAp, 23)).NumberFormat = "0.00"
+    ws.Range(ws.Cells(curAp, 27), ws.Cells(curAp, 29)).NumberFormat = "0.00"
+    keep = curAp
+    SoFill
+    ShowAp keep
+    RebuildIfAny aid
+    SoMsg "Soldurile au fost salvate pentru " & Replace(Ctl("lblSoAp").Caption, vbLf, " - ") & ".", True
+End Sub
+
+' ---------------- Apometre: alegerea apartamentului / proprietarului ----------------
+
+Public Sub AoSelFill()
+    Dim ws As Worksheet, v As Variant, n As Long, i As Long, j As Long, r As Long, old As Boolean
+    Dim nm() As String, ord() As Long, t As Long
+    old = busy
+    busy = True
+    Ctl("cboAoAp").Clear
+    Ctl("cboAoPr").Clear
+    Set ws = WsP()
+    n = LastRow(ws)
+    If apN = 0 Or n < 2 Then
+        busy = old
+        Exit Sub
+    End If
+    v = Blk(ws, n)
+    ReDim nm(0 To apN - 1)
+    ReDim ord(0 To apN - 1)
+    ReDim aoPrIx(0 To apN - 1)
+    For i = 0 To apN - 1
+        r = apRow(i)
+        Ctl("cboAoAp").AddItem "Bloc " & VS(v, r, 3) & ", Scara " & VS(v, r, 4) & ", Apartament " & VS(v, r, 5)
+        nm(i) = Trim$(VS(v, r, 6) & " " & VS(v, r, 7))
+        If nm(i) = "" Then nm(i) = "(fara nume)"
+        nm(i) = nm(i) & "  -  apartament " & VS(v, r, 5)
+        ord(i) = i
+    Next i
+    For i = 1 To apN - 1
+        t = ord(i)
+        j = i - 1
+        Do While j >= 0
+            If Norm(nm(ord(j))) <= Norm(nm(t)) Then Exit Do
+            ord(j + 1) = ord(j)
+            j = j - 1
+        Loop
+        ord(j + 1) = t
+    Next i
+    For i = 0 To apN - 1
+        Ctl("cboAoPr").AddItem nm(ord(i))
+        aoPrIx(i) = ord(i)
+    Next i
+    busy = old
+    AoSelSync
+End Sub
+
+Public Sub AoSelSync()
+    Dim i As Long, old As Boolean
+    old = busy
+    busy = True
+    On Error Resume Next
+    For i = 0 To apN - 1
+        If apRow(i) = curAp Then Ctl("cboAoAp").ListIndex = i
+        If apRow(aoPrIx(i)) = curAp Then Ctl("cboAoPr").ListIndex = i
+    Next i
+    busy = old
+End Sub
+
+Private Sub AoGo(ByVal i As Long)
+    If i < 0 Or i >= apN Then Exit Sub
+    busy = True
+    Ctl("lstAp").ListIndex = i
+    busy = False
+    ShowAp apRow(i)
+    RefreshAo
+    AoSelSync
+End Sub
+
+Public Sub Do_cboAoAp_Change()
+    If busy Then Exit Sub
+    AoGo Ctl("cboAoAp").ListIndex
+End Sub
+
+Public Sub Do_cboAoPr_Change()
+    Dim k As Long
+    If busy Then Exit Sub
+    k = Ctl("cboAoPr").ListIndex
+    If k < 0 Then Exit Sub
+    AoGo aoPrIx(k)
+End Sub
+
+' ---------------- Luna soldurilor (luna de la care se foloseste programul) ----------------
+'  Se alege luna ULTIMEI liste de dinainte de program (cea din care s-a introdus datoria lunii curente).
+'  In ASOCIATII col. 14 se pastreaza luna de inceput a programului = luna aleasa + 1.
+
+Public Sub SoLunaFill()
+    Dim aid As Long, ds As Date, b As Date, i As Long, old As Boolean
+    old = busy
+    busy = True
+    aid = SelAsId()
+    Ctl("cboSoLuna").Clear
+    b = DateSerial(Year(Date), Month(Date), 1)
+    For i = -36 To 3
+        Ctl("cboSoLuna").AddItem LunaTxt(DateAdd("m", i, b))
+    Next i
+    If aid > 0 Then
+        If LunaOf(aid, ds) Then SelCombo "cboSoLuna", LunaTxt(DateSerial(Year(ds), Month(ds) - 1, 1)), True
+    End If
+    busy = old
+    SoLunaInfo
+End Sub
+
+Public Sub SoLunaInfo()
+    Dim aid As Long, ds As Date
+    aid = SelAsId()
+    If aid > 0 Then
+        If LunaOf(aid, ds) Then
+            Ctl("lblSoLunaInfo").Caption = "Prima lista din program: " & LunaTxt(ds)
+            Ctl("lbLc").Caption = "Datorie " & LunaTxt(DateSerial(Year(ds), Month(ds) - 1, 1)) & " (lei)"
+            Exit Sub
+        End If
+    End If
+    Ctl("lblSoLunaInfo").Caption = "Alege luna soldurilor."
+    Ctl("lbLc").Caption = "Datorie luna curenta (lei)"
+End Sub
+
+Public Sub Do_cboSoLuna_Change()
+    Dim aid As Long, d As Date, ds As Date, ar As Long
+    If busy Then Exit Sub
+    aid = SelAsId()
+    If aid = 0 Then Exit Sub
+    If Not ParseMon(Ctl("cboSoLuna").Text, d) Then Exit Sub
+    If HasLedger(aid) Then
+        SoMsg "Luna soldurilor nu se mai poate schimba: prima luna a fost generata.", False
+        SoLunaFill
+        Exit Sub
+    End If
+    ds = DateSerial(Year(d), Month(d) + 1, 1)
+    ar = AsRowOf(aid)
+    WsA().Cells(ar, 14).Value = ds
+    WsA().Cells(ar, 14).NumberFormat = "[$-418]mmmm yyyy"
+    RebuildIfAny aid
+    SoLunaInfo
+    SoMsg "Luna soldurilor: " & LunaTxt(d) & ". Programul face prima lista de plata pentru " & LunaTxt(ds) & ".", True
 End Sub

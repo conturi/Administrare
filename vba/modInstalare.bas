@@ -34,6 +34,12 @@ Public Sub InstaleazaRefactorizarea()
         Exit Sub
     End If
     On Error GoTo 0
+    ' deschis doar in citire (de exemplu inca folosit de o asociatie): il facem modificabil, altfel salvarea nu merge
+    If wb.ReadOnly Then
+        On Error Resume Next
+        wb.ChangeFileAccess xlReadWrite
+        On Error GoTo 0
+    End If
     If vbp.Protection <> 0 Then
         MsgBox "Proiectul VBA este protejat cu parola. Deblocheaza-l in VBE si reincearca.", vbExclamation
         Exit Sub
@@ -41,9 +47,16 @@ Public Sub InstaleazaRefactorizarea()
 
     Set fd = Application.FileDialog(msoFileDialogFolderPicker)
     fd.Title = "Alege folderul cu fisierele mod*.bas si frmProprietari_cod.txt"
+    fd.ButtonName = "Alege folderul"
     If fd.Show <> -1 Then Exit Sub
     dirp = fd.SelectedItems(1)
     If Right$(dirp, 1) <> "\" Then dirp = dirp & "\"
+    ' add-in-ul deschis trebuie sa fie cel din folderul ales (altfel instalarea ar merge in alt fisier)
+    If LCase$(wb.Path & "\") <> LCase$(dirp) Then
+        MsgBox "Add-in-ul deschis acum este din alt folder:" & vbCrLf & wb.FullName & vbCrLf & vbCrLf & _
+               "Inchide-l (Workbooks(""" & ADDIN & """).Close False), deschide " & dirp & ADDIN & " si reia instalarea.", vbExclamation
+        Exit Sub
+    End If
     If Dir(dirp & "frmProprietari_cod.txt") = "" Or Dir(dirp & "modStare.bas") = "" Then
         MsgBox "In folder lipsesc frmProprietari_cod.txt / modStare.bas.", vbExclamation
         Exit Sub
@@ -72,6 +85,19 @@ Public Sub InstaleazaRefactorizarea()
             vbp.VBComponents.Import dirp & f
             n = n + 1
         End If
+        f = Dir()
+    Loop
+    ' 3b) importa clasele (cls*.cls)
+    f = Dir(dirp & "cls*.cls")
+    Do While f <> ""
+        nm = Left$(f, Len(f) - 4)
+        Set comp = Nothing
+        On Error Resume Next
+        Set comp = vbp.VBComponents(nm)
+        On Error GoTo 0
+        If Not comp Is Nothing Then vbp.VBComponents.Remove comp
+        vbp.VBComponents.Import dirp & f
+        n = n + 1
         f = Dir()
     Loop
 
