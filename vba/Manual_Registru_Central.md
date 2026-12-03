@@ -1,10 +1,10 @@
 ---
 title: "Manual de utilizare – Registru Central"
-subtitle: "Versiunea programului: 3.54 · actualizat la 28.11.2026"
+subtitle: "Versiunea programului: 3.55 · actualizat la 03.12.2026"
 lang: ro-RO
 ---
 
-Manualul descrie versiunea 3.54 a programului și se actualizează la fiecare versiune nouă.
+Manualul descrie versiunea 3.55 a programului și se actualizează la fiecare versiune nouă.
 
 **Cuprins**
 
@@ -38,7 +38,7 @@ Registru Central ține evidența asociațiilor de proprietari: structura, propri
 1. Deschide fișierul asociației (de exemplu Sablon_Asociatie.xlsm).
 2. Dacă Excel cere, apasă Enable Content (activare macro-uri).
 3. Formularul se deschide singur, pe tot ecranul. Dacă nu, apasă butonul albastru **DESCHIDE FORMULAR** din foaia START.
-4. Verifică versiunea în colțul din dreapta jos, sub butonul **Închide** (acum: Versiunea 3.54).
+4. Verifică versiunea în colțul din dreapta jos, sub butonul **Închide** (acum: Versiunea 3.55).
 
 **Închidere:** apasă **Închide** în formular. Programul salvează datele, închide fișierul asociației și Registrul central. Celelalte fișiere Excel deschise rămân deschise; Excel se închide doar dacă nu mai e deschis niciun alt fișier.
 
@@ -134,6 +134,7 @@ Tabul are patru subtaburi: Date proprietari, Preluare solduri, Apometre și Impo
 
 **Date proprietari**
 
+- **Sumarul de sus** (trei rânduri, se actualizează după fiecare **Salvează**, **Șterge** sau import): numărul de proprietăți, suprafețele, cotele-părți și câte sunt necompletate; apometrele și verificările lor; tipurile de încălzire – câte proprietăți sunt **Branșat**, **Debranșat**, **Parțial debranșat**, **Centrală proprie** și **Contract furnizor**. Dacă există, apar și cele fără tip de încălzire (**Necompletat**; la repartizarea încălzirii sunt tratate ca branșate) și garajele / boxele (fără încălzire).
 - Alegi proprietatea din listă și completezi: nume, prenume, CNP, contact, suprafață utilă, SET, număr de camere, număr de persoane, tip încălzire (Branșat, Debranșat, Parțial debranșat, Centrală proprie, Contract furnizor), apoi **Salvează**.
 - Cota parte indiviză se calculează singură (suprafața apartamentului / suprafața totală).
 - **Următorul necompletat** sare la prima proprietate căreia îi lipsesc date și spune ce lipsește: nume, prenume, suprafață, camere, persoane (la spații comerciale și garaje doar nume și suprafață).
@@ -515,6 +516,7 @@ Aceste două taburi vor fi detaliate pe măsură ce lucrăm la ele.
 
 | Versiune | Data | Ce s-a schimbat |
 | --- | --- | --- |
+| 3.55 | 03.12.2026 | Proprietari: sumarul de sus are un rând nou cu tipurile de încălzire (câte proprietăți sunt branșate, debranșate, parțial debranșate, cu centrală proprie, cu contract furnizor), actualizat după fiecare salvare. |
 | 3.54 | 28.11.2026 | Documente: butoanele pe trei coloane (Apartament, Restanțe, Alte documente); document nou **Fișa apometre** (istoricul indexurilor fiecărui apometru al apartamentului); butonul „Înapoi la Contabilitate” a fost scos. |
 | 3.53 | 28.11.2026 | Butonul **Întocmește Lista de Plată** (fost Repartizează luna); în listă intră doar facturile repartizate; **Anulează repartizarea** pentru factura aleasă. Categoria nouă **Garaj / Boxă**: modul ei (cum plătesc garajele curentul) e același pentru toate garajele; facturile puse pe ea se împart egal la garaje. Setări listă de plată primește zilele până la scadență, termenele legale, programul de încasare și Cheltuieli Garaj / Boxă (sumă fixă, procent, hotărâre); Setări contabile le pierde (secțiunile renumerotate). |
 | 3.52 | 28.11.2026 | Facturi în curs de distribuire: două tabele, **Facturi de repartizat** și **Facturi repartizate** (cu „În listă”: Da / NU, refă lista); categoria, modul și „Se aplică la” se aleg aici, cu butonul **Repartizează**. Mod repartizare păstrează doar modurile pe categorie, Curent garaje / boxe și programul de încasare. Repartizează luna se oprește înainte de orice întrebare dacă o factură nu are categorie. |

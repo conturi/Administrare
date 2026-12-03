@@ -313,6 +313,14 @@ Corecturi dupa testul complet pe o asociatie noua (7 AB, o luna de activitate):
  * Conturi: eticheta nu mai repeta "Banca Banca ...".
  * Trimitere email: etichetele de sus nu se mai suprapun.
 
+VERSIUNEA 3.55 (03.12.2026)
+----------------------------
+ * Proprietari: sumarul de sus (lblTot, UpdateTot in modAsociatie) are al treilea rand "Incalzire": numarul de
+   proprietati Bransat / Debransat / Partial debransat / Centrala proprie / Contract furnizor (APARTAMENTE col. 18);
+   apar doar daca exista: Necompletat (col. 18 goala), Alt tip (text necunoscut), Garaje / boxe (fara incalzire,
+   col. 16). Se recalculeaza la fiecare Salveaza / Sterge / import / generare, ca si celelalte totaluri.
+   lblTot: Top 15, inaltime 30 (trei randuri).
+
 VERSIUNEA 3.54 (28.11.2026)
 ----------------------------
  * BuildDc: trei coloane (Apartament / Restante / Alte documente, etichete lbDcG1-3); btnDcClose eliminat (si handlerul).

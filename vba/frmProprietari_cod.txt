@@ -506,7 +506,8 @@ Private Sub BuildUi()
     c.BackColor = RGB(255, 242, 204)
     Set cboAs = MkCbo(Me, "cboAs", 668, 13, 180, 20, False)
     cboAs.Visible = False
-    Set c = MkLbl(pg, "lblTot", "", 6, 17, 820, 25)
+    ' trei randuri: proprietati si suprafete / apometre / tipuri de incalzire (UpdateTot)
+    Set c = MkLbl(pg, "lblTot", "", 6, 15, 820, 30)
     c.Font.Bold = True
 
     ' ---- coloana 1: lista proprietatilor ----

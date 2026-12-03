@@ -66,6 +66,7 @@ Public Sub UpdateTot()
     Dim ws As Worksheet, r As Long, n As Long, aid As Long, cnt As Long, v As Variant, sid As String
     Dim s As Double, q As Double, inc As Long, st As Double
     Dim nA As Long, nE As Long, nW As Long, nD As Long, t As String
+    Dim hB As Long, hD As Long, hP As Long, hC As Long, hK As Long, hN As Long, hX As Long, hG As Long
     aid = SelAsId()
     If aid = 0 Then
         Ctl("lblTot").Caption = "Selecteaza sau adauga o asociatie."
@@ -83,6 +84,20 @@ Public Sub UpdateTot()
                 s = s + VD(v, r, 11)
                 st = st + VD(v, r, 25)
                 q = q + VD(v, r, 14)
+                ' tipul de incalzire (coloana 18); garajele / boxele nu au incalzire
+                If Norm(VS(v, r, 16)) = "garaj / boxa" Then
+                    hG = hG + 1
+                Else
+                    Select Case Norm(VS(v, r, 18))
+                        Case "bransat": hB = hB + 1
+                        Case "debransat": hD = hD + 1
+                        Case "partial debransat": hP = hP + 1
+                        Case "centrala proprie": hC = hC + 1
+                        Case "contract furnizor": hK = hK + 1
+                        Case "": hN = hN + 1
+                        Case Else: hX = hX + 1
+                    End Select
+                End If
             End If
         Next r
     End If
@@ -93,6 +108,11 @@ Public Sub UpdateTot()
     If nE > 0 Then t = t & "  |  verificare EXPIRATA: " & nE
     If nW > 0 Then t = t & "  |  scadente in " & AoAv(aid) & " zile: " & nW
     If nD > 0 Then t = t & "  |  fara data verificare: " & nD
+    t = t & vbCr & "Incalzire:  Bransat: " & hB & "  |  Debransat: " & hD & "  |  Partial debransat: " & hP & _
+        "  |  Centrala proprie: " & hC & "  |  Contract furnizor: " & hK
+    If hN > 0 Then t = t & "  |  Necompletat: " & hN
+    If hX > 0 Then t = t & "  |  Alt tip: " & hX
+    If hG > 0 Then t = t & "  |  Garaje / boxe (fara incalzire): " & hG
     Ctl("lblTot").Caption = t
     If nE > 0 Then
         Ctl("lblTot").ForeColor = RGB(190, 0, 0)
